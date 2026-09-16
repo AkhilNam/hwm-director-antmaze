@@ -1,0 +1,186 @@
+{
+  "248": {
+    "seed": 248,
+    "encoder": {
+      "n_src": 9,
+      "n_dst": 9,
+      "count_match": true,
+      "first_mismatch": null,
+      "worst_max_abs": 0.0,
+      "all_match": true
+    },
+    "encoder_layers": [
+      {
+        "i": 0,
+        "src_type": "Conv2d",
+        "dst_type": "Conv2d",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 1,
+        "src_type": "GroupNorm",
+        "dst_type": "GroupNorm",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 2,
+        "src_type": "Conv2d",
+        "dst_type": "Conv2d",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 3,
+        "src_type": "GroupNorm",
+        "dst_type": "GroupNorm",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 4,
+        "src_type": "Conv2d",
+        "dst_type": "Conv2d",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 5,
+        "src_type": "GroupNorm",
+        "dst_type": "GroupNorm",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 6,
+        "src_type": "Conv2d",
+        "dst_type": "Conv2d",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 7,
+        "src_type": "GroupNorm",
+        "dst_type": "GroupNorm",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 8,
+        "src_type": "Conv2d",
+        "dst_type": "Conv2d",
+        "max_abs": 0.0,
+        "match": true
+      }
+    ],
+    "predictor_direct": {
+      "n_src": 5,
+      "n_dst": 5,
+      "count_match": true,
+      "first_mismatch": "0:Conv2d",
+      "worst_max_abs": 0.1480070799589157,
+      "all_match": false
+    },
+    "predictor_after_menet6_randn": {
+      "n_src": 5,
+      "n_dst": 5,
+      "count_match": true,
+      "first_mismatch": null,
+      "worst_max_abs": 0.0,
+      "all_match": true
+    }
+  },
+  "246": {
+    "seed": 246,
+    "encoder": {
+      "n_src": 9,
+      "n_dst": 9,
+      "count_match": true,
+      "first_mismatch": null,
+      "worst_max_abs": 0.0,
+      "all_match": true
+    },
+    "encoder_layers": [
+      {
+        "i": 0,
+        "src_type": "Conv2d",
+        "dst_type": "Conv2d",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 1,
+        "src_type": "GroupNorm",
+        "dst_type": "GroupNorm",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 2,
+        "src_type": "Conv2d",
+        "dst_type": "Conv2d",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 3,
+        "src_type": "GroupNorm",
+        "dst_type": "GroupNorm",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 4,
+        "src_type": "Conv2d",
+        "dst_type": "Conv2d",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 5,
+        "src_type": "GroupNorm",
+        "dst_type": "GroupNorm",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 6,
+        "src_type": "Conv2d",
+        "dst_type": "Conv2d",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 7,
+        "src_type": "GroupNorm",
+        "dst_type": "GroupNorm",
+        "max_abs": 0.0,
+        "match": true
+      },
+      {
+        "i": 8,
+        "src_type": "Conv2d",
+        "dst_type": "Conv2d",
+        "max_abs": 0.0,
+        "match": true
+      }
+    ],
+    "predictor_direct": {
+      "n_src": 5,
+      "n_dst": 5,
+      "count_match": true,
+      "first_mismatch": "0:Conv2d",
+      "worst_max_abs": 0.14765320718288422,
+      "all_match": false
+    },
+    "predictor_after_menet6_randn": {
+      "n_src": 5,
+      "n_dst": 5,
+      "count_match": true,
+      "first_mismatch": null,
+      "worst_max_abs": 0.0,
+      "all_match": true
+    }
+  }
+}

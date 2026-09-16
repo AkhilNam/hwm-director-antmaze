@@ -1,8 +1,8 @@
 # Faithful HWM Port Plan
 
-**Status:** Architecture plan complete. **M1–M8 implemented**. **M9 GPU pipeline done** (job `13067808`: env reset/step closed, probe overfit, 300-step L1 smoke). Full 25-map L1 training is **blocked**: `maze2d_large_diverse_25maps/images.npy` was not found; it was **not** regenerated. **M9 is not complete.** Level 2 has not been trained.
+**Status:** Architecture plan complete. **M1–M8 implemented**. Corrected full L1 retrain **`13207553` COMPLETED**. Validation **`13258144` COMPLETED**. **M9 = MOSTLY RESOLVED**. **M10 READY** to start L2 on this frozen L1 (residual 0.25 m local-control gap documented). **L2 not started.**
 
-**Date:** 2026-09-09 (M1–M4); M5–M9: 2026-09-10
+**Date:** 2026-09-09 (M1–M4); M5–M9: 2026-09-10; render validation: 2026-09-11; L1 train: 2026-09-13–14; M9 eval: 2026-09-14; M9 blocker diagnosis: 2026-09-14; local-control: 2026-09-14; latent diag: 2026-09-14; VICReg-scale: 2026-09-14; f_L RNG fix: 2026-09-14; corrected retrain: 2026-09-14–15; corrected validation: 2026-09-16
 
 **Original HWM reference:** [kevinghst/HWM_PLDM](https://github.com/kevinghst/HWM_PLDM) at SHA `e197375b844692a0a2e1342889f95a78edced07a` (read-only). Local clone used for tracing: `hwm-original-repro`.
 
@@ -1861,7 +1861,7 @@ L1/L2 training, loading original HWM as our model, full medium/hard eval, datase
 
 ---
 
-## M9. Real Level-1 training pipeline (RUNNING; full 25-map run BLOCKED)
+## M9. Real Level-1 training pipeline (MOSTLY RESOLVED after corrected retrain)
 
 M9 implements an independent Level-1 trainer matching the released L1 setup (`large_diverse_25maps.yaml` at SHA `e197375`). **Level 2 is not trained.** Original pretrained L1 weights are not used as our model. `src/hwm_director/` is untouched.
 
@@ -1872,7 +1872,7 @@ Searched (no render, no download of a new corpus):
 | Location | Result |
 | --- | --- |
 | YAML `/scratch/wz1232/data/maze2d_large_diverse_25maps/images.npy` | path does not exist here |
-| `hwm-original-repro/.../maze2d_large_diverse_25maps/images.npy` | **missing** |
+| `hwm-original-repro/.../maze2d_large_diverse_25maps/images.npy` | **present after job 13071575**; see render-validation subsection |
 | HuggingFace `datasets--kevinghst--maze2d-large-diverse-25maps` | **~281 MB**, pickle/refs only, not the multi-GB image tensor |
 | `.../25maps/images/` PNG dir | 45012 files from cancelled render job **12745852**; incomplete |
 | Probe `.../maze2d_large_diverse_probe/images.npy` | **present**, 2.91 GB, mmap |
@@ -1885,7 +1885,7 @@ Probe corpus (the only accessible real images):
 - mmap: yes (`mmap_mode='r'`)
 - **not** the 4.54M-frame 25-map training set (`EXPECTED_25MAP_FRAMES = 4_540_859`)
 
-**Full L1 training was not launched.** `--mode train` requires `--require-25maps` and aborts unless `images.npy` has 4,540,859 frames.
+`--mode train` requires `--require-25maps` and aborts unless `images.npy` has 4,540,859 frames. Full L1 submitted as job **`13111003`** after 25-map smoke **`13109069`** passed.
 
 ### Exact original L1 training loop (traced, not inferred)
 
@@ -1924,9 +1924,19 @@ L1 windows: `l2_n_steps` defaults to 0, so `max_n_steps = n_steps = 15`. 25-map:
 
 **Dead / unused:** `val_fraction=0.2`, `backbone_width_factor=2`, L1 `input_dim=4`, `probe` objective, `sim_coeff_t`/`cov_coeff_t=0`, `wandb`, eval YAML, `hjepa.step_skip=4`.
 
-### Optimizer quirk (documented, not “fixed away”)
+### Optimizer quirk (IDM head EXCLUDED; runtime-confirmed)
 
-Original `OptimizerFactory` Adam param groups are **only** `model.level1` / `level2`. IDM is a standalone `nn.Module` built by `build_objectives_list`, so the original IDM **head** may not receive Adam steps. Encoder still gets IDM gradients. Our trainer sets `include_idm_in_optimizer=True` so the IDM head actually trains (required for the overfit check “IDM decreases”). This is the one intentional optimizer-membership difference.
+Original `OptimizerFactory` Adam param groups are **only** `model.level1` / `level2`. `IDMObjective` is a standalone `nn.Module`; the IDM **head is not in Adam**. Encoder still receives IDM gradients. `optimizer.step()` does **not** update IDM parameters.
+
+Runtime probe during smoke job **13109069** (`scripts/verify_original_idm_optimizer.py`):
+
+- `idm_n_params=35490`
+- `probe_idm_in_param_groups=false`
+- `probe_idm_receives_grad=true`
+- `probe_idm_changed_after_step=false`
+- `probe_level1_changed_after_step=true`
+
+Faithful default is `include_idm_in_optimizer=False`. Flag kept for ablation. Unit tests: `test_default_optimizer_excludes_idm_head`, `test_include_idm_flag_puts_head_in_optimizer`.
 
 Overfit / CPU tests use **Constant** schedule (scaled LR, no warmup-zero) so a 40-step sanity run can move. Full/smoke use Cosine.
 
@@ -1956,13 +1966,13 @@ python -m hwm_faithful.training.cli --mode smoke \
   --data-path $PROBE/data.p --images-path $PROBE/images.npy \
   --output-dir checkpoints/hwm_faithful/l1_smoke --device cuda --no-resume --max-steps 300
 
-# Full L1 (blocked until 25-map images.npy exists)
+# Full L1 (job 13111003)
 python -m hwm_faithful.training.cli --mode train \
   --data-path $TRAIN/data.p --images-path $TRAIN/images.npy \
-  --output-dir checkpoints/hwm_faithful/l1 --device cuda --require-25maps --num-workers 10
+  --output-dir checkpoints/hwm_faithful/l1 --device cuda --require-25maps --num-workers 8 --prefetch-factor 4
 ```
 
-PACE: `sbatch scripts/sbatch_hwm_faithful_m9_pipeline.sbatch` (job **13067808**). Full script exists but was **not** submitted.
+PACE: `sbatch scripts/sbatch_hwm_faithful_m9_pipeline.sbatch` (job **13067808**). Full L1: `sbatch scripts/sbatch_hwm_faithful_l1_full.sbatch` → job **`13111003`**.
 
 Account/partition reused from original eval: `-A gts-awu36-paid -q inferno -p gpu-v100 --gres=gpu:1`.
 
@@ -1997,38 +2007,523 @@ One-step mean visual 0.0088 vs no-change 0.00023 (maze pixels barely move; no-ch
 
 **Flat L1 MPPI (K=32, T=10, 2-step overfit weights):** initial cost 44.88 → optimized 43.12, finite actions, env step moved (`xy` changed, image ok).
 
-**Full L1:** **BLOCKED**. `maze2d_large_diverse_25maps/images.npy` not found. Command ready:
+**25-map GPU smoke (job `13109069`, V100 16GB, B=128, 4 workers, 500 steps):** COMPLETED 02:08:03, `SMOKE_PASS`. Loss **70.30 → 10.19** (step 490). vicreg_obs 37.10→4.55, IDM 7.55→4.58, proprio 25.65→1.05. LR warmed from 0. All finite. `images.npy` mtime still **2026-09-10 17:19:10**. Compute ~0.60–0.66 s/step; wall ~12 s/step (4-worker data starve).
 
-```
-sbatch scripts/sbatch_hwm_faithful_l1_full.sbatch
-# or
-python -m hwm_faithful.training.cli --mode train \
-  --data-path $TRAIN/data.p --images-path $TRAIN/images.npy \
-  --output-dir checkpoints/hwm_faithful/l1 --device cuda --require-25maps --num-workers 10
-```
+**Diagnose (25-map smoke ckpt, B=8):** prediction `finite=true`. Proprio beats no-change at horizons 1/5/10/14. Visual no-change is still strong (maze pixels barely move). Feature std mean 0.0049; 62% of dims std < 1e-3 (VICReg not yet spread after 500 steps).
 
-Do **not** mark M9 complete until that 25-map run finishes. Current: **M9 = RUNNING/BLOCKED** (pipeline done, full train blocked on images).
+**Resume 10 steps:** loaded `latest.pt` (`epoch=0 step=499 sample_step=64000`). Intra-epoch resume restarts cosine `step` (original-style); first resumed LR=0. Loss **10.11** finite. Wrote `epoch=0_sample_step=65280.pt`.
+
+**Loader bench (job `13109211`, V100, same mmap corpus):**
+
+| workers | prefetch | s/batch (load-only) |
+| --- | --- | --- |
+| 4 | 2 | 12.12 |
+| 4 | 4 | 13.92 |
+| 8 | 2 | 6.45 |
+| **8** | **4** | **5.86 (chosen)** |
+| 10 | 2 / 4 | 6.09 / 6.28 |
+| 12 | 2 / 4 | 6.23 / 6.91 |
+
+After warmup with 8/4 + `pin_memory` + `persistent_workers` + fork: `data_time ≈ 0.001s`, compute ≈ **0.60s**, GPU util **100%**. Mean data_time 3.55s includes first-batch ~66s + NFS stalls.
+
+**Chosen full-L1 infra (superseded 2026-09-13):** see salvage subsection. Job **`13111003`** used NFS mmap on V100 and stalled at ~11 s/step.
+
+**Full L1 job `13111003`:** canceled 2026-09-12 after 14h29m at epoch 0 step ~4800. **No `.pt` was written** (first save was end of epoch 1). Replacement starts from step 0 with the same scientific config.
+
+### Salvage / node-local relaunch (2026-09-12 → 2026-09-13)
+
+`13111003` read `images.npy` from PACE scratch NFS. After ~14h it was at step ~4800/120824 (~11 s/step) and would miss the 3-day limit. The trainer did not write a mid-epoch checkpoint, so optimizer/scheduler state could not be resumed.
+
+**Checkpoint:** none. `checkpoints/hwm_faithful/l1/CHECKPOINT_REPORT_13111003.json`. Metrics archived as `metrics_job13111003.jsonl`. Replacement is a fresh seed-246 run (same science).
+
+**Node-local staging:** copy `data.p` + `images.npy` to `$TMPDIR/maze2d_large_diverse_25maps` (L40S `/tmp` is 56T local XFS; V100 `/tmp` is 1.7T local XFS). Source files are not modified. Checkpoints stay on persistent scratch.
+
+**GPU candidates**
+
+| Option | Availability | CPUs/GPU | Local `/tmp` | Notes |
+| --- | --- | --- | --- | --- |
+| L4 | **no partition** | — | — | not on Inferno |
+| L40S | idle nodes; 4:1 CPU:GPU | 4 | 56T, yes | benched |
+| V100 | idle nodes; 12:1 | 12 | 1.7T, yes | benched |
+| A100 | 0 idle at decision; probe only | 4 used for probe | 1.7T, yes | not immediately available |
+
+**Local-copy benches (250 steps, B=128 FP32, seed 246):**
+
+| Job | GPU | CPUs | workers / prefetch | copy | wall/step (incl. step0) | steady compute | data_time | stalls>2s | VRAM |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **13126031** | **L40S** | 4 | **3 / 4** | 1452s | 4.06s | **0.38s** | 0.000s | 0 | 11.3 GB |
+| 13126032 | V100 | 12 | 8 / 4 | 1360s | 4.12s | 0.77s | 0.000s | 0 | 13.4 GB |
+
+Local copies: shape `(4540859,98,98,3)` uint8, 7/7 sample frames exact vs source, `data.p` size match.
+
+**Winner:** L40S + 4 CPUs + 3 workers + prefetch 4 + `pin_memory` + `persistent_workers` + fork + node-local `/tmp`. Steady wall ≈ **0.38 s/step** (step 0 is ~177s once). Vs old ~11 s/step: **~29×**.
+
+**Resume:** no 13111003 weights to restore. Mid-epoch resume now skips `step <= checkpoint.global_step` so LR does not restart at 0. Crash snapshots every 2000 steps (same payload; science unchanged).
+
+**Replacement full L1:** job **`13156658`**. PACE remapped the L40S request onto **V100** (`atl1-1-01-003-34-0`) with the same local-staging script (4 CPUs / 3 workers; L40S 4:1 cap). **COMPLETED** (see post-training eval subsection). Level 2 not started.
+
+### Full L1 job `13156658` + M9 post-training eval (2026-09-14)
+
+Eval-only. Did not retrain, did not start L2, did not modify checkpoints, `images.npy`, `data.p`, `src/hwm_director/`, or scientific config. Harness: `scripts/eval_hwm_faithful_l1_m9.py`. Artifacts: `artifacts/hwm_faithful/l1_eval/`.
+
+#### Job completion
+
+| | |
+| --- | --- |
+| Slurm | **COMPLETED** `ExitCode 0:0` |
+| Wall | **21:10:57** (2026-09-13 13:16:47 → 2026-09-14 10:27:44) |
+| Node / GPU | `atl1-1-01-003-34-0`, Tesla **V100-PCIE-16GB** |
+| `.err` | empty |
+| Staging | node-local `/tmp` copy 4371s; 7/7 frame checks exact vs source |
+| Passes | `epoch 0/1/2/3 done`, each `n_batches=30206` |
+| Optimizer steps | **120,824** (`global_step=120823`, last logged step 120800) |
+| `sample_step` | **15,465,472** = 120824 × 128 |
+| Shutdown | training log printed `DONE`; no traceback / NaN abort |
+
+Science config in `checkpoints/hwm_faithful/l1/config.json` unchanged: B=128, FP32, Adam, cosine+warmup, 4 passes, seed 246, no AMP, no compile, IDM excluded, VICRegObs+IDM+PredictionProprio.
+
+#### Checkpoint integrity
+
+Final: `checkpoints/hwm_faithful/l1/latest.pt` hardlinked to `epoch=3_sample_step=15465472.pt` (inode shared). Format `hwm_faithful_l1`. Loaded OK on the eval GPU.
+
+Present: encoder, `f_L` (predictor), IDM, optimizer (1 Adam group, IDM excluded), scheduler (cosine, `last_lr≈0.002668`), `epoch=3`, `global_step=120823`, `sample_step=15465472`, `config`, `seed=246`, `extra` (empty dict; Python/NumPy/CUDA RNG not stored). Params: encoder **33296**, predictor **20370**, IDM **35490**. IDM weights **equal seed-246 init**.
+
+Also on disk: `config.json`, `metrics.jsonl` (1209 rows), `train_summary.json`, `dead_yaml_fields.json`, epoch-end `epoch=1_sample_step=7732736.pt` / `epoch=2_sample_step=11599104.pt` / `epoch=3_...`, plus 2000-step crash snapshots (64 `.pt` total).
+
+#### Training curves (`metrics.jsonl`, `log_every=100`, 0 NaN/Inf)
+
+| | initial (step 0) | final (step 120800) | min |
+| --- | --- | --- | --- |
+| total loss | 70.30 | **7.95** | **7.67** (epoch 2, step 88300) |
+| VICRegObs | 37.10 | 4.26 | 4.13 |
+| vicreg_sim | 10.92 | 0.0138 | 0.0119 |
+| IDM (coeff) | 7.55 | 2.83 | 2.69 |
+| idm_action | 1.57 | 0.589 | 0.559 |
+| PredictionProprio | 25.65 | 0.858 | 0.682 |
+
+Per-epoch mean / last logged total loss: **9.04 / 8.14** (ep0), **8.26 / 8.26** (ep1), **8.17 / 8.04** (ep2), **8.14 / 7.95** (ep3). Step 0→100: 70.30→28.34 (expected first drop). Epoch-boundary deltas +0.09 / −0.04 / +0.13. No exploding loss, no epoch resets.
+
+**LR:** 0 at step 0; warmup ~done by step **9000**; peak **0.00881645** at step **9100** (= `base_lr * 128/256`); cosine floor **~8.82e-6** at end of epoch 2; epoch 3 wrap to **0.00266** (cosine period is `3*30206`, not 4; matches original). Logged compute ~0.78 s/step after local staging.
+
+**IDM:** head frozen (final weights = init). Encoder still got IDM grads (`grad_norm_idm` large at the end because the frozen head is included in the logged IDM module grad). IDM loss **7.55→2.83** anyway. Eval IDM coeff loss 2.94, action MSE **0.611** (256 windows). Objective behaved as intended; optimizer behavior not changed.
+
+#### Representation (256 held-out 25-map windows)
+
+Vs 300-step smoke (mean std ~0.0012, ~93% dims <1e-3):
+
+| | full L1 | 300-step smoke |
+| --- | --- | --- |
+| feature std mean | **1.023** | 0.0012 |
+| median | **1.015** | — |
+| min / max std | 0.831 / 1.493 | — |
+| frac std <1e-3 | **0.0** | ~0.93 |
+| frac std <1e-4 | **0.0** | — |
+| per-channel std | ~1.12–1.18 (all 16) | collapsed-ish |
+| feature norm mean±std | 235.6 ± 3.73 | ~225 |
+| finite | true | true |
+
+Full training **materially un-collapsed** the visual map. Not declared healthy from one metric alone; std/channel spread + finite norms + VICReg `std` term ~0.004 support a usable representation.
+
+#### One-step / recursive `f_L` (same 256 windows)
+
+Diagnostic `one_step_*` is **mean recursive MSE over t=1..14 vs encoded t**, not teacher-forced 1-step. Horizon table is the per-k recursive error vs copy-from-t0.
+
+| | model MSE | no-change MSE | improve (nc/model) |
+| --- | --- | --- | --- |
+| visual, mean t=1..14 | 0.01382 | 0.01161 | **0.84** (worse) |
+| proprio, mean t=1..14 | 0.354 | 0.933 | **2.64** |
+
+| h | visual MSE | visual nc | vis improve | proprio MSE | proprio nc | prop improve |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 0.00490 | 0.00476 | 0.97 | 0.0808 | 0.153 | **1.89** |
+| 3 | 0.0104 | 0.00960 | 0.92 | 0.236 | 0.498 | **2.11** |
+| 5 | 0.0129 | 0.0113 | 0.88 | 0.313 | 0.761 | **2.43** |
+| 10 | 0.0164 | 0.0134 | 0.82 | 0.434 | 1.203 | **2.78** |
+| 14 | 0.0177 | 0.0139 | 0.78 | 0.507 | 1.478 | **2.91** |
+
+All finite. Proprio **beats no-change at every horizon** and stays usable to h=14. Visual is slightly **worse** than copy (maze pixels barely move; L1 trains VICReg sim, not PredictionObs). `vicreg_sim` 10.92→0.014 so the training visual term is small, but action-conditioned visual deltas are not better than persistence. Recursive visual error grows smoothly (no blow-up).
+
+#### `pi_L` closed-loop (eval job `13191551`, 4m30s, V100)
+
+32 medium stored trials, 17 maps, MPPI `K=500` `T=10` `λ=0.0025` `noise_sigma=5` variance, visual-only cost, one refinement, `no_grad`, `step_raw` (already unnormalized). 10 env steps.
+
+| | |
+| --- | --- |
+| failures / NaN | **0 / 0** |
+| mean initial xy distance | 4.220 |
+| mean final xy distance | 4.232 |
+| mean reduction | **−0.011** |
+| improvement fraction | **0.438** (14/32) |
+| success (`d<0.5`) | **0.0** |
+| planner cost reduced | 0.469 |
+| start–end displacement | mean **0.087** (max 0.158) |
+
+Qualitative: 8 xy plots under `artifacts/hwm_faithful/l1_eval/traj_trial_*.png`. Agent stays in a tiny blob at the start; “improved” trials are ~0.06 noise. MPPI predicted visual cost is essentially flat, consistent with visual `f_L` ≲ no-change.
+
+This is **not** hierarchical HWM success (L2 is untrained). It **does** answer “can trained `pi_L`+`f_L` produce locally useful movement toward a visual target?”: **no**.
+
+#### Tests
+
+Login-node `PYTHONPATH=src python -m pytest -q tests/test_hwm_faithful_*.py --ignore=tests/test_hwm_faithful_env.py`: **20 passed**, no failures observed, then stalled on NFS I/O in probe/parity (~40 min; killed). Env tests skipped (login lacks OSMesa/`gymnasium_robotics`). A second CPU subset (no probe/parity) reached **20 passed** with no `F` while still running. **Full current suite did not finish on the login node.** This is an additional incomplete criterion, not the primary blocker.
+
+#### M9 completion criteria
+
+| # | Criterion | Result |
+| --- | --- | --- |
+| 1 | job completed intended training | **pass** (120824 steps, 4 passes) |
+| 2 | final checkpoint loads | **pass** |
+| 3 | losses finite | **pass** |
+| 4 | representation not obviously degenerate | **pass** (std ~1.02, 0% dead dims) |
+| 5 | `f_L` beats no-change meaningfully | **partial** (proprio yes; visual no) |
+| 6 | recursive rollout usable over L1 horizon | **partial** (proprio yes; visual ≲ copy, no explosion) |
+| 7 | `pi_L` locally useful closed-loop | **fail** |
+| 8 | faithful tests pass | **incomplete** on login node |
+| 9 | no scientific config drift | **pass** |
+
+**Verdict: M9 = BLOCKED.** Do not start M10 / Level-2 until this closed-loop `pi_L` result is reviewed. Training itself finished faithfully; the blocker is evaluation criteria 7 (and 5/6 visual).
+
+### M9 blocker diagnosis (original vs ours, job `13197713`)
+
+Diagnosis only. No retrain, no L2. Adapter copies released L1 into the faithful stack and runs the same M9 harness. Artifacts: `artifacts/hwm_faithful/l1_parity/`. Tests: `tests/test_hwm_faithful_l1_parity_adapter.py` (**4 passed**).
+
+**Released checkpoints (traced, not guessed):**
+
+| Role | Path |
+| --- | --- |
+| Official eval (hier. medium/hard) | `pldm/pretrained/load_from_l1248-seed248_epoch=5_sample_step=10789632.ckpt` |
+| Eval config | `pldm/configs/diverse_maze/icml/large_diverse_25maps_l2.yaml` (`eval_l1: false`, `eval_l2: true`, `disable_planning: true`) |
+| Dedicated L1 | `pldm/pretrained/3-9-1-seed248_epoch=3_sample_step=15465472.ckpt` (YAML `load_checkpoint_path` when training L2) |
+
+L1 tensors in the eval L2 ckpt (**28/28 equal** to the dedicated L1; L1 was frozen). Adapter copy into our modules: encoder/predictor max-abs **0**. Shapes match (visual 16, fused 18, residual `h+δ`).
+
+#### Target construction (original vs our M9 harness)
+
+| Item | Original hierarchical L1 | Original flat L1 | Our M9 harness | Match |
+| --- | --- | --- | --- | --- |
+| Target image | L2 `pred_obs[1]` (macro subgoal) | rendered goal | rendered goal | vs flat **yes**; vs hier **no** |
+| Target proprio | n/a (already L1 visual) | `get_target_proprio` = **zeros** | `encode_goal` zeros | vs flat **yes** |
+| Encoder | frozen L1 | same L1 backbone | same encoder as `h0` | yes |
+| Cost channels | `obs_component` 16ch | same | visual 16ch | yes |
+| Cost time | sum predicted steps, exclude `h0` | same | `obs_traj[1:]`, `sum_all_diffs` | yes |
+| Horizon | `l2_step_skip=10` | medium `max_plan_length=200`, `n_steps=500` | **T=10, 10 env steps** | vs hier T **yes**; vs flat length **no** |
+
+This is **not** a bug in visual-cost math vs flat L1. It **is** the wrong target for hierarchical `pi_L` (original L1 chases an L2 subgoal ~10 primitives away, not the maze goal at ~4 units).
+
+#### MPPI (YAML `h_d4rl_planning.level1` vs ours)
+
+| Item | Original executed | Ours | Match |
+| --- | --- | --- | --- |
+| K | 500 | 500 | yes |
+| `noise_sigma` | diag variance **5** (std √5) | variance 5 | yes |
+| `lambda_` | 0.0025 | 0.0025 | yes |
+| bounds | Euclidean rescale `[0,1]` | same | yes |
+| refine | one `command()`, no shift | same | yes |
+| unnormalize | `a*std+mean` after bound | same | yes |
+
+Dataclass defaults (`lambda_=0.005`, `sum_all_diffs=false`) are **not** the YAML path. We use YAML.
+
+#### Planner eval (same script; 32 medium trials, T=10, K=500)
+
+**Caveat:** `from_stored_trial` starts were **not identical** across original-harness / ours-harness / native (env reset / gym-register side effects). Displacement scale is still comparable.
+
+| | Original L1 in our harness | Our trained L1 | Native original MPPIPlanner (8 trials) |
+| --- | --- | --- | --- |
+| mean d0 → d1 | 4.351 → 4.350 | 4.111 → 4.109 | 3.766 → 3.617 |
+| mean reduction | **0.001** | **0.002** | 0.149 (small N) |
+| improved | 0.625 | 0.469 | 0.75 |
+| success d<0.5 | 0.031 | 0.062 | 0.125 |
+| mean / max displacement | **0.337 / 0.83** | **0.076 / 0.14** | 0.318 / 0.77 |
+| cost reduced | 0.781 | 0.594 | — |
+| NaN/fail | 0 | 0 | 0 |
+
+Released L1 **also does not** close 4-unit goals in 10 steps. It **does** move more than ours (~4× displacement). Native original motion scale matches original-in-our-harness (~0.32), so the adapter/MPPI loop is not dead; native's extra mean reduction is a different 8-start sample (including a trial already at d0=0.11).
+
+#### Offline prediction (same 256 25-map windows)
+
+| | Original L1 | Ours |
+| --- | --- | --- |
+| visual h=1 MSE (nc) | **0.574 (0.863)** improve **1.50** | 0.0049 (0.0048) **0.97** |
+| visual h=14 | **0.697 (1.486)** **2.13** | 0.0187 (0.0145) **0.78** |
+| proprio h=1 | **0.016 (0.096)** **6.16** | 0.080 (0.143) **1.78** |
+| proprio h=14 | **0.065 (1.672)** **25.6** | 0.590 (1.735) **2.94** |
+| feature std mean | 1.091 | 1.018 |
+
+Original **beats no-change on visual**. Ours does not. Absolute original visual MSE is larger because consecutive latents actually move (pairwise latent MSE ~1.4 vs ours ~0.01). Ours is temporally too smooth: copy-the-last-frame is a better visual predictor than `f_L`.
+
+#### Cost / action ranking (10 states × 256 sequences; first-action xy progress)
+
+Desired: **negative** Spearman(cost, progress) if lower visual cost ⇒ more xy progress.
+
+| | Original | Ours |
+| --- | --- | --- |
+| Spearman (pooled) | **+0.35** (wrong sign) | **+0.18** (wrong sign) |
+| frac top-10% cost improve | 0.51 | 0.40 |
+| mean progress best10 / worst10 | 0.078 / **0.168** | −0.33 / −0.46 |
+
+Neither visual cost ranks first-actions by xy progress. Original still injects more motion.
+
+#### Latent vs xy (256 pairs)
+
+Spearman xy vs latent MSE: original **0.23**, ours **0.36**. Ours is slightly more monotonic in this metric, but the scale of latent change is tiny (smooth encoder), which is why visual no-change wins.
+
+#### Failure classification
+
+**C — expected L1 behavior / metric misinterpretation**, with a documented visual-`f_L` gap.
+
+Not A: released L1 through our harness does not produce useful distance reduction to the maze goal either.  
+Not B as the main story: native original MPPIPlanner motion scale matches the adapter (~0.32 m); the harness is not a no-op. Starts were not pinned, so native vs adapter reduction is not a matched A/B test.  
+Not D as written: original ranking vs xy is also weak/wrong-sign. Original *is* a better visual predictor vs no-change and moves more.
+
+**Recommended next action (one):** Pin deterministic starts and re-evaluate both L1s on **nearby visual targets** (Δxy ≲ 1, T=10), i.e. the job hierarchical `pi_L` actually has. Do **not** retrain until that local-control number exists. If original then succeeds and ours fails, the class becomes A/D and we trace seed-248 vs 246 / VICReg temporal scale. If both fail, keep C and only then consider M10 under the original hierarchical protocol.
+
+That local-control eval is now done (job **`13198517`**, below). Class is **A**.
+
+**M9 remains BLOCKED. M10 not started.**
+
+### M9 paired local-control (job `13198517`)
+
+Pinned starts, nearby visual targets, same MPPI (T=10, K=500, variance 5, λ=0.0025). 32 trials × 4 distances. **128/128 pairs matched** (start mismatch = 0). Artifacts: `artifacts/hwm_faithful/l1_local_control/`. Tests: `tests/test_hwm_faithful_l1_local_control.py` (**4 passed**).
+
+**Trial construction:** Official medium stored starts (`starts_targets_9_12.pt`). Target = start + D·unit vector, D ∈ {0.25, 0.5, 0.75, 1.0} m, open `O` cell, 4-connected reachable within 3 blocks. Goal image via `NormEvalWrapper.get_target_obs` (official render + normalize). Unique gym ids; `set_state`/`set_target` re-pin before each model.
+
+| Bucket | Model | N | d0 → d1 | mean / median red. | improved | reach d<0.25 | mean / max disp | cost↓ | fail/NaN |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.25 | orig | 32 | 0.250 → 0.141 | **0.109 / 0.148** | 0.875 | 0.875 | 0.235 / 0.406 | 0.969 | 0 |
+| 0.25 | ours | 32 | 0.250 → 0.259 | **−0.009 / −0.008** | 0.500 | 0.500 | 0.110 / 0.260 | 0.688 | 0 |
+| 0.50 | orig | 32 | 0.500 → 0.110 | **0.390 / 0.406** | 1.000 | 0.938 | 0.439 / 0.683 | 0.938 | 0 |
+| 0.50 | ours | 32 | 0.500 → 0.486 | **0.014 / 0.005** | 0.531 | 0.000 | 0.120 / 0.242 | 0.688 | 0 |
+| 0.75 | orig | 32 | 0.750 → 0.246 | **0.504 / 0.550** | 0.969 | 0.812 | 0.560 / 0.676 | 1.000 | 0 |
+| 0.75 | ours | 32 | 0.750 → 0.742 | **0.008 / 0.009** | 0.531 | 0.000 | 0.101 / 0.221 | 0.625 | 0 |
+| 1.00 | orig | 32 | 1.000 → 0.397 | **0.603 / 0.640** | 1.000 | 0.000 | 0.630 / 0.718 | 1.000 | 0 |
+| 1.00 | ours | 32 | 1.000 → 1.007 | **−0.007 / −0.003** | 0.469 | 0.000 | 0.079 / 0.180 | 0.562 | 0 |
+
+**Aggregates (128 trials):** original d 0.625→0.224, red. **0.401**, improved 0.961, reach 0.656, disp 0.466. Ours d 0.625→0.623, red. **0.002**, improved 0.508, reach 0.125, disp 0.102.
+
+**Paired (same trials):** orig better reduction on **95.3%** of trials; mean Δred. **+0.400**; mean Δdisp **+0.364**. 0.25 m ours “reach 50%” is start-at-threshold jitter, not control.
+
+**Trajectories:** original walks toward the rendered local target (~0.4–0.6 m in 10 steps). Ours jitters in place (~0.1 m). At 1.0 m original does not finish inside 0.25 m (horizon too short) but still closes ~0.60 m; ours does not close at all.
+
+**Reclassification:** **A — training reproduction failure**, mechanism **over-smooth visual `f_L` / cost geometry (D-adjacent)**. Prior class C was right about the *final-goal* M9 test being the wrong protocol; it is not the story for local control. Harness is not B: original through this pinned harness succeeds.
+
+**Next action (one):** Do **not** start L2. Trace why our visual latents are temporally over-smooth (seed 246 vs original 248, VICReg, residual predictor) before any retrain.
+
+**M9 remains BLOCKED. M10 not ready.**
+
+### M9 paired latent diagnostics (job `13200647`)
+
+16 matched local-control trials (IDs 5,9,26,29,38,42,57,59,70,86,88,90,97,102,107,124; 4 per distance bucket) where original progresses and ours does not. Same pin protocol. Shared K=500 bound actions (`U=0`, variance 5). **16/16 start-matched.** Artifacts: `artifacts/hwm_faithful/l1_latent_diag/`. Tests: `tests/test_hwm_faithful_l1_latent_diag.py` (**6 passed**).
+
+| Quantity (mean over 16) | Original | Ours | ours/orig |
+| --- | --- | --- | --- |
+| closed-loop xy reduction (m) | **+0.467** | **−0.097** | — |
+| encoder consec visual L2 on **same orig frames** | 95.2 | 8.36 | **0.088** |
+| pin-time \|\|z*−z_t\|\| visual L2 | 114.3 | 19.1 | **0.167** |
+| one-step fused residual L2 | 43.6 | 9.78 | **0.224** |
+| one-step **visual** residual L2 | 42.1 | 1.05 | **0.025** |
+| action-spread RMS | 0.0206 | 0.00307 | **0.149** |
+| MPPI cost CV | 0.107 | 0.015 | — |
+| MPPI cost range (best–worst) | ~1.8 | **~0.013** | — |
+| Spearman(cost, first-action xy progress) | **−0.53** | **+0.05** | — |
+| frac predicted latent goal-improve | 0.21 | **0.00** | — |
+
+Ours residuals are **not** identically zero (`frac ||δ||<1e-4 = 0`). They are small and almost action-invariant. Cost geometry is nearly flat as a consequence.
+
+**Classification: mixed E+F.** Signal first collapses in the **encoder** (11× smaller consecutive Δz on identical moving frames). **f_L** is then under-sensitive (visual residual 40× smaller). G-style flat costs are downstream, not an independent MPPI bug.
+
+**Next action (one):** Trace VICReg / representation scale (sim loss, std target) that collapses consecutive visual L2 vs original seed-248. Do not retrain until that term is identified. Do not start L2.
+
+**M9 remains BLOCKED. M10 not ready.**
+
+### M9 VICReg / representation-scale (job `13206391`)
+
+Same-batch original `VICRegObjective(pred_attr='obs')` vs ours `vicreg_obs`. Seed-248 tensor init. Short matched train only after forward/grad parity. Artifacts: `artifacts/hwm_faithful/l1_vicreg_scale/`. Tests: `tests/test_hwm_faithful_vicreg_parity.py` (**7 passed**). **No full retrain. No MPPI change. No L2.**
+
+**VICReg execution (original):** visual `obs_component` only (16ch, not fused 18). `sim` = MSE(`gt[1:]`, `pred[1:]`), no detach, coeff 1. `std`/`cov` on flattened **t=0** encodings, center over batch, `var(unbiased=True)+1e-4`, hinge margin 1, `adjust_cov` off-diag `/D/(D-1)`. `std_t` on `flat[1:].permute(1,0,2)` across time, coeff 2.9199. `sim_t`/`cov_t` coeff 0 (short-circuit zeros). Projector Identity (still `.cuda()`). No std/cov on predictions.
+
+| Check | Result |
+| --- | --- |
+| Synthetic VICReg subterms | **bitwise equal** (sim/std/cov/std_t/total) |
+| Seed-248 encoder affine | **exact 0** (9/9 Conv/GN) |
+| Seed-248 `f_L` affine, direct | **mismatch** first Conv2d, max abs 0.148 |
+| Seed-248 `f_L` after `torch.randn(3,98,98)` | **exact 0** |
+| Copied-weight forward | visual max abs 1.07e-6 |
+| Copied-weight VICReg | **exact** (orig einsum vs ours Gram) |
+| VICReg-only grads | encoder cos **1.000**, max abs 3.5e-5; predictor cos **1.000** |
+| Seed 246 vs 248 init consec L2 | 1.86 vs 2.23 (**not** 11×) |
+
+Independent seed-248 short run (same batches, Adam, B=8, constant LR = YAML×B/256): original consec L2 2.07→**149** by step 1000; ours 2.07→**19** (1.6 at step 500). Copied-weight short run: **both** grow (149 vs 127 at 1000). Seed 246 is not the 11× story.
+
+**Classification: B** — `MeNet6._build_proprio_encoder` consumes `torch.randn(input_dim)` after encoder init and before `ConvPredictor`. Ours builds `Level1Predictor` immediately, so `f_L` lands on a different RNG stream. VICReg math is not A. Encoder init is not the mismatch. Optimizer/LR is not D (copied weights grow). Dataset-before-model RNG in original `train.py` remains a residual E risk for the *released* 248 ckpt, not this isolated 248 pair.
+
+**Next action (one):** After `Level1Encoder` construction, consume `torch.randn(3, 98, 98)` before `Level1Predictor` (match MeNet6 proprio-shape probe). Re-run this diagnostic. Do **not** full-retrain. Do **not** start L2.
+
+**M9 remains BLOCKED. M10 not started.**
+
+### M9 f_L RNG init fix (job `13206546`)
+
+**Root cause (confirmed):** `MeNet6._build_proprio_encoder` (`pldm/models/encoders/encoders.py` ~236–237) runs `torch.randn(input_dim).unsqueeze(0)` with `input_dim=[3,98,98]` after conv layers and before `ConvPredictor`. That draw advances the RNG that initializes `f_L`.
+
+**Fix:** `consume_menet6_proprio_shape_probe` in `src/hwm_faithful/models/level1_encoder.py`, called at the end of `Level1Encoder.__init__` after `VisualEncoder` and before `ProprioExpander` / `Level1Predictor`. Same CPU float32 `torch.randn([3, 98, 98]).unsqueeze(0)` plus dummy visual forward. No architecture change.
+
+**Regression:** `tests/test_hwm_faithful_l1_init_rng.py` — seed 248 and 246, encoder and `f_L` max abs **0**. Extra randn after encoder **breaks** `f_L` (negative control). **10 passed** with VICReg table tests.
+
+**Corrected independent seed-248 short run** (same harness as `13206391`; artifacts `artifacts/hwm_faithful/l1_vicreg_scale_rngfix/`):
+
+| step | orig Δz | ours Δz (before fix) | ours Δz (after) | orig spread | ours spread after |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 2.07 | 2.07 | 2.07 | 0.162 | 0.162 |
+| 100 | 0.65 | 0.44 | 0.65 | 0.034 | 0.034 |
+| 500 | 107 | **1.61** | **58.6** | 0.012 | 0.024 |
+| 1000 | 149 | **19.3** | **127** | 0.095 | 0.101 |
+
+`pred_L2` at independent step 0 is now **0** (was 7.41). Action-spread no longer collapses. Visual residual at 1000: 21.2 vs 17.8 (was 5.6). Copied-weight and independent curves are **identical**. Remaining orig/ours gap after step 100 is batched-encode vs original Python timestep loop (float drift), not the init collapse. Local-control on a 1000-step ckpt vs released 120k L1 is **not meaningful**; skipped.
+
+**Full retrain is now justified** at YAML seed **246** with this init (the previous 120k run lacked the probe). Residual risk: original `train.py` still iterates DatasetFactory/normalizer **before** HJEPA, so released seed-248 weights will not match our model-first init even after this fix.
+
+### M9 corrected full retrain (job `13207553`) + validation (`13258144`)
+
+**Causal bug:** missing MeNet6 `torch.randn([3,98,98])` probe between encoder and `f_L` init. That was the training-reproduction failure. It is now in `Level1Encoder.__init__`.
+
+**Train job `13207553`:** COMPLETED `0:0`, wall **20:27:17**, node `atl1-1-02-007-34-0`, Tesla V100-PCIE-16GB (PACE remapped the `gpu-l40s` request). Node-local stage `/tmp/maze2d_large_diverse_25maps` (`copy_sec=1499`, `local_copy_validate.json` ok). Seed-246 encoder/`f_L` init exact vs original before train. **No resume** from collapsed `l1/`. 4 epoch passes `n_batches=30206`. Final `epoch=3`, `global_step=120823`, `sample_step=15465472`. Checkpoint `checkpoints/hwm_faithful/l1_rngfix/latest.pt` loads (`hwm_faithful_l1`, encoder/predictor/idm/optimizer/scheduler, finite weights). IDM still equals seed-246 init (excluded from Adam). No NaN losses. Source `images.npy`/`data.p` mtimes unchanged.
+
+**Curves (log_every=100) vs collapsed `13156658`:**
+
+| | Corrected `13207553` | Collapsed `13156658` |
+| --- | --- | --- |
+| total loss init → final (min) | 76.53 → **5.92** (5.54) | 70.30 → 7.95 (7.67) |
+| VICReg obs init → final | 38.88 → **1.63** | 37.10 → 4.26 |
+| VICReg sim final | **0.956** | **0.014** (over-smooth) |
+| IDM init → final | 6.15 → 3.93 | 7.55 → 2.83 |
+| proprio init → final | 31.50 → 0.357 | 25.65 → 0.858 |
+| LR | step 0 = 0, cosine max 0.008816, final 0.00266 | same schedule |
+
+No loss discontinuities after warmup. Collapsed run drove `vicreg_sim` ≈ 0 (copy-the-last-frame). Corrected run keeps a real visual prediction residual.
+
+**Local-control `13258144`** — same pinned protocol as `13198517` (128 trials, D∈{0.25,0.5,0.75,1.0}, T=10, K=500, variance=5, λ=0.0025, visual 16ch, h0 excluded, one refinement, re-pin, unique gym ids). Models: released original L1 vs **corrected** `l1_rngfix`. Artifacts: `artifacts/hwm_faithful/l1_local_control_rngfix/`. Failures/NaNs: **0**.
+
+| Bucket | N | orig d0→d1 | orig red / med / impr / reach<0.25 / disp / cost↓ | ours d0→d1 | ours red / med / impr / reach<0.25 / disp / cost↓ |
+| --- | --- | --- | --- | --- | --- |
+| 0.25 | 32 | 0.250→0.141 | 0.109 / 0.148 / 0.875 / 0.875 / 0.235 / 0.969 | 0.250→0.266 | **−0.016** / −0.003 / 0.469 / 0.469 / 0.278 / 0.656 |
+| 0.50 | 32 | 0.500→0.110 | 0.390 / 0.406 / 1.00 / 0.938 / 0.439 / 0.938 | 0.500→0.368 | **0.132** / 0.198 / 0.719 / 0.406 / 0.378 / 0.719 |
+| 0.75 | 32 | 0.750→0.246 | 0.504 / 0.550 / 0.969 / 0.812 / 0.560 / 1.00 | 0.750→0.512 | **0.238** / 0.312 / 0.781 / 0.156 / 0.442 / 0.844 |
+| 1.00 | 32 | 1.000→0.397 | 0.603 / 0.640 / 1.00 / 0.00 / 0.630 / 1.00 | 1.000→0.859 | **0.141** / 0.224 / 0.656 / 0.00 / 0.387 / 0.906 |
+
+| Aggregate n=128 | Original | Corrected ours | Old broken |
+| --- | --- | --- | --- |
+| mean reduction (m) | **0.401** | **0.124** | 0.002 |
+| mean displacement (m) | **0.466** | **0.371** | 0.102 |
+| improved fraction | 0.961 | 0.656 | 0.508 |
+| reach <0.25 m | 0.656 | 0.258 | 0.125 |
+| planner cost reduced | 0.977 | 0.781 | 0.641 |
+
+**Latent diag** — same 16 trials as `13200647` (IDs 5,9,26,29,38,42,57,59,70,86,88,90,97,102,107,124). 16/16 start-matched. Artifacts: `artifacts/hwm_faithful/l1_latent_diag_rngfix/`.
+
+| Quantity (mean over 16) | Original | Corrected | Old broken |
+| --- | --- | --- | --- |
+| encoder consec visual L2 (same orig frames) | 95.2 | **203** | 8.36 |
+| goal separation \|\|z*−z_t\|\| | 114.3 | **224** | 19.1 |
+| visual residual L2 | 42.1 | **138** | 1.05 |
+| action-spread RMS | 0.0206 | **0.0240** | 0.00307 |
+| MPPI cost CV | 0.107 | 0.0065 | 0.015 |
+| MPPI cost range | ~1.71 | **0.305** | ~0.013 |
+| Spearman(cost, xy progress) | −0.53 | **−0.28** | +0.05 |
+| frac predicted latent goal-improve | 0.21 | 0.81 | 0.00 |
+| closed-loop xy reduction on this hard subset | +0.467 | **+0.161** | −0.097 |
+
+Encoder under-smooth / `f_L` under-sensitivity (**E+F**) is **gone**. Action-spread matches original. Residual scale is now *larger* than original (~3×). Cost range recovered from ~0.013 → 0.305 (still below ~1.7). Spearman has the correct negative sign. Auto-letter **G** still fires because relative cost CV is low (absolute costs are larger).
+
+**Offline visual dynamics** (16 batches × 16 windows, same harness as M9 eval). Artifacts: `artifacts/hwm_faithful/l1_eval_rngfix/`. Finite: yes.
+
+| h | corrected vis MSE / no-change / improve | original improve (parity) | old broken improve |
+| --- | --- | --- | --- |
+| 1 | 0.914 / 1.706 / **1.87×** | 1.50× | 0.97× |
+| 3 | 0.946 / 1.796 / **1.90×** | 1.70× | 0.92× |
+| 5 | 0.952 / 1.832 / **1.92×** | 2.12× | 0.88× |
+| 10 | 0.988 / 1.842 / **1.86×** | 2.38× | 0.82× |
+| 14 | 1.000 / 1.885 / **1.88×** | 2.13× | 0.78× |
+
+Corrected `f_L` **beats no-change visually**. Old broken did not.
+
+**M9 classification: MOSTLY RESOLVED (B).** Collapse mechanism repaired. Local control is useful at 0.5–1.0 m and still weak at 0.25 m (~31% of original mean reduction). Do **not** retrain: this is not the old failure. **M10 READY** to train L2 on this frozen L1; hierarchical eval may inherit the remaining nearby-target gap (released L1 is seed 248; ours is seed 246 with model-first RNG).
+
+**Eval job `13258144`:** COMPLETED, 9:27, V100 `atl1-1-02-005-27-0`. Focused tests: RNG init + local-control + latent + trainer **20 passed**.
+
+### 25-map render validation (2026-09-11)
+
+Official path is local render from the HF pickle (`render_data.py` + `select_transforms`), not a downloaded `images.npy`. Inode quota blocked 4.54M PNGs; adapter `scripts/render_hwm_25maps_to_npy.py` calls the same `drawer.render_state` + `select_transforms` and writes a memmap npy in pickle order.
+
+| Item | Value |
+| --- | --- |
+| Render job | **13071575** (8× `gpu-l40s` array, all `COMPLETED 0:0`) |
+| Validation jobs | **13100228** (full scan + cached-drawer rerender); **13108453** (one-live-drawer rerender) |
+| Path | `.../maze2d_large_diverse_25maps/images.npy` |
+| Shape / dtype | `(4540859, 98, 98, 3)` uint8 |
+| File size | 130,831,229,636 bytes (128-byte npy header + 130,831,229,508 payload) |
+| `data.p` | 44,959 episodes, every episode length **101**, actions+1=obs, total frames **4,540,859** |
+| Global index | `g(e, t) = sum_{i<e} len(obs_i) + t` (original `D4RLDataset._load_images_tensor`) |
+
+**Shards** (`START = WID * 44959 // 8`), no overlap/gap, union covers `[0, 44959)` once:
+
+| Worker | Episodes | Maps |
+| --- | --- | --- |
+| 0 | `[0, 5619)` | 0–2 |
+| 1 | `[5619, 11239)` | 2–5 |
+| 2 | `[11239, 16859)` | 5–8 |
+| 3 | `[16859, 22479)` | 8–11 |
+| 4 | `[22479, 28099)` | 11–14 |
+| 5 | `[28099, 33719)` | 14–17 |
+| 6 | `[33719, 39339)` | 17–20 |
+| 7 | `[39339, 44959)` | 20–24 |
+
+Worker 0 resumed from legacy progress after episode **58** (V100 job left 5,959 frames). Episodes **0–58** (map 0) were independently rerendered: **12/12 exact**.
+
+**Pixel parity (original renderer, `drawer_mode=one`, seed 0, job 13108453):**
+
+| Set | N | Exact | max abs | mean abs |
+| --- | --- | --- | --- | --- |
+| Episodes 0–58 | 12 | 12 | 0 | 0 |
+| Random (all 8 shards) | 100 | 100 | 0 | 0 |
+| Shard boundaries | 42 | 42 | 0 | 0 |
+| Alignment (begin/mid/end + shard edges) | 48 | 48 | 0 | 0 |
+| Probe control | 20 | 20 | 0 | 0 |
+
+Job **13100228** first reported random 51/100 with `drawer_mode=cache` (keep every map's drawer). First visit to each map matched; later revisits after other `gym_register` / EGL contexts were created did not. That is a **validator reuse bug**, not a corrupt npy. Sequential render (one live drawer, same as each worker writing its map block) is exact. Default `--drawer-mode` is now `one`.
+
+**Zero / unwritten scan** (mmap, 4096-frame chunks, all 4,540,859 frames): all-zero **0**, constant **0**, max<10 **0**. Global min/max **25 / 227**.
+
+**RGB vs hard-set `STATS["maze2d_large_diverse"]`:**
+
+| | Corpus | Hard-set | Rel. diff |
+| --- | --- | --- | --- |
+| mean | [146.6108, 120.0645, 93.3641] | [146.5709, 120.0509, 93.3956] | [+0.027%, +0.011%, −0.034%] |
+| std | [84.9616, 45.3472, 10.3773] | [84.9847, 45.3689, 10.3962] | [−0.027%, −0.048%, −0.182%] |
+
+**Loader smoke:** 3,866,474 L1 windows; batch `[15, 4, 3, 98, 98]`, `[15, 4, 2]`, `[14, 4, 2]`; window pixels match npy; no cross-episode; finite. One untrained forward/loss: total **65.83** (VICReg 40.85, IDM 5.35, proprio 19.64), finite. No optimizer step.
+
+**Verdict:** **APPROVED FOR M9 TRAINING**. Scripts: `scripts/validate_hwm_25maps_render.py`, `scripts/sbatch_hwm_25maps_validate.sbatch`. Reports: `artifacts/hwm_faithful_25maps_render_validation.json`, `artifacts/hwm_faithful_25maps_rerender_one_drawer.json`.
 
 ### Prediction / representation / planning
 
-Implemented (`diagnostics.py`, `--mode diagnose`, `--mode plan-smoke`). Numbers after the GPU job. No-change representation is the only baseline. Plan smoke uses small K (32), not the medium/hard benchmark.
+Implemented (`diagnostics.py`, `--mode diagnose`, `--mode plan-smoke`, `scripts/eval_hwm_faithful_l1_m9.py`). Full-run numbers are in the post-training eval subsection. No-change representation is the only baseline. Visual no-change is strong (maze pixels barely move); proprio vs no-change is the meaningful `f_L` test. Closed-loop `pi_L` used original MPPI (`K=500`, `T=10`, visual cost).
 
 ### Differences from original training implementation
 
 - Independent modules; not a copy of `Trainer`.
+- `Level1Encoder.__init__` consumes original MeNet6 `torch.randn([3,98,98])` proprio-size probe so `f_L` shares the ConvPredictor RNG stream.
 - Own checkpoint format (`hwm_faithful_l1`).
-- IDM parameters are in Adam (original factory likely omits them).
+- IDM head is **excluded** from Adam (matches original `OptimizerFactory`; runtime-confirmed).
 - Overfit mode uses Constant LR; original always Cosine.
 - `--mode train` refuses a corpus whose frame count is not 4,540,859.
 - No wandb.
 - No probing / planning eval during training (L1 YAML `eval_during_training: false`).
-- Intra-epoch resume restarts the epoch from batch 0 (same as original).
+- Intra-epoch resume skips already-completed `global_step` so LR/cosine do not restart at 0. DataLoader still reshuffles that epoch (original also does not restore shuffle state). Extra crash snapshots every 2000 steps (same payload).
 
 ### Confirmation
 
-- Level 2 was **not** trained.
+- Level 2 was **not** trained. M10 was **not** started.
 - `src/hwm_director/` is **untouched**.
-- 25-map `images.npy` was **not** regenerated.
-- M10 / L2 training will not start until L1 results are reviewed.
+- 25-map `images.npy` / `data.p` mtimes still **2026-09-10 17:19:10** / **2026-09-02 14:06:49**.
+- No auto-commit / push.
+- Full 25-map L1 job **`13156658` COMPLETED** (collapsed init). Corrected retrain **`13207553` COMPLETED**. Validation **`13258144` COMPLETED**. **M9 = MOSTLY RESOLVED**. **M10 READY**. **L2 not started.**
 
 

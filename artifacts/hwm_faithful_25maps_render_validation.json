@@ -1,0 +1,1924 @@
+{
+  "job_id": "13071575",
+  "verdict": "FAILED / NEEDS INVESTIGATION",
+  "approved": false,
+  "episode_stats": {
+    "n_episodes": 44959,
+    "min_episode_length": 101,
+    "max_episode_length": 101,
+    "mean_episode_length": 101.0,
+    "n_unique_lengths": 1,
+    "all_length_101": true,
+    "actions_plus_one_eq_obs": true,
+    "total_frames": 4540859,
+    "matches_expected_frames": true,
+    "global_index_formula": "g(episode, t) = sum(len(obs_i) for i < episode) + t"
+  },
+  "shard_coverage": {
+    "n_shards": 8,
+    "ranges": [
+      {
+        "start_episode": 0,
+        "end_episode_exclusive": 5619
+      },
+      {
+        "start_episode": 5619,
+        "end_episode_exclusive": 11239
+      },
+      {
+        "start_episode": 11239,
+        "end_episode_exclusive": 16859
+      },
+      {
+        "start_episode": 16859,
+        "end_episode_exclusive": 22479
+      },
+      {
+        "start_episode": 22479,
+        "end_episode_exclusive": 28099
+      },
+      {
+        "start_episode": 28099,
+        "end_episode_exclusive": 33719
+      },
+      {
+        "start_episode": 33719,
+        "end_episode_exclusive": 39339
+      },
+      {
+        "start_episode": 39339,
+        "end_episode_exclusive": 44959
+      }
+    ],
+    "no_overlap": true,
+    "no_gaps": true,
+    "covers_all_once": true,
+    "n_gap_episodes": 0,
+    "n_duplicate_episodes": 0,
+    "gap_head": [],
+    "dup_head": [],
+    "progress": [
+      {
+        "worker": 0,
+        "expected": [
+          0,
+          5619
+        ],
+        "progress_file": true,
+        "progress": {
+          "worker_id": 0,
+          "last_completed_episode": 5618,
+          "shard": [
+            0,
+            5619
+          ],
+          "frames_done_global": 567519,
+          "frames_written_this_run": 561560,
+          "n_frames": 4540859,
+          "elapsed_s": 4318.39777469635
+        },
+        "matches_progress": true
+      },
+      {
+        "worker": 1,
+        "expected": [
+          5619,
+          11239
+        ],
+        "progress_file": true,
+        "progress": {
+          "worker_id": 1,
+          "last_completed_episode": 11238,
+          "shard": [
+            5619,
+            11239
+          ],
+          "frames_done_global": 1135139,
+          "frames_written_this_run": 567620,
+          "n_frames": 4540859,
+          "elapsed_s": 4098.412763834
+        },
+        "matches_progress": true
+      },
+      {
+        "worker": 2,
+        "expected": [
+          11239,
+          16859
+        ],
+        "progress_file": true,
+        "progress": {
+          "worker_id": 2,
+          "last_completed_episode": 16858,
+          "shard": [
+            11239,
+            16859
+          ],
+          "frames_done_global": 1702759,
+          "frames_written_this_run": 567620,
+          "n_frames": 4540859,
+          "elapsed_s": 4144.861704826355
+        },
+        "matches_progress": true
+      },
+      {
+        "worker": 3,
+        "expected": [
+          16859,
+          22479
+        ],
+        "progress_file": true,
+        "progress": {
+          "worker_id": 3,
+          "last_completed_episode": 22478,
+          "shard": [
+            16859,
+            22479
+          ],
+          "frames_done_global": 2270379,
+          "frames_written_this_run": 567620,
+          "n_frames": 4540859,
+          "elapsed_s": 4105.818886041641
+        },
+        "matches_progress": true
+      },
+      {
+        "worker": 4,
+        "expected": [
+          22479,
+          28099
+        ],
+        "progress_file": true,
+        "progress": {
+          "worker_id": 4,
+          "last_completed_episode": 28098,
+          "shard": [
+            22479,
+            28099
+          ],
+          "frames_done_global": 2837999,
+          "frames_written_this_run": 567620,
+          "n_frames": 4540859,
+          "elapsed_s": 4107.0933406353
+        },
+        "matches_progress": true
+      },
+      {
+        "worker": 5,
+        "expected": [
+          28099,
+          33719
+        ],
+        "progress_file": true,
+        "progress": {
+          "worker_id": 5,
+          "last_completed_episode": 33718,
+          "shard": [
+            28099,
+            33719
+          ],
+          "frames_done_global": 3405619,
+          "frames_written_this_run": 567620,
+          "n_frames": 4540859,
+          "elapsed_s": 4093.6900894641876
+        },
+        "matches_progress": true
+      },
+      {
+        "worker": 6,
+        "expected": [
+          33719,
+          39339
+        ],
+        "progress_file": true,
+        "progress": {
+          "worker_id": 6,
+          "last_completed_episode": 39338,
+          "shard": [
+            33719,
+            39339
+          ],
+          "frames_done_global": 3973239,
+          "frames_written_this_run": 567620,
+          "n_frames": 4540859,
+          "elapsed_s": 4123.905443906784
+        },
+        "matches_progress": true
+      },
+      {
+        "worker": 7,
+        "expected": [
+          39339,
+          44959
+        ],
+        "progress_file": true,
+        "progress": {
+          "worker_id": 7,
+          "last_completed_episode": 44958,
+          "shard": [
+            39339,
+            44959
+          ],
+          "frames_done_global": 4540859,
+          "frames_written_this_run": 567620,
+          "n_frames": 4540859,
+          "elapsed_s": 4083.2955887317657
+        },
+        "matches_progress": true
+      }
+    ],
+    "legacy_progress": {
+      "last_completed_episode": 58,
+      "frames_done": 5959,
+      "n_frames": 4540859,
+      "elapsed_s": 145.79431080818176
+    },
+    "worker0_resumed_after_episode": 58
+  },
+  "file_integrity": {
+    "header": {
+      "magic_ok": true,
+      "version": [
+        1,
+        0
+      ],
+      "header": "{'descr': '|u1', 'fortran_order': False, 'shape': (4540859, 98, 98, 3), }",
+      "data_offset": 128,
+      "file_size": 130831229636,
+      "payload_bytes": 130831229508,
+      "payload_expected": 130831229508
+    },
+    "shape": [
+      4540859,
+      98,
+      98,
+      3
+    ],
+    "dtype": "uint8",
+    "shape_ok": true,
+    "dtype_ok": true,
+    "payload_ok": true,
+    "first_minmax": [
+      25,
+      227
+    ],
+    "mid_minmax": [
+      25,
+      227
+    ],
+    "last_minmax": [
+      25,
+      227
+    ],
+    "last_readable": true,
+    "spot_reads": [
+      {
+        "index": 0,
+        "min": 25,
+        "max": 227,
+        "mean": 121.70970428987921,
+        "sha256_16k": "82bb12622cd4e644a9769fadf539bd656bb90486fed1c5f76da8c8155332b3ee"
+      },
+      {
+        "index": 648694,
+        "min": 25,
+        "max": 227,
+        "mean": 117.2138345133972,
+        "sha256_16k": "1738ec55a583e8a9a9e6e8e96d34655c29ab6a58923c4616e20c0394666303c7"
+      },
+      {
+        "index": 1513619,
+        "min": 25,
+        "max": 227,
+        "mean": 122.8157364986811,
+        "sha256_16k": "90ebffbe80029da00974ef06fc3a0b05ad84e3673915e40da07715121de44b5c"
+      },
+      {
+        "index": 3027239,
+        "min": 25,
+        "max": 227,
+        "mean": 118.75069415521311,
+        "sha256_16k": "ee65398f7c8e393d86e7468f7a6d3f1b3c26a98d9fd7caceb323a0f9ca4ee952"
+      },
+      {
+        "index": 4540858,
+        "min": 25,
+        "max": 227,
+        "mean": 125.2423990004165,
+        "sha256_16k": "9181b845fbed80bc3fe383c9bf6a11af58c861a854571c0a7428cbcdf691d52e"
+      }
+    ],
+    "offsets_match_n": true,
+    "pass": true
+  },
+  "unwritten_scan": {
+    "n_frames_scanned": 4540859,
+    "chunk": 4096,
+    "n_all_zero": 0,
+    "n_constant": 0,
+    "n_max_lt_10": 0,
+    "zero_index_head": [],
+    "constant_index_head": [],
+    "global_min": 25,
+    "global_max": 227,
+    "channel_mean": [
+      146.61080925435402,
+      120.06450361589306,
+      93.36411772078536
+    ],
+    "channel_std": [
+      84.96163206425125,
+      45.34718592706066,
+      10.377261443774156
+    ],
+    "hardset_mean": [
+      146.5709,
+      120.0509,
+      93.3956
+    ],
+    "hardset_std": [
+      84.9847,
+      45.3689,
+      10.3962
+    ],
+    "rel_diff_mean": [
+      0.00027228634301917464,
+      0.00011331540115951489,
+      -0.00033708525042553365
+    ],
+    "rel_diff_std": [
+      -0.00027143633793795806,
+      -0.0004786114042733954,
+      -0.0018216806357942703
+    ],
+    "elapsed_s": 3344.2941415309906,
+    "pass_zero_unwritten": true
+  },
+  "samples": {
+    "legacy_0_58": 12,
+    "random": 100,
+    "boundaries": 42,
+    "alignment": 48
+  },
+  "rerender": {
+    "legacy_0_58": {
+      "n_samples": 12,
+      "exact_matches": 12,
+      "max_abs_diff": 0,
+      "mean_abs_diff": 0.0,
+      "png_roundtrip": false,
+      "n_unique_maps": 1,
+      "mismatches": [],
+      "elapsed_s": 68.06955194473267,
+      "pass": true,
+      "pairs": [
+        {
+          "episode": 0,
+          "timestep": 0
+        },
+        {
+          "episode": 0,
+          "timestep": 50
+        },
+        {
+          "episode": 0,
+          "timestep": 100
+        },
+        {
+          "episode": 1,
+          "timestep": 0
+        },
+        {
+          "episode": 1,
+          "timestep": 50
+        },
+        {
+          "episode": 1,
+          "timestep": 100
+        },
+        {
+          "episode": 30,
+          "timestep": 0
+        },
+        {
+          "episode": 30,
+          "timestep": 50
+        },
+        {
+          "episode": 30,
+          "timestep": 100
+        },
+        {
+          "episode": 58,
+          "timestep": 0
+        },
+        {
+          "episode": 58,
+          "timestep": 50
+        },
+        {
+          "episode": 58,
+          "timestep": 100
+        }
+      ]
+    },
+    "random": {
+      "n_samples": 100,
+      "exact_matches": 51,
+      "max_abs_diff": 202,
+      "mean_abs_diff": 9.447217825905872,
+      "png_roundtrip": false,
+      "n_unique_maps": 25,
+      "mismatches": [
+        {
+          "episode": 3649,
+          "timestep": 92,
+          "global_index": 368641,
+          "max_abs": 103,
+          "mean_abs": 0.09187144245453284
+        },
+        {
+          "episode": 5454,
+          "timestep": 73,
+          "global_index": 550927,
+          "max_abs": 104,
+          "mean_abs": 0.09336387616270998
+        },
+        {
+          "episode": 3552,
+          "timestep": 54,
+          "global_index": 358806,
+          "max_abs": 202,
+          "mean_abs": 27.62935582396224
+        },
+        {
+          "episode": 1558,
+          "timestep": 82,
+          "global_index": 157440,
+          "max_abs": 202,
+          "mean_abs": 27.7683951131473
+        },
+        {
+          "episode": 3769,
+          "timestep": 0,
+          "global_index": 380669,
+          "max_abs": 202,
+          "mean_abs": 27.701929751492433
+        },
+        {
+          "episode": 5743,
+          "timestep": 54,
+          "global_index": 580097,
+          "max_abs": 202,
+          "mean_abs": 27.630535887824518
+        },
+        {
+          "episode": 6070,
+          "timestep": 30,
+          "global_index": 613100,
+          "max_abs": 202,
+          "mean_abs": 25.11668749132306
+        },
+        {
+          "episode": 8322,
+          "timestep": 42,
+          "global_index": 840564,
+          "max_abs": 127,
+          "mean_abs": 0.1028738025822574
+        },
+        {
+          "episode": 7885,
+          "timestep": 2,
+          "global_index": 796387,
+          "max_abs": 202,
+          "mean_abs": 28.632132444814662
+        },
+        {
+          "episode": 5649,
+          "timestep": 12,
+          "global_index": 570561,
+          "max_abs": 202,
+          "mean_abs": 25.076252950159656
+        },
+        {
+          "episode": 8572,
+          "timestep": 65,
+          "global_index": 865837,
+          "max_abs": 202,
+          "mean_abs": 28.57267805081216
+        },
+        {
+          "episode": 7065,
+          "timestep": 62,
+          "global_index": 713627,
+          "max_abs": 202,
+          "mean_abs": 25.064556434818826
+        },
+        {
+          "episode": 9912,
+          "timestep": 38,
+          "global_index": 1001150,
+          "max_abs": 202,
+          "mean_abs": 28.61050950992642
+        },
+        {
+          "episode": 13371,
+          "timestep": 69,
+          "global_index": 1350540,
+          "max_abs": 120,
+          "mean_abs": 0.10363737331667361
+        },
+        {
+          "episode": 15961,
+          "timestep": 69,
+          "global_index": 1612130,
+          "max_abs": 202,
+          "mean_abs": 28.563341663195892
+        },
+        {
+          "episode": 16157,
+          "timestep": 13,
+          "global_index": 1631870,
+          "max_abs": 202,
+          "mean_abs": 29.474281549354437
+        },
+        {
+          "episode": 14492,
+          "timestep": 72,
+          "global_index": 1463764,
+          "max_abs": 202,
+          "mean_abs": 29.547133138969873
+        },
+        {
+          "episode": 13348,
+          "timestep": 31,
+          "global_index": 1348179,
+          "max_abs": 99,
+          "mean_abs": 0.09190615021518811
+        },
+        {
+          "episode": 15278,
+          "timestep": 89,
+          "global_index": 1543167,
+          "max_abs": 202,
+          "mean_abs": 28.513188949049006
+        },
+        {
+          "episode": 11648,
+          "timestep": 94,
+          "global_index": 1176542,
+          "max_abs": 128,
+          "mean_abs": 0.1026655560183257
+        }
+      ],
+      "elapsed_s": 15.312917709350586,
+      "pass": false,
+      "pairs": [
+        {
+          "episode": 4779,
+          "timestep": 64
+        },
+        {
+          "episode": 2872,
+          "timestep": 27
+        },
+        {
+          "episode": 1729,
+          "timestep": 4
+        },
+        {
+          "episode": 422,
+          "timestep": 1
+        },
+        {
+          "episode": 984,
+          "timestep": 82
+        },
+        {
+          "episode": 3649,
+          "timestep": 92
+        },
+        {
+          "episode": 2829,
+          "timestep": 61
+        },
+        {
+          "episode": 5454,
+          "timestep": 73
+        },
+        {
+          "episode": 3552,
+          "timestep": 54
+        },
+        {
+          "episode": 3146,
+          "timestep": 94
+        },
+        {
+          "episode": 1558,
+          "timestep": 82
+        },
+        {
+          "episode": 3769,
+          "timestep": 0
+        },
+        {
+          "episode": 2214,
+          "timestep": 86
+        },
+        {
+          "episode": 8734,
+          "timestep": 3
+        },
+        {
+          "episode": 9917,
+          "timestep": 73
+        },
+        {
+          "episode": 10376,
+          "timestep": 17
+        },
+        {
+          "episode": 6120,
+          "timestep": 87
+        },
+        {
+          "episode": 5743,
+          "timestep": 54
+        },
+        {
+          "episode": 6070,
+          "timestep": 30
+        },
+        {
+          "episode": 8322,
+          "timestep": 42
+        },
+        {
+          "episode": 7885,
+          "timestep": 2
+        },
+        {
+          "episode": 5649,
+          "timestep": 12
+        },
+        {
+          "episode": 5665,
+          "timestep": 67
+        },
+        {
+          "episode": 8572,
+          "timestep": 65
+        },
+        {
+          "episode": 7065,
+          "timestep": 62
+        },
+        {
+          "episode": 9912,
+          "timestep": 38
+        },
+        {
+          "episode": 13829,
+          "timestep": 100
+        },
+        {
+          "episode": 15763,
+          "timestep": 99
+        },
+        {
+          "episode": 13371,
+          "timestep": 69
+        },
+        {
+          "episode": 16578,
+          "timestep": 65
+        },
+        {
+          "episode": 15961,
+          "timestep": 69
+        },
+        {
+          "episode": 15195,
+          "timestep": 39
+        },
+        {
+          "episode": 16157,
+          "timestep": 13
+        },
+        {
+          "episode": 14492,
+          "timestep": 72
+        },
+        {
+          "episode": 15990,
+          "timestep": 53
+        },
+        {
+          "episode": 13348,
+          "timestep": 31
+        },
+        {
+          "episode": 13616,
+          "timestep": 49
+        },
+        {
+          "episode": 15278,
+          "timestep": 89
+        },
+        {
+          "episode": 11648,
+          "timestep": 94
+        },
+        {
+          "episode": 19845,
+          "timestep": 36
+        },
+        {
+          "episode": 20639,
+          "timestep": 57
+        },
+        {
+          "episode": 18289,
+          "timestep": 32
+        },
+        {
+          "episode": 20902,
+          "timestep": 60
+        },
+        {
+          "episode": 19693,
+          "timestep": 34
+        },
+        {
+          "episode": 21133,
+          "timestep": 39
+        },
+        {
+          "episode": 18703,
+          "timestep": 89
+        },
+        {
+          "episode": 18342,
+          "timestep": 22
+        },
+        {
+          "episode": 20872,
+          "timestep": 62
+        },
+        {
+          "episode": 17131,
+          "timestep": 8
+        },
+        {
+          "episode": 18978,
+          "timestep": 84
+        },
+        {
+          "episode": 19111,
+          "timestep": 79
+        },
+        {
+          "episode": 18637,
+          "timestep": 24
+        },
+        {
+          "episode": 26928,
+          "timestep": 88
+        },
+        {
+          "episode": 22924,
+          "timestep": 5
+        },
+        {
+          "episode": 26251,
+          "timestep": 33
+        },
+        {
+          "episode": 25702,
+          "timestep": 15
+        },
+        {
+          "episode": 27312,
+          "timestep": 45
+        },
+        {
+          "episode": 27508,
+          "timestep": 80
+        },
+        {
+          "episode": 26443,
+          "timestep": 23
+        },
+        {
+          "episode": 26789,
+          "timestep": 5
+        },
+        {
+          "episode": 25682,
+          "timestep": 40
+        },
+        {
+          "episode": 28080,
+          "timestep": 20
+        },
+        {
+          "episode": 27798,
+          "timestep": 9
+        },
+        {
+          "episode": 25981,
+          "timestep": 58
+        },
+        {
+          "episode": 33151,
+          "timestep": 30
+        },
+        {
+          "episode": 33168,
+          "timestep": 67
+        },
+        {
+          "episode": 33103,
+          "timestep": 20
+        },
+        {
+          "episode": 32360,
+          "timestep": 95
+        },
+        {
+          "episode": 28372,
+          "timestep": 36
+        },
+        {
+          "episode": 31676,
+          "timestep": 10
+        },
+        {
+          "episode": 30965,
+          "timestep": 63
+        },
+        {
+          "episode": 32392,
+          "timestep": 93
+        },
+        {
+          "episode": 30402,
+          "timestep": 44
+        },
+        {
+          "episode": 30764,
+          "timestep": 96
+        },
+        {
+          "episode": 29199,
+          "timestep": 50
+        },
+        {
+          "episode": 28379,
+          "timestep": 42
+        },
+        {
+          "episode": 39031,
+          "timestep": 62
+        },
+        {
+          "episode": 35683,
+          "timestep": 100
+        },
+        {
+          "episode": 37112,
+          "timestep": 95
+        },
+        {
+          "episode": 33810,
+          "timestep": 46
+        },
+        {
+          "episode": 38411,
+          "timestep": 76
+        },
+        {
+          "episode": 36009,
+          "timestep": 50
+        },
+        {
+          "episode": 36080,
+          "timestep": 53
+        },
+        {
+          "episode": 35012,
+          "timestep": 79
+        },
+        {
+          "episode": 34155,
+          "timestep": 41
+        },
+        {
+          "episode": 35303,
+          "timestep": 74
+        },
+        {
+          "episode": 37930,
+          "timestep": 71
+        },
+        {
+          "episode": 38914,
+          "timestep": 94
+        },
+        {
+          "episode": 40376,
+          "timestep": 11
+        },
+        {
+          "episode": 40082,
+          "timestep": 73
+        },
+        {
+          "episode": 44792,
+          "timestep": 93
+        },
+        {
+          "episode": 43094,
+          "timestep": 97
+        },
+        {
+          "episode": 44235,
+          "timestep": 1
+        },
+        {
+          "episode": 40009,
+          "timestep": 87
+        },
+        {
+          "episode": 39801,
+          "timestep": 99
+        },
+        {
+          "episode": 43988,
+          "timestep": 96
+        },
+        {
+          "episode": 41364,
+          "timestep": 15
+        },
+        {
+          "episode": 42243,
+          "timestep": 98
+        },
+        {
+          "episode": 41402,
+          "timestep": 89
+        },
+        {
+          "episode": 41496,
+          "timestep": 83
+        }
+      ]
+    },
+    "boundaries": {
+      "n_samples": 42,
+      "exact_matches": 42,
+      "max_abs_diff": 0,
+      "mean_abs_diff": 0.0,
+      "png_roundtrip": false,
+      "n_unique_maps": 7,
+      "mismatches": [],
+      "elapsed_s": 4.254675626754761,
+      "pass": true,
+      "pairs": [
+        {
+          "episode": 5618,
+          "timestep": 0
+        },
+        {
+          "episode": 5618,
+          "timestep": 50
+        },
+        {
+          "episode": 5618,
+          "timestep": 100
+        },
+        {
+          "episode": 5619,
+          "timestep": 0
+        },
+        {
+          "episode": 5619,
+          "timestep": 50
+        },
+        {
+          "episode": 5619,
+          "timestep": 100
+        },
+        {
+          "episode": 11238,
+          "timestep": 0
+        },
+        {
+          "episode": 11238,
+          "timestep": 50
+        },
+        {
+          "episode": 11238,
+          "timestep": 100
+        },
+        {
+          "episode": 11239,
+          "timestep": 0
+        },
+        {
+          "episode": 11239,
+          "timestep": 50
+        },
+        {
+          "episode": 11239,
+          "timestep": 100
+        },
+        {
+          "episode": 16858,
+          "timestep": 0
+        },
+        {
+          "episode": 16858,
+          "timestep": 50
+        },
+        {
+          "episode": 16858,
+          "timestep": 100
+        },
+        {
+          "episode": 16859,
+          "timestep": 0
+        },
+        {
+          "episode": 16859,
+          "timestep": 50
+        },
+        {
+          "episode": 16859,
+          "timestep": 100
+        },
+        {
+          "episode": 22478,
+          "timestep": 0
+        },
+        {
+          "episode": 22478,
+          "timestep": 50
+        },
+        {
+          "episode": 22478,
+          "timestep": 100
+        },
+        {
+          "episode": 22479,
+          "timestep": 0
+        },
+        {
+          "episode": 22479,
+          "timestep": 50
+        },
+        {
+          "episode": 22479,
+          "timestep": 100
+        },
+        {
+          "episode": 28098,
+          "timestep": 0
+        },
+        {
+          "episode": 28098,
+          "timestep": 50
+        },
+        {
+          "episode": 28098,
+          "timestep": 100
+        },
+        {
+          "episode": 28099,
+          "timestep": 0
+        },
+        {
+          "episode": 28099,
+          "timestep": 50
+        },
+        {
+          "episode": 28099,
+          "timestep": 100
+        },
+        {
+          "episode": 33718,
+          "timestep": 0
+        },
+        {
+          "episode": 33718,
+          "timestep": 50
+        },
+        {
+          "episode": 33718,
+          "timestep": 100
+        },
+        {
+          "episode": 33719,
+          "timestep": 0
+        },
+        {
+          "episode": 33719,
+          "timestep": 50
+        },
+        {
+          "episode": 33719,
+          "timestep": 100
+        },
+        {
+          "episode": 39338,
+          "timestep": 0
+        },
+        {
+          "episode": 39338,
+          "timestep": 50
+        },
+        {
+          "episode": 39338,
+          "timestep": 100
+        },
+        {
+          "episode": 39339,
+          "timestep": 0
+        },
+        {
+          "episode": 39339,
+          "timestep": 50
+        },
+        {
+          "episode": 39339,
+          "timestep": 100
+        }
+      ]
+    },
+    "alignment": {
+      "n_samples": 48,
+      "exact_matches": 47,
+      "max_abs_diff": 127,
+      "mean_abs_diff": 0.0018669882919154057,
+      "png_roundtrip": false,
+      "n_unique_maps": 9,
+      "mismatches": [
+        {
+          "episode": 22478,
+          "timestep": 0,
+          "global_index": 2270278,
+          "max_abs": 127,
+          "mean_abs": 0.08961543801193947
+        }
+      ],
+      "elapsed_s": 2.7437632083892822,
+      "pass": false,
+      "pairs": [
+        {
+          "episode": 0,
+          "timestep": 0
+        },
+        {
+          "episode": 0,
+          "timestep": 50
+        },
+        {
+          "episode": 0,
+          "timestep": 100
+        },
+        {
+          "episode": 22479,
+          "timestep": 0
+        },
+        {
+          "episode": 22479,
+          "timestep": 50
+        },
+        {
+          "episode": 22479,
+          "timestep": 100
+        },
+        {
+          "episode": 44958,
+          "timestep": 0
+        },
+        {
+          "episode": 44958,
+          "timestep": 50
+        },
+        {
+          "episode": 44958,
+          "timestep": 100
+        },
+        {
+          "episode": 5618,
+          "timestep": 0
+        },
+        {
+          "episode": 5618,
+          "timestep": 50
+        },
+        {
+          "episode": 5618,
+          "timestep": 100
+        },
+        {
+          "episode": 5619,
+          "timestep": 0
+        },
+        {
+          "episode": 5619,
+          "timestep": 50
+        },
+        {
+          "episode": 5619,
+          "timestep": 100
+        },
+        {
+          "episode": 11238,
+          "timestep": 0
+        },
+        {
+          "episode": 11238,
+          "timestep": 50
+        },
+        {
+          "episode": 11238,
+          "timestep": 100
+        },
+        {
+          "episode": 11239,
+          "timestep": 0
+        },
+        {
+          "episode": 11239,
+          "timestep": 50
+        },
+        {
+          "episode": 11239,
+          "timestep": 100
+        },
+        {
+          "episode": 16858,
+          "timestep": 0
+        },
+        {
+          "episode": 16858,
+          "timestep": 50
+        },
+        {
+          "episode": 16858,
+          "timestep": 100
+        },
+        {
+          "episode": 16859,
+          "timestep": 0
+        },
+        {
+          "episode": 16859,
+          "timestep": 50
+        },
+        {
+          "episode": 16859,
+          "timestep": 100
+        },
+        {
+          "episode": 22478,
+          "timestep": 0
+        },
+        {
+          "episode": 22478,
+          "timestep": 50
+        },
+        {
+          "episode": 22478,
+          "timestep": 100
+        },
+        {
+          "episode": 28098,
+          "timestep": 0
+        },
+        {
+          "episode": 28098,
+          "timestep": 50
+        },
+        {
+          "episode": 28098,
+          "timestep": 100
+        },
+        {
+          "episode": 28099,
+          "timestep": 0
+        },
+        {
+          "episode": 28099,
+          "timestep": 50
+        },
+        {
+          "episode": 28099,
+          "timestep": 100
+        },
+        {
+          "episode": 33718,
+          "timestep": 0
+        },
+        {
+          "episode": 33718,
+          "timestep": 50
+        },
+        {
+          "episode": 33718,
+          "timestep": 100
+        },
+        {
+          "episode": 33719,
+          "timestep": 0
+        },
+        {
+          "episode": 33719,
+          "timestep": 50
+        },
+        {
+          "episode": 33719,
+          "timestep": 100
+        },
+        {
+          "episode": 39338,
+          "timestep": 0
+        },
+        {
+          "episode": 39338,
+          "timestep": 50
+        },
+        {
+          "episode": 39338,
+          "timestep": 100
+        },
+        {
+          "episode": 39339,
+          "timestep": 0
+        },
+        {
+          "episode": 39339,
+          "timestep": 50
+        },
+        {
+          "episode": 39339,
+          "timestep": 100
+        }
+      ]
+    }
+  },
+  "probe_control": {
+    "n_samples": 20,
+    "exact_matches": 20,
+    "max_abs_diff": 0,
+    "mean_abs_diff": 0.0,
+    "png_roundtrip": false,
+    "n_unique_maps": 1,
+    "mismatches": [],
+    "elapsed_s": 0.9460251331329346,
+    "pass": true,
+    "probe_shape": [
+      101000,
+      98,
+      98,
+      3
+    ],
+    "probe_path": "/storage/scratch1/2/anampally3/hwm-original-repro/pldm_envs/diverse_maze/datasets/maze2d_large_diverse_probe/images.npy"
+  },
+  "loader_smoke": {
+    "n_windows": 3866474,
+    "checks": [
+      {
+        "window_idx": 0,
+        "episode": 0,
+        "start_idx": 0,
+        "global_index": 0,
+        "expected_global": 0,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 86,
+        "episode": 1,
+        "start_idx": 0,
+        "global_index": 101,
+        "expected_global": 101,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 1933237,
+        "episode": 22479,
+        "start_idx": 43,
+        "global_index": 2270422,
+        "expected_global": 2270422,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 3866473,
+        "episode": 44958,
+        "start_idx": 85,
+        "global_index": 4540843,
+        "expected_global": 4540843,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 483148,
+        "episode": 5618,
+        "start_idx": 0,
+        "global_index": 567418,
+        "expected_global": 567418,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 483234,
+        "episode": 5619,
+        "start_idx": 0,
+        "global_index": 567519,
+        "expected_global": 567519,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 966468,
+        "episode": 11238,
+        "start_idx": 0,
+        "global_index": 1135038,
+        "expected_global": 1135038,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 966554,
+        "episode": 11239,
+        "start_idx": 0,
+        "global_index": 1135139,
+        "expected_global": 1135139,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 1449788,
+        "episode": 16858,
+        "start_idx": 0,
+        "global_index": 1702658,
+        "expected_global": 1702658,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 1449874,
+        "episode": 16859,
+        "start_idx": 0,
+        "global_index": 1702759,
+        "expected_global": 1702759,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 1933108,
+        "episode": 22478,
+        "start_idx": 0,
+        "global_index": 2270278,
+        "expected_global": 2270278,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 1933194,
+        "episode": 22479,
+        "start_idx": 0,
+        "global_index": 2270379,
+        "expected_global": 2270379,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 2416428,
+        "episode": 28098,
+        "start_idx": 0,
+        "global_index": 2837898,
+        "expected_global": 2837898,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 2416514,
+        "episode": 28099,
+        "start_idx": 0,
+        "global_index": 2837999,
+        "expected_global": 2837999,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 2899748,
+        "episode": 33718,
+        "start_idx": 0,
+        "global_index": 3405518,
+        "expected_global": 3405518,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 2899834,
+        "episode": 33719,
+        "start_idx": 0,
+        "global_index": 3405619,
+        "expected_global": 3405619,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 3383068,
+        "episode": 39338,
+        "start_idx": 0,
+        "global_index": 3973138,
+        "expected_global": 3973138,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 3383154,
+        "episode": 39339,
+        "start_idx": 0,
+        "global_index": 3973239,
+        "expected_global": 3973239,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      },
+      {
+        "window_idx": 3866388,
+        "episode": 44958,
+        "start_idx": 0,
+        "global_index": 4540758,
+        "expected_global": 4540758,
+        "index_ok": true,
+        "no_cross_episode": true,
+        "images": [
+          15,
+          3,
+          98,
+          98
+        ],
+        "proprio": [
+          15,
+          2
+        ],
+        "actions": [
+          14,
+          2
+        ],
+        "pixel_match": true,
+        "finite": true
+      }
+    ],
+    "shapes": {
+      "images_TB": [
+        15,
+        4,
+        3,
+        98,
+        98
+      ],
+      "proprio_TB": [
+        15,
+        4,
+        2
+      ],
+      "actions_TB": [
+        14,
+        4,
+        2
+      ]
+    },
+    "expected_shapes": {
+      "images_TB": [
+        15,
+        4,
+        3,
+        98,
+        98
+      ],
+      "proprio_TB": [
+        15,
+        4,
+        2
+      ],
+      "actions_TB": [
+        14,
+        4,
+        2
+      ]
+    },
+    "shape_ok": true,
+    "forward": {
+      "total": 65.82670593261719,
+      "vicreg_obs": 40.8450813293457,
+      "idm": 5.345803260803223,
+      "prediction_proprio": 19.635818481445312,
+      "finite": true
+    },
+    "pass": true
+  },
+  "png_roundtrip": false,
+  "seed": 0,
+  "elapsed_s": 3619.6858389377594,
+  "images_npy_unchanged": true,
+  "training_launched": false
+}

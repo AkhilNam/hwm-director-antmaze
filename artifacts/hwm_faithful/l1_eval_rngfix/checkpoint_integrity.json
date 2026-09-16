@@ -1,0 +1,60 @@
+{
+  "path": "/storage/scratch1/2/anampally3/hwm-director-antmaze/checkpoints/hwm_faithful/l1_rngfix/latest.pt",
+  "format": "hwm_faithful_l1",
+  "format_ok": true,
+  "keys": [
+    "config",
+    "encoder",
+    "epoch",
+    "extra",
+    "format",
+    "global_step",
+    "idm",
+    "optimizer",
+    "predictor",
+    "sample_step",
+    "scheduler",
+    "seed"
+  ],
+  "has_encoder": true,
+  "has_predictor": true,
+  "has_idm": true,
+  "has_optimizer": true,
+  "has_scheduler": true,
+  "epoch": 3,
+  "global_step": 120823,
+  "sample_step": 15465472,
+  "seed": 246,
+  "optimizer_n_groups": 1,
+  "scheduler_keys": [
+    "base_lr",
+    "batch_size",
+    "batch_steps",
+    "epochs",
+    "last_lr",
+    "schedule"
+  ],
+  "scheduler": {
+    "schedule": "cosine",
+    "base_lr": 0.017632900482959527,
+    "batch_size": 128,
+    "epochs": 3,
+    "batch_steps": 30206,
+    "last_lr": 0.0026681686680424185
+  },
+  "n_params_encoder": 33296,
+  "n_params_predictor": 20370,
+  "n_params_idm": 35490,
+  "idm_matches_seed246_init": true,
+  "loaded_ok": true,
+  "config_subset": {
+    "batch_size": 128,
+    "seed": 246,
+    "mixed_precision": false,
+    "compile_model": false,
+    "include_idm_in_optimizer": false,
+    "optimizer_schedule": "cosine",
+    "epochs": 3,
+    "epoch_end_inclusive": true
+  }
+}

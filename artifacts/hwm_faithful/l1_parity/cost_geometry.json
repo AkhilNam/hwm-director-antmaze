@@ -1,0 +1,228 @@
+{
+  "original": {
+    "n_states": 10,
+    "n_candidates": 256,
+    "horizon": 10,
+    "spearman_pooled": 0.34646018256500316,
+    "pearson_pooled": 0.24711339427934867,
+    "mean_frac_top10_improve": 0.5120000000000001,
+    "mean_best10_progress": 0.0775440496395294,
+    "mean_worst10_progress": 0.16834805997312924,
+    "per_state": [
+      {
+        "trial_index": 0,
+        "d0": 6.575005960923732,
+        "spearman_cost_vs_progress": 0.05309567406729228,
+        "pearson_cost_vs_progress": 0.061911076853605314,
+        "mean_progress_best10pct": 1.5955538660481416,
+        "mean_progress_worst10pct": 1.683242439059449,
+        "frac_top10_improve": 0.72,
+        "mean_progress_all": 1.677178770682677
+      },
+      {
+        "trial_index": 4,
+        "d0": 2.656725222092269,
+        "spearman_cost_vs_progress": 0.018726396200503544,
+        "pearson_cost_vs_progress": -0.000903179601727656,
+        "mean_progress_best10pct": -0.5983685634997208,
+        "mean_progress_worst10pct": -0.7628639418039033,
+        "frac_top10_improve": 0.32,
+        "mean_progress_all": -0.44540507640165905
+      },
+      {
+        "trial_index": 8,
+        "d0": 4.287829539785794,
+        "spearman_cost_vs_progress": 0.04945282101167314,
+        "pearson_cost_vs_progress": 0.0358439533512599,
+        "mean_progress_best10pct": -0.2550281566501809,
+        "mean_progress_worst10pct": -0.037281454198843635,
+        "frac_top10_improve": 0.56,
+        "mean_progress_all": -0.0796077727712711
+      },
+      {
+        "trial_index": 13,
+        "d0": 7.339631565695987,
+        "spearman_cost_vs_progress": -0.0790984779125658,
+        "pearson_cost_vs_progress": -0.07078503471524607,
+        "mean_progress_best10pct": 2.881296501841309,
+        "mean_progress_worst10pct": 2.324020739954027,
+        "frac_top10_improve": 1.0,
+        "mean_progress_all": 2.5732113382566104
+      },
+      {
+        "trial_index": 17,
+        "d0": 7.000866307905045,
+        "spearman_cost_vs_progress": 0.10940472269281525,
+        "pearson_cost_vs_progress": 0.13184238751372046,
+        "mean_progress_best10pct": 1.3990727384721893,
+        "mean_progress_worst10pct": 2.783023637559575,
+        "frac_top10_improve": 0.72,
+        "mean_progress_all": 2.0648963811425363
+      },
+      {
+        "trial_index": 21,
+        "d0": 1.1999401778288916,
+        "spearman_cost_vs_progress": -0.04925326161593041,
+        "pearson_cost_vs_progress": -0.06636872807368985,
+        "mean_progress_best10pct": -3.303456271874294,
+        "mean_progress_worst10pct": -2.9562971993158906,
+        "frac_top10_improve": 0.04,
+        "mean_progress_all": -3.312865795527345
+      },
+      {
+        "trial_index": 26,
+        "d0": 5.421874143696186,
+        "spearman_cost_vs_progress": 0.04079595602468379,
+        "pearson_cost_vs_progress": 0.04535534461021448,
+        "mean_progress_best10pct": 1.6384467837647996,
+        "mean_progress_worst10pct": 1.862733424718893,
+        "frac_top10_improve": 0.76,
+        "mean_progress_all": 1.6649955257449724
+      },
+      {
+        "trial_index": 30,
+        "d0": 2.895158772603506,
+        "spearman_cost_vs_progress": -0.030992504005493242,
+        "pearson_cost_vs_progress": -0.03388282806808969,
+        "mean_progress_best10pct": -0.5857457659975356,
+        "mean_progress_worst10pct": -1.0584232587458902,
+        "frac_top10_improve": 0.36,
+        "mean_progress_all": -0.8952303864359115
+      },
+      {
+        "trial_index": 34,
+        "d0": 1.9972397559939807,
+        "spearman_cost_vs_progress": 0.024163857605405223,
+        "pearson_cost_vs_progress": 0.04947255345351228,
+        "mean_progress_best10pct": -2.4150290750602603,
+        "mean_progress_worst10pct": -2.6392374169152606,
+        "frac_top10_improve": 0.12,
+        "mean_progress_all": -2.863689916676913
+      },
+      {
+        "trial_index": 39,
+        "d0": 3.971473655381814,
+        "spearman_cost_vs_progress": 0.01343235488396847,
+        "pearson_cost_vs_progress": 0.023158830494362768,
+        "mean_progress_best10pct": 0.41869843935084655,
+        "mean_progress_worst10pct": 0.4845636294191371,
+        "frac_top10_improve": 0.52,
+        "mean_progress_all": 0.34494538790369206
+      }
+    ],
+    "note": "progress = xy-distance reduction after FIRST unnormalized action; lower predicted cost should correlate with higher progress"
+  },
+  "ours": {
+    "n_states": 10,
+    "n_candidates": 256,
+    "horizon": 10,
+    "spearman_pooled": 0.17811706423638365,
+    "pearson_pooled": 0.14050098269411934,
+    "mean_frac_top10_improve": 0.396,
+    "mean_best10_progress": -0.33395261877521054,
+    "mean_worst10_progress": -0.46039774790022203,
+    "per_state": [
+      {
+        "trial_index": 0,
+        "d0": 3.8753925850548745,
+        "spearman_cost_vs_progress": 0.012027924010070952,
+        "pearson_cost_vs_progress": 0.0356159476278837,
+        "mean_progress_best10pct": -0.8009130635179984,
+        "mean_progress_worst10pct": -0.3747838911523016,
+        "frac_top10_improve": 0.28,
+        "mean_progress_all": -0.7265985566397066
+      },
+      {
+        "trial_index": 4,
+        "d0": 1.3987166462343226,
+        "spearman_cost_vs_progress": 0.03454594872968642,
+        "pearson_cost_vs_progress": 0.020665310806921907,
+        "mean_progress_best10pct": -2.0268281450743904,
+        "mean_progress_worst10pct": -1.3825518414102098,
+        "frac_top10_improve": 0.0,
+        "mean_progress_all": -1.6321545027549602
+      },
+      {
+        "trial_index": 8,
+        "d0": 3.8769493518402474,
+        "spearman_cost_vs_progress": -0.006426670862897687,
+        "pearson_cost_vs_progress": 0.012024456904029021,
+        "mean_progress_best10pct": -0.17236146618301754,
+        "mean_progress_worst10pct": -0.6029790322560383,
+        "frac_top10_improve": 0.52,
+        "mean_progress_all": -0.4919685188815822
+      },
+      {
+        "trial_index": 13,
+        "d0": 2.4294090967818702,
+        "spearman_cost_vs_progress": 0.011280470359349964,
+        "pearson_cost_vs_progress": -0.014592410484611122,
+        "mean_progress_best10pct": -2.3951092135740866,
+        "mean_progress_worst10pct": -2.5483259647378365,
+        "frac_top10_improve": 0.16,
+        "mean_progress_all": -2.254613493667436
+      },
+      {
+        "trial_index": 17,
+        "d0": 5.0927724312185525,
+        "spearman_cost_vs_progress": -0.043095531013962005,
+        "pearson_cost_vs_progress": -0.0275755832894635,
+        "mean_progress_best10pct": 0.33920643866825423,
+        "mean_progress_worst10pct": 0.5634010367889714,
+        "frac_top10_improve": 0.48,
+        "mean_progress_all": 0.3854409479667612
+      },
+      {
+        "trial_index": 21,
+        "d0": 5.204026217824289,
+        "spearman_cost_vs_progress": -0.10812185282673377,
+        "pearson_cost_vs_progress": -0.07992083228212576,
+        "mean_progress_best10pct": 1.3156931939046017,
+        "mean_progress_worst10pct": 0.7657252050291892,
+        "frac_top10_improve": 0.68,
+        "mean_progress_all": 0.8307164206826312
+      },
+      {
+        "trial_index": 26,
+        "d0": 2.7469763135779464,
+        "spearman_cost_vs_progress": 0.031840810254062706,
+        "pearson_cost_vs_progress": -0.006141087950955058,
+        "mean_progress_best10pct": -1.021919329342214,
+        "mean_progress_worst10pct": -1.57799612464626,
+        "frac_top10_improve": 0.28,
+        "mean_progress_all": -1.2123948177398751
+      },
+      {
+        "trial_index": 30,
+        "d0": 4.936423242051293,
+        "spearman_cost_vs_progress": -0.00940146486610208,
+        "pearson_cost_vs_progress": -0.043007244776605474,
+        "mean_progress_best10pct": 1.14193730790423,
+        "mean_progress_worst10pct": 1.0815318749915588,
+        "frac_top10_improve": 0.6,
+        "mean_progress_all": 1.1688858981315482
+      },
+      {
+        "trial_index": 34,
+        "d0": 5.084844188345868,
+        "spearman_cost_vs_progress": -0.005606260013733119,
+        "pearson_cost_vs_progress": 0.02397635200026152,
+        "mean_progress_best10pct": 0.023999964712345872,
+        "mean_progress_worst10pct": 0.11200191780152945,
+        "frac_top10_improve": 0.48,
+        "mean_progress_all": 0.02733957583864355
+      },
+      {
+        "trial_index": 39,
+        "d0": 3.445767039217335,
+        "spearman_cost_vs_progress": -0.11516365300984205,
+        "pearson_cost_vs_progress": -0.12427266344345636,
+        "mean_progress_best10pct": 0.25676812475017013,
+        "mean_progress_worst10pct": -0.6400006594108231,
+        "frac_top10_improve": 0.48,
+        "mean_progress_all": -0.19419944528712899
+      }
+    ],
+    "note": "progress = xy-distance reduction after FIRST unnormalized action; lower predicted cost should correlate with higher progress"
+  }
+}

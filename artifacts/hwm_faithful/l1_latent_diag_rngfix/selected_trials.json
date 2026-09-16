@@ -1,0 +1,149 @@
+{
+  "n": 16,
+  "trials": [
+    {
+      "trial_id": 5,
+      "bucket": 0.25,
+      "orig_reduction": 0.21221817892143732,
+      "ours_reduction": -0.08613657034264291,
+      "delta_reduction": 0.29835474926408023,
+      "orig_disp": 0.21876904434353905,
+      "ours_disp": 0.13777326493233938
+    },
+    {
+      "trial_id": 9,
+      "bucket": 0.25,
+      "orig_reduction": 0.24013452568803054,
+      "ours_reduction": -0.01964811625729823,
+      "delta_reduction": 0.25978264194532874,
+      "orig_disp": 0.2512734612106066,
+      "ours_disp": 0.02203827741924215
+    },
+    {
+      "trial_id": 26,
+      "bucket": 0.25,
+      "orig_reduction": 0.18106855455644622,
+      "ours_reduction": -0.131416904202887,
+      "delta_reduction": 0.3124854587593332,
+      "orig_disp": 0.2822014608704475,
+      "ours_disp": 0.15346422157623635
+    },
+    {
+      "trial_id": 29,
+      "bucket": 0.25,
+      "orig_reduction": 0.1596520663632669,
+      "ours_reduction": -0.14014321411061587,
+      "delta_reduction": 0.29979528047388276,
+      "orig_disp": 0.2237774683429108,
+      "ours_disp": 0.19055689187677466
+    },
+    {
+      "trial_id": 38,
+      "bucket": 0.5,
+      "orig_reduction": 0.4332960635640535,
+      "ours_reduction": -0.0754056750048373,
+      "delta_reduction": 0.5087017385688908,
+      "orig_disp": 0.4373170810352277,
+      "ours_disp": 0.13005074429389013
+    },
+    {
+      "trial_id": 42,
+      "bucket": 0.5,
+      "orig_reduction": 0.36375243579275357,
+      "ours_reduction": -0.1895922238572093,
+      "delta_reduction": 0.5533446596499629,
+      "orig_disp": 0.36487329315547945,
+      "ours_disp": 0.18959609634406457
+    },
+    {
+      "trial_id": 57,
+      "bucket": 0.5,
+      "orig_reduction": 0.41276481963803957,
+      "ours_reduction": -0.0880079101106237,
+      "delta_reduction": 0.5007727297486633,
+      "orig_disp": 0.44783303693128645,
+      "ours_disp": 0.17241003921491174
+    },
+    {
+      "trial_id": 59,
+      "bucket": 0.5,
+      "orig_reduction": 0.36715484424915196,
+      "ours_reduction": -0.13021574086815474,
+      "delta_reduction": 0.4973705851173067,
+      "orig_disp": 0.37410252300125074,
+      "ours_disp": 0.13677227038535358
+    },
+    {
+      "trial_id": 70,
+      "bucket": 0.75,
+      "orig_reduction": 0.610392950527449,
+      "ours_reduction": -0.009929122699323445,
+      "delta_reduction": 0.6203220732267725,
+      "orig_disp": 0.6118558201662313,
+      "ours_disp": 0.09308867191565856
+    },
+    {
+      "trial_id": 86,
+      "bucket": 0.75,
+      "orig_reduction": 0.5761679787562832,
+      "ours_reduction": -0.06384216384746122,
+      "delta_reduction": 0.6400101426037444,
+      "orig_disp": 0.6141146916464268,
+      "ours_disp": 0.06406370185054636
+    },
+    {
+      "trial_id": 88,
+      "bucket": 0.75,
+      "orig_reduction": 0.6131217492079737,
+      "ours_reduction": -0.0017845595303965789,
+      "delta_reduction": 0.6149063087383703,
+      "orig_disp": 0.6164888548518846,
+      "ours_disp": 0.09725850366718605
+    },
+    {
+      "trial_id": 90,
+      "bucket": 0.75,
+      "orig_reduction": 0.627816463099666,
+      "ours_reduction": -0.16453793544413242,
+      "delta_reduction": 0.7923543985437984,
+      "orig_disp": 0.6278412740968152,
+      "ours_disp": 0.17779847513277908
+    },
+    {
+      "trial_id": 97,
+      "bucket": 1.0,
+      "orig_reduction": 0.6877654429834572,
+      "ours_reduction": -0.13759619828794678,
+      "delta_reduction": 0.825361641271404,
+      "orig_disp": 0.6878828964526748,
+      "ours_disp": 0.1794568001037476
+    },
+    {
+      "trial_id": 102,
+      "bucket": 1.0,
+      "orig_reduction": 0.6579322106950367,
+      "ours_reduction": -0.15204098206491135,
+      "delta_reduction": 0.8099731927599481,
+      "orig_disp": 0.6923728062148189,
+      "ours_disp": 0.16450625121299473
+    },
+    {
+      "trial_id": 107,
+      "bucket": 1.0,
+      "orig_reduction": 0.6448710727909748,
+      "ours_reduction": -0.07889498014979068,
+      "delta_reduction": 0.7237660529407655,
+      "orig_disp": 0.6477175170507582,
+      "ours_disp": 0.10975754159195422
+    },
+    {
+      "trial_id": 124,
+      "bucket": 1.0,
+      "orig_reduction": 0.6806719567067987,
+      "ours_reduction": -0.08728437492393826,
+      "delta_reduction": 0.767956331630737,
+      "orig_disp": 0.6807408422105368,
+      "ours_disp": 0.10125877525379415
+    }
+  ]
+}

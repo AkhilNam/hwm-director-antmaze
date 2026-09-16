@@ -1,0 +1,198 @@
+{
+  "checkpoint": {
+    "path": "/storage/scratch1/2/anampally3/hwm-director-antmaze/checkpoints/hwm_faithful/l1/latest.pt",
+    "format": "hwm_faithful_l1",
+    "format_ok": true,
+    "keys": [
+      "config",
+      "encoder",
+      "epoch",
+      "extra",
+      "format",
+      "global_step",
+      "idm",
+      "optimizer",
+      "predictor",
+      "sample_step",
+      "scheduler",
+      "seed"
+    ],
+    "has_encoder": true,
+    "has_predictor": true,
+    "has_idm": true,
+    "has_optimizer": true,
+    "has_scheduler": true,
+    "epoch": 3,
+    "global_step": 120823,
+    "sample_step": 15465472,
+    "seed": 246,
+    "optimizer_n_groups": 1,
+    "scheduler_keys": [
+      "base_lr",
+      "batch_size",
+      "batch_steps",
+      "epochs",
+      "last_lr",
+      "schedule"
+    ],
+    "scheduler": {
+      "schedule": "cosine",
+      "base_lr": 0.017632900482959527,
+      "batch_size": 128,
+      "epochs": 3,
+      "batch_steps": 30206,
+      "last_lr": 0.0026681686680424185
+    },
+    "n_params_encoder": 33296,
+    "n_params_predictor": 20370,
+    "n_params_idm": 35490,
+    "idm_matches_seed246_init": true,
+    "loaded_ok": true,
+    "config_subset": {
+      "batch_size": 128,
+      "seed": 246,
+      "mixed_precision": false,
+      "compile_model": false,
+      "include_idm_in_optimizer": false,
+      "optimizer_schedule": "cosine",
+      "epochs": 3,
+      "epoch_end_inclusive": true
+    }
+  },
+  "offline": {
+    "n_windows": 256,
+    "n_batches": 16,
+    "batch_size": 16,
+    "finite_pred": true,
+    "one_step": {
+      "visual_mse": 0.013817516039125621,
+      "visual_mse_no_change": 0.011614883551374078,
+      "visual_improve": 0.8405912841704269,
+      "proprio_mse": 0.3539928635582328,
+      "proprio_mse_no_change": 0.9332812912762165,
+      "proprio_improve": 2.6364409776376445
+    },
+    "multi_step": {
+      "1": {
+        "visual_mse": 0.004902620581560768,
+        "visual_mse_no_change": 0.004763806675327942,
+        "proprio_mse": 0.08080463830265217,
+        "proprio_mse_no_change": 0.15298925642855465,
+        "visual_improve": 0.9716857741847454,
+        "proprio_improve": 1.8933227057528113
+      },
+      "3": {
+        "visual_mse": 0.010379940882558003,
+        "visual_mse_no_change": 0.009600085555575788,
+        "proprio_mse": 0.23588163289241493,
+        "proprio_mse_no_change": 0.49820384476333857,
+        "visual_improve": 0.9248690011045584,
+        "proprio_improve": 2.1120925722545265
+      },
+      "5": {
+        "visual_mse": 0.012906864110846072,
+        "visual_mse_no_change": 0.011348824482411146,
+        "proprio_mse": 0.31328985234722495,
+        "proprio_mse_no_change": 0.7607757542282343,
+        "visual_improve": 0.8792859663622201,
+        "proprio_improve": 2.428344705480765
+      },
+      "10": {
+        "visual_mse": 0.016413846286013722,
+        "visual_mse_no_change": 0.013396263413596898,
+        "proprio_mse": 0.43360629118978977,
+        "proprio_mse_no_change": 1.2034489177167416,
+        "visual_improve": 0.8161562610106741,
+        "proprio_improve": 2.7754415518615967
+      },
+      "14": {
+        "visual_mse": 0.017742674914188683,
+        "visual_mse_no_change": 0.013851849362254143,
+        "proprio_mse": 0.5072475858032703,
+        "proprio_mse_no_change": 1.4776568114757538,
+        "visual_improve": 0.7807080628624337,
+        "proprio_improve": 2.913087913736951
+      }
+    },
+    "representation": {
+      "feature_dim": 29584,
+      "feature_std_mean": 1.0228512287139893,
+      "feature_std_median": 1.0147727727890015,
+      "feature_std_min": 0.8306246399879456,
+      "feature_std_max": 1.4934377670288086,
+      "frac_dims_std_lt_1e-3": 0.0,
+      "frac_dims_std_lt_1e-4": 0.0,
+      "channel_mean": [
+        0.20314809679985046,
+        -1.4742608070373535,
+        -0.2851720452308655,
+        0.026050975546240807,
+        -1.5255072116851807,
+        -0.512995719909668,
+        -1.0739777088165283,
+        0.17636045813560486,
+        -0.4992969036102295,
+        0.8320553302764893,
+        -0.5781348943710327,
+        -0.29197439551353455,
+        0.17700709402561188,
+        -0.1684769093990326,
+        1.2440309524536133,
+        0.20701950788497925
+      ],
+      "channel_std": [
+        1.142242670059204,
+        1.1666412353515625,
+        1.1333266496658325,
+        1.135681390762329,
+        1.1330486536026,
+        1.1357343196868896,
+        1.1265244483947754,
+        1.1233755350112915,
+        1.176116704940796,
+        1.1332111358642578,
+        1.1532920598983765,
+        1.1504446268081665,
+        1.1669684648513794,
+        1.1745086908340454,
+        1.11464524269104,
+        1.1373664140701294
+      ],
+      "feature_norm_mean": 235.6260528564453,
+      "feature_norm_std": 3.725900411605835,
+      "finite": true
+    },
+    "idm": {
+      "idm_coeff_loss_mean": 2.937984347343445,
+      "idm_action_mse_mean": 0.6107376329600811
+    }
+  },
+  "planner": {
+    "ok": true,
+    "n_trials": 32,
+    "n_stored_medium": 40,
+    "n_unique_maps_in_file": 20,
+    "closed_loop_steps": 10,
+    "planning_horizon": 10,
+    "num_samples": 500,
+    "failures": 0,
+    "nan_or_nonfinite": 0,
+    "n_ok": 32,
+    "mean_initial_distance": 4.2203372313910075,
+    "mean_final_distance": 4.231537515882291,
+    "mean_distance_reduction": -0.011200284491283845,
+    "improvement_fraction": 0.4375,
+    "success_fraction_0_5": 0.0,
+    "planner_cost_reduced_fraction": 0.46875
+  },
+  "plots": [
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_eval/traj_trial_000.png",
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_eval/traj_trial_001.png",
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_eval/traj_trial_002.png",
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_eval/traj_trial_003.png",
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_eval/traj_trial_005.png",
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_eval/traj_trial_006.png",
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_eval/traj_trial_007.png",
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_eval/traj_trial_008.png"
+  ]
+}

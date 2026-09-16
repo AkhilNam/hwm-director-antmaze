@@ -1,0 +1,39 @@
+{
+  "encoder_grad_norm_orig": 34.98496627807617,
+  "encoder_grad_norm_ours": 34.98515701293945,
+  "cosine": 1.0000000420872357,
+  "max_abs_diff": 3.49581241607666e-05,
+  "mean_abs_diff": 2.2846161300549284e-06,
+  "orig_per_layer": {
+    "layers.1.0": 7.899512093629966,
+    "layers.1.1": 0.8241708160658716,
+    "layers.1.3": 16.986768238565148,
+    "layers.1.4": 0.7567671092198291,
+    "layers.1.6": 18.11145332183611,
+    "layers.1.7": 1.150762780510652,
+    "layers.1.9": 21.55225421741312,
+    "layers.1.10": 1.1512514940041165,
+    "layers.1.12": 8.750391387862583
+  },
+  "ours_per_layer": {
+    "visual_encoder.blocks.0.conv": 7.899639842373623,
+    "visual_encoder.blocks.0.norm": 0.8241817652286202,
+    "visual_encoder.blocks.1.conv": 16.986871240628698,
+    "visual_encoder.blocks.1.norm": 0.7567689228173666,
+    "visual_encoder.blocks.2.conv": 18.111585268145202,
+    "visual_encoder.blocks.2.norm": 1.1507721347789772,
+    "visual_encoder.blocks.3.conv": 21.552321329435614,
+    "visual_encoder.blocks.3.norm": 1.1512559373450535,
+    "visual_encoder.blocks.4": 8.750396518455466
+  },
+  "used_original_vicreg_objective": true,
+  "match": true,
+  "predictor": {
+    "grad_norm_orig": 270.5075378417969,
+    "grad_norm_ours": 270.5076599121094,
+    "cosine": 1.0000000838726717,
+    "max_abs_diff": 8.946657180786133e-05,
+    "mean_abs_diff": 3.0479911856673425e-06,
+    "match": true
+  }
+}

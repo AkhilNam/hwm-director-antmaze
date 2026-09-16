@@ -115,6 +115,9 @@ def test_trainer_two_steps_and_resume(tmp_path: Path) -> None:
     blob = load_checkpoint(latest)
     assert blob["format"] == "hwm_faithful_l1"
     assert "encoder" in blob and "predictor" in blob and "idm" in blob
+    assert "optimizer" in blob and blob["optimizer"] is not None
+    assert "scheduler" in blob and blob["scheduler"] is not None
+    assert blob["global_step"] == 1
     assert blob["sample_step"] == 4  # 2 steps * batch 2
 
     cfg_resume = Level1TrainConfig(
@@ -140,6 +143,9 @@ def test_trainer_two_steps_and_resume(tmp_path: Path) -> None:
     )
     resumed = Level1Trainer(cfg_resume)
     assert resumed.sample_step == 4
+    assert resumed.global_step == 1
+    assert resumed._resume_completed_step == 1
+    assert resumed.optimizer.state  # Adam moment buffers restored
     hist2 = resumed.train()
     assert len(hist2) >= 1
     assert np.isfinite(hist2[-1]["loss"])
@@ -170,3 +176,80 @@ def test_loader_shapes(tmp_path: Path) -> None:
         )
     )
     assert len(ds) == 4
+
+
+def _idm_and_opt_ids(trainer: Level1Trainer) -> tuple[set[int], set[int]]:
+    idm_ids = {id(p) for p in trainer.idm.parameters()}
+    opt_ids = {id(p) for g in trainer.optimizer.param_groups for p in g["params"]}
+    return idm_ids, opt_ids
+
+
+def test_default_optimizer_excludes_idm_head(tmp_path: Path) -> None:
+    """Faithful default matches original OptimizerFactory: IDM head not in Adam."""
+    pickle_path, images_path = _write_tiny(tmp_path)
+    cfg = Level1TrainConfig(
+        data_path=str(pickle_path),
+        images_path=str(images_path),
+        batch_size=2,
+        num_workers=0,
+        shuffle=False,
+        drop_last=False,
+        l1_only=True,
+        max_windows=4,
+        max_steps=1,
+        epochs=1,
+        epoch_end_inclusive=False,
+        optimizer_schedule="constant",
+        log_every=1,
+        device="cpu",
+        pin_memory=False,
+        resume_if_possible=False,
+        seed=0,
+        deterministic=False,
+    )
+    assert cfg.include_idm_in_optimizer is False
+    trainer = Level1Trainer(cfg)
+    idm_ids, opt_ids = _idm_and_opt_ids(trainer)
+    assert idm_ids, "IDM head must exist"
+    assert idm_ids.isdisjoint(opt_ids)
+    model_ids = {id(p) for p in trainer.model.parameters()}
+    assert model_ids <= opt_ids
+
+    idm_p = next(iter(trainer.idm.parameters()))
+    before = idm_p.detach().clone()
+    trainer.train()
+    assert torch.equal(idm_p.detach(), before)
+    assert idm_p.grad is not None
+    assert torch.isfinite(idm_p.grad).all()
+
+
+def test_include_idm_flag_puts_head_in_optimizer(tmp_path: Path) -> None:
+    pickle_path, images_path = _write_tiny(tmp_path)
+    cfg = Level1TrainConfig(
+        data_path=str(pickle_path),
+        images_path=str(images_path),
+        batch_size=2,
+        num_workers=0,
+        shuffle=False,
+        drop_last=False,
+        l1_only=True,
+        max_windows=4,
+        max_steps=1,
+        epochs=1,
+        epoch_end_inclusive=False,
+        optimizer_schedule="constant",
+        include_idm_in_optimizer=True,
+        log_every=1,
+        device="cpu",
+        pin_memory=False,
+        resume_if_possible=False,
+        seed=0,
+        deterministic=False,
+    )
+    trainer = Level1Trainer(cfg)
+    idm_ids, opt_ids = _idm_and_opt_ids(trainer)
+    assert idm_ids <= opt_ids
+    idm_p = next(iter(trainer.idm.parameters()))
+    before = idm_p.detach().clone()
+    trainer.train()
+    assert not torch.equal(idm_p.detach(), before)

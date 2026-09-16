@@ -99,6 +99,8 @@ def build_argparser() -> argparse.ArgumentParser:
     p.add_argument("--max-steps", type=int, default=None)
     p.add_argument("--max-windows", type=int, default=None)
     p.add_argument("--num-workers", type=int, default=None)
+    p.add_argument("--prefetch-factor", type=int, default=None)
+    p.add_argument("--save-every-n-steps", type=int, default=None)
     p.add_argument("--require-25maps", action="store_true")
     p.add_argument("--no-resume", action="store_true")
     p.add_argument("--checkpoint", default=None, help="for diagnose / plan-smoke")
@@ -127,6 +129,10 @@ def _apply_cli(cfg: Level1TrainConfig, args: argparse.Namespace) -> Level1TrainC
         cfg.max_windows = args.max_windows
     if args.num_workers is not None:
         cfg.num_workers = args.num_workers
+    if args.prefetch_factor is not None:
+        cfg.prefetch_factor = args.prefetch_factor
+    if args.save_every_n_steps is not None:
+        cfg.save_every_n_steps = args.save_every_n_steps
     if args.require_25maps:
         cfg.require_25maps = True
     if args.no_resume:

@@ -1,0 +1,73 @@
+{
+  "image_shape": [
+    2,
+    3,
+    98,
+    98
+  ],
+  "proprio_shape": [
+    2,
+    2
+  ],
+  "action_shape": [
+    4,
+    2,
+    2
+  ],
+  "orig_obs_component": [
+    2,
+    16,
+    43,
+    43
+  ],
+  "ours_visual": [
+    2,
+    16,
+    43,
+    43
+  ],
+  "orig_encodings": [
+    2,
+    18,
+    43,
+    43
+  ],
+  "ours_fused": [
+    2,
+    18,
+    43,
+    43
+  ],
+  "pred_fused": [
+    2,
+    18,
+    43,
+    43
+  ],
+  "pred_obs": [
+    2,
+    16,
+    43,
+    43
+  ],
+  "pred_proprio": [
+    2,
+    2,
+    43,
+    43
+  ],
+  "rollout_fused": [
+    5,
+    2,
+    18,
+    43,
+    43
+  ],
+  "channel_order": "visual 16 then proprio 2 on fused 18",
+  "residual": "h_next = h + conv(cat(h, expand(a)))",
+  "encoder_max_abs_visual": 0.0,
+  "encoder_max_abs_fused": 0.0,
+  "onestep_max_abs_fused": 0.0,
+  "shapes_ok": true,
+  "copy_match": true
+}

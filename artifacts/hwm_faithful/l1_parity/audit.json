@@ -1,0 +1,119 @@
+{
+  "original_l1_ckpt": "/storage/scratch1/2/anampally3/hwm-original-repro/pldm/pretrained/3-9-1-seed248_epoch=3_sample_step=15465472.ckpt",
+  "original_eval_l2_ckpt": "/storage/scratch1/2/anampally3/hwm-original-repro/pldm/pretrained/load_from_l1248-seed248_epoch=5_sample_step=10789632.ckpt",
+  "original_eval_config": "/storage/scratch1/2/anampally3/hwm-original-repro/pldm/configs/diverse_maze/icml/large_diverse_25maps_l2.yaml",
+  "l1_equals_l1_inside_eval_ckpt": true,
+  "target": {
+    "original_hierarchical_L1_target": "TwoLvlPlanner.reset_targets(l2_result.pred_obs[1], repr_input=True): first L2-predicted visual map, one macro-step (10 primitives) ahead. NOT the maze goal.",
+    "original_flat_L1_target": "mpc._encode_targets(bilevel=False): render goal image via get_target_obs, get_target_proprio=zeros, L1 backbone, cost_entity=obs_component (16 ch).",
+    "original_cost": "RunningCost: mean_D (flatten(obs_t)-flatten(target))^2; sum t=0..T-1 of post-dynamics steps (h0 excluded); sum_all_diffs=true.",
+    "our_m9_harness": "encode_goal(encoder, goal_image, proprio=zeros) \u2192 obs_component; RepresentationCost sum_all_diffs over predicted t=1..T; T=10; final maze goal, not an L2 subgoal.",
+    "match_vs_flat_L1": true,
+    "match_vs_hierarchical_L1": false,
+    "mismatch_blocks_interpretation_as_hierarchical_eval": true,
+    "mismatch_blocks_interpretation_as_flat_L1_target_bug": false,
+    "fields": [
+      {
+        "item": "target image",
+        "original_flat": "rendered goal, already normalized",
+        "ours": "env.get_target_obs / goal_image, already normalized",
+        "match": true
+      },
+      {
+        "item": "target proprio",
+        "original_flat": "zeros (get_target_proprio)",
+        "ours": "zeros in encode_goal",
+        "match": true
+      },
+      {
+        "item": "encoder",
+        "original_flat": "same L1 backbone, eval/no_grad",
+        "ours": "same encoder used for h0",
+        "match": true
+      },
+      {
+        "item": "cost channels",
+        "original_flat": "obs_component 16ch, not fused 18",
+        "ours": "visual 16ch",
+        "match": true
+      },
+      {
+        "item": "cost timesteps",
+        "original_flat": "sum all predicted steps, exclude h0",
+        "ours": "sum_all_diffs on obs_traj[1:]",
+        "match": true
+      },
+      {
+        "item": "horizon in THIS M9 test",
+        "original_flat_yaml_medium": "max_plan_length=200, n_steps=500",
+        "ours": "T=10, 10 env steps",
+        "match": false
+      },
+      {
+        "item": "hierarchical L1 target",
+        "original": "L2 pred_obs[1] subgoal",
+        "ours_m9": "final goal",
+        "match": false
+      }
+    ]
+  },
+  "mppi": {
+    "fields": [
+      {
+        "item": "T (this test)",
+        "original_hier": "l2_step_skip=10",
+        "ours": "10",
+        "match": true
+      },
+      {
+        "item": "K",
+        "original_yaml_l1": 500,
+        "ours": 500,
+        "match": true
+      },
+      {
+        "item": "noise_sigma",
+        "original": "diag([5,5]) = variance 5, std=sqrt(5)",
+        "ours": "variance 5",
+        "match": true
+      },
+      {
+        "item": "lambda_",
+        "original_yaml": 0.0025,
+        "ours": 0.0025,
+        "match": true
+      },
+      {
+        "item": "bounds",
+        "original": "normalize_actions min_norm=0 max_norm=1 Euclidean rescale",
+        "ours": "rescale_action_norm min=0 max=1",
+        "match": true
+      },
+      {
+        "item": "refinement",
+        "original": "num_refinement_steps stored, loop count=1",
+        "ours": "one command()",
+        "match": true
+      },
+      {
+        "item": "warm start",
+        "original_plan": "shift_nominal_trajectory=False",
+        "ours": false,
+        "match": true
+      },
+      {
+        "item": "unnormalize",
+        "original": "a*std+mean after bound",
+        "ours": "same",
+        "match": true
+      },
+      {
+        "item": "h0 in cost",
+        "original": "excluded (cost after first dynamics step)",
+        "ours": "obs_traj[1:]",
+        "match": true
+      }
+    ]
+  },
+  "adapter_copy_match": true
+}

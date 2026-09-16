@@ -1,0 +1,1933 @@
+{
+  "n_per_bucket": 32,
+  "distances_m": [
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "seed": 0,
+  "construction": "Official medium stored starts (starts_targets_9_12.pt). Target = start + D * unit vector, D in {0.25,0.5,0.75,1.0}, open O-cell, 4-connected reachable within 3 blocks. Rendered via NormEvalWrapper.get_target_obs (official path). Unique gym ids; pin set_state/set_target before each model.",
+  "trials": [
+    {
+      "trial_id": 0,
+      "bucket": 0.25,
+      "source_index": 11,
+      "map_layout": "##########\\#OO##OOOO#\\#OOOOOOO##\\#OO#######\\##OOO###O#\\##O#OO##O#\\##O##OOOO#\\#OOOO#####\\#O#OOOO###\\##########",
+      "start_xy": [
+        3.886807664061333,
+        3.157742266448992
+      ],
+      "target_xy": [
+        3.695263706979653,
+        3.31840001604574
+      ],
+      "designed_distance": 0.24999999999999986
+    },
+    {
+      "trial_id": 1,
+      "bucket": 0.25,
+      "source_index": 27,
+      "map_layout": "##########\\##OOOOOO##\\#OOO###OO#\\#O##OO##O#\\#O#OO#OOO#\\#OO#OOOOO#\\#OO#O###O#\\#O#OO#O###\\#OOOOOO###\\##########",
+      "start_xy": [
+        8.070277201176042,
+        1.995832790221015
+      ],
+      "target_xy": [
+        8.235491427982705,
+        2.183460771238444
+      ],
+      "designed_distance": 0.2500000000000004
+    },
+    {
+      "trial_id": 2,
+      "bucket": 0.25,
+      "source_index": 4,
+      "map_layout": "##########\\##OOO#####\\##O#O#O###\\#OO#O#OO##\\#OOOO#O###\\####O#O###\\##OOOOOOO#\\##O##O#OO#\\#OOOOO#O##\\##########",
+      "start_xy": [
+        0.5765504128056719,
+        1.7204848752468576
+      ],
+      "target_xy": [
+        0.5320035680454133,
+        1.4744857317078903
+      ],
+      "designed_distance": 0.24999999999999997
+    },
+    {
+      "trial_id": 3,
+      "bucket": 0.25,
+      "source_index": 24,
+      "map_layout": "##########\\##OOO#####\\##O#O#O###\\#OO#O#OO##\\#OOOO#O###\\####O#O###\\##OOOOOOO#\\##O##O#OO#\\#OOOOO#O##\\##########",
+      "start_xy": [
+        3.737530475990394,
+        3.4750124277350927
+      ],
+      "target_xy": [
+        3.49069606916547,
+        3.4353541926837443
+      ],
+      "designed_distance": 0.24999999999999992
+    },
+    {
+      "trial_id": 4,
+      "bucket": 0.25,
+      "source_index": 23,
+      "map_layout": "##########\\####OO#O##\\###OO##OO#\\###OO##O##\\###O#OOOO#\\###O#O#OO#\\###OOOO#O#\\#OOO#O#OO#\\##OOOOOO##\\##########",
+      "start_xy": [
+        6.216332073256808,
+        3.0476858408069476
+      ],
+      "target_xy": [
+        6.123947784789411,
+        3.2799898296757846
+      ],
+      "designed_distance": 0.2500000000000001
+    },
+    {
+      "trial_id": 5,
+      "bucket": 0.25,
+      "source_index": 2,
+      "map_layout": "##########\\###O###OO#\\#OOO##OOO#\\###OOOO###\\#OOOOOOO##\\##O##O#OO#\\#OO##O#O##\\###OOOOOO#\\###OO#O###\\##########",
+      "start_xy": [
+        2.62849593984483,
+        5.177315057026484
+      ],
+      "target_xy": [
+        2.8206104413712807,
+        5.01734000177335
+      ],
+      "designed_distance": 0.2499999999999997
+    },
+    {
+      "trial_id": 6,
+      "bucket": 0.25,
+      "source_index": 3,
+      "map_layout": "##########\\####OO#O##\\###OO##OO#\\###OO##O##\\###O#OOOO#\\###O#O#OO#\\###OOOO#O#\\#OOO#O#OO#\\##OOOOOO##\\##########",
+      "start_xy": [
+        3.9034474527714873,
+        7.374069833335026
+      ],
+      "target_xy": [
+        4.132285277923938,
+        7.273405789210541
+      ],
+      "designed_distance": 0.24999999999999956
+    },
+    {
+      "trial_id": 7,
+      "bucket": 0.25,
+      "source_index": 34,
+      "map_layout": "##########\\###O##O###\\#OOO#OO###\\#O#OO#O###\\#OOOO#OOO#\\#O##O#O###\\##OOO#O###\\##O#OOOOO#\\#OOO###O##\\##########",
+      "start_xy": [
+        2.6180593835306656,
+        3.163324451137625
+      ],
+      "target_xy": [
+        2.461387107699383,
+        3.3581417963249733
+      ],
+      "designed_distance": 0.25
+    },
+    {
+      "trial_id": 8,
+      "bucket": 0.25,
+      "source_index": 18,
+      "map_layout": "##########\\#OOO####O#\\#OOOO#O#O#\\#O##O#OOO#\\#OO#OOO#O#\\#O####OO##\\#OOOO#OO##\\#O##O#O###\\##OOOOOO##\\##########",
+      "start_xy": [
+        0.6658799408685626,
+        0.4015017805003512
+      ],
+      "target_xy": [
+        0.5567855579798165,
+        0.6264426963474323
+      ],
+      "designed_distance": 0.24999999999999994
+    },
+    {
+      "trial_id": 9,
+      "bucket": 0.25,
+      "source_index": 1,
+      "map_layout": "##########\\##O#####O#\\##O##O#OO#\\#OO#OOOOO#\\#O#OO##OO#\\#OOO#OO#O#\\###OOOOO##\\#####O#OO#\\##OOOOO#O#\\##########",
+      "start_xy": [
+        5.6234122598055585,
+        6.719614948786637
+      ],
+      "target_xy": [
+        5.4160261016883915,
+        6.580004843774852
+      ],
+      "designed_distance": 0.2500000000000001
+    },
+    {
+      "trial_id": 10,
+      "bucket": 0.25,
+      "source_index": 10,
+      "map_layout": "##########\\#OO###OO##\\#OOOOOO###\\###OO#OOO#\\##O#OO##O#\\#OO#O##OO#\\#OOOO#OO##\\####OO####\\##OOO#####\\##########",
+      "start_xy": [
+        5.51243772392549,
+        2.69987084281774
+      ],
+      "target_xy": [
+        5.7053404468689415,
+        2.540847135525394
+      ],
+      "designed_distance": 0.24999999999999975
+    },
+    {
+      "trial_id": 11,
+      "bucket": 0.25,
+      "source_index": 22,
+      "map_layout": "##########\\###O###OO#\\#OOO##OOO#\\###OOOO###\\#OOOOOOO##\\##O##O#OO#\\#OO##O#O##\\###OOOOOO#\\###OO#O###\\##########",
+      "start_xy": [
+        6.1628942901175785,
+        2.0717766335326817
+      ],
+      "target_xy": [
+        6.19865200120659,
+        2.3192061913823347
+      ],
+      "designed_distance": 0.25000000000000006
+    },
+    {
+      "trial_id": 12,
+      "bucket": 0.25,
+      "source_index": 20,
+      "map_layout": "##########\\####OOOO##\\#OO##O#OO#\\#OOO##OO##\\##OOOO#O##\\#OO##OOOO#\\#O#O#O##O#\\#O#OOO#OO#\\#OOO#O##O#\\##########",
+      "start_xy": [
+        5.5320784380968435,
+        3.068666548177102
+      ],
+      "target_xy": [
+        5.748047153244847,
+        3.194593169974562
+      ],
+      "designed_distance": 0.24999999999999994
+    },
+    {
+      "trial_id": 13,
+      "bucket": 0.25,
+      "source_index": 26,
+      "map_layout": "##########\\#OO#######\\##OOOOOOO#\\#OOO#O####\\###O#OO###\\###O#O####\\##O##OOOO#\\##OOOOO#O#\\##O###O#O#\\##########",
+      "start_xy": [
+        1.7556289497909638,
+        2.8618322599591632
+      ],
+      "target_xy": [
+        1.879690247353184,
+        2.6447866554259725
+      ],
+      "designed_distance": 0.24999999999999994
+    },
+    {
+      "trial_id": 14,
+      "bucket": 0.25,
+      "source_index": 28,
+      "map_layout": "##########\\#OOO##O#O#\\##O#OOOOO#\\##OOO#OO##\\##O###OO##\\##OOOOOO##\\##O####OO#\\#OOOO#OO##\\#O#O#OOO##\\##########",
+      "start_xy": [
+        3.199562274652724,
+        2.8889726476856255
+      ],
+      "target_xy": [
+        3.2573098872108006,
+        2.6457336433219294
+      ],
+      "designed_distance": 0.24999999999999978
+    },
+    {
+      "trial_id": 15,
+      "bucket": 0.25,
+      "source_index": 30,
+      "map_layout": "##########\\#OO###OO##\\#OOOOOO###\\###OO#OOO#\\##O#OO##O#\\#OO#O##OO#\\#OOOO#OO##\\####OO####\\##OOO#####\\##########",
+      "start_xy": [
+        5.578699066844127,
+        3.5498097893426723
+      ],
+      "target_xy": [
+        5.595385093091138,
+        3.7992523208566147
+      ],
+      "designed_distance": 0.2500000000000001
+    },
+    {
+      "trial_id": 16,
+      "bucket": 0.25,
+      "source_index": 37,
+      "map_layout": "##########\\###O#O####\\#OOOOO####\\###O#OOO##\\#OO#O##O##\\##OOOOOOO#\\#OOO#O#OO#\\#O##OO##O#\\#OOOOOOOO#\\##########",
+      "start_xy": [
+        3.4431159920033085,
+        2.0329826617526465
+      ],
+      "target_xy": [
+        3.6215335423830783,
+        1.8578621954544943
+      ],
+      "designed_distance": 0.24999999999999994
+    },
+    {
+      "trial_id": 17,
+      "bucket": 0.25,
+      "source_index": 38,
+      "map_layout": "##########\\#OOO####O#\\#OOOO#O#O#\\#O##O#OOO#\\#OO#OOO#O#\\#O####OO##\\#OOOO#OO##\\#O##O#O###\\##OOOOOO##\\##########",
+      "start_xy": [
+        3.375913104462131,
+        3.4269753052512266
+      ],
+      "target_xy": [
+        3.609175838486422,
+        3.5169113765213957
+      ],
+      "designed_distance": 0.2500000000000001
+    },
+    {
+      "trial_id": 18,
+      "bucket": 0.25,
+      "source_index": 17,
+      "map_layout": "##########\\###O#O####\\#OOOOO####\\###O#OOO##\\#OO#O##O##\\##OOOOOOO#\\#OOO#O#OO#\\#O##OO##O#\\#OOOOOOOO#\\##########",
+      "start_xy": [
+        1.9486390201283308,
+        3.5372480066335505
+      ],
+      "target_xy": [
+        1.8198714909624023,
+        3.7515350184483167
+      ],
+      "designed_distance": 0.24999999999999994
+    },
+    {
+      "trial_id": 19,
+      "bucket": 0.25,
+      "source_index": 0,
+      "map_layout": "##########\\####OOOO##\\#OO##O#OO#\\#OOO##OO##\\##OOOO#O##\\#OO##OOOO#\\#O#O#O##O#\\#O#OOO#OO#\\#OOO#O##O#\\##########",
+      "start_xy": [
+        3.1929995543923897,
+        6.011726820653432
+      ],
+      "target_xy": [
+        3.339590494317909,
+        6.214238786551135
+      ],
+      "designed_distance": 0.24999999999999972
+    },
+    {
+      "trial_id": 20,
+      "bucket": 0.25,
+      "source_index": 21,
+      "map_layout": "##########\\##O#####O#\\##O##O#OO#\\#OO#OOOOO#\\#O#OO##OO#\\#OOO#OO#O#\\###OOOOO##\\#####O#OO#\\##OOOOO#O#\\##########",
+      "start_xy": [
+        4.452522830136073,
+        4.869016581965224
+      ],
+      "target_xy": [
+        4.524265732646965,
+        4.629531810133459
+      ],
+      "designed_distance": 0.2499999999999996
+    },
+    {
+      "trial_id": 21,
+      "bucket": 0.25,
+      "source_index": 35,
+      "map_layout": "##########\\#####O####\\####OO####\\##OOO#OOO#\\#OO#OOO###\\#OO#O#OOO#\\#OO#####O#\\#OOOOOOOO#\\#O#O######\\##########",
+      "start_xy": [
+        2.4031120551170515,
+        1.572209115534324
+      ],
+      "target_xy": [
+        2.4334442861366274,
+        1.8203622048992867
+      ],
+      "designed_distance": 0.25000000000000006
+    },
+    {
+      "trial_id": 22,
+      "bucket": 0.25,
+      "source_index": 9,
+      "map_layout": "##########\\##O###OOO#\\#OOO###OO#\\###O###OO#\\###OOOOO##\\###O#O#O##\\##OOOO#O##\\##O#O##O##\\#OO#OO#OO#\\##########",
+      "start_xy": [
+        5.877834519463128,
+        4.755688734463404
+      ],
+      "target_xy": [
+        6.114598354935571,
+        4.835956325758882
+      ],
+      "designed_distance": 0.24999999999999983
+    },
+    {
+      "trial_id": 23,
+      "bucket": 0.25,
+      "source_index": 6,
+      "map_layout": "##########\\#OO#######\\##OOOOOOO#\\#OOO#O####\\###O#OO###\\###O#O####\\##O##OOOO#\\##OOOOO#O#\\##O###O#O#\\##########",
+      "start_xy": [
+        3.2597781676107758,
+        4.880665898632179
+      ],
+      "target_xy": [
+        3.0534045321886323,
+        5.021768423778429
+      ],
+      "designed_distance": 0.24999999999999986
+    },
+    {
+      "trial_id": 24,
+      "bucket": 0.25,
+      "source_index": 32,
+      "map_layout": "##########\\##O###OOO#\\#OOO#OO###\\###OOO#OO#\\##O##O#OO#\\##OOOO##O#\\#OO##OOOO#\\#OO####OO#\\##OOO##OO#\\##########",
+      "start_xy": [
+        8.05376978391135,
+        6.654140802724827
+      ],
+      "target_xy": [
+        8.133242015241116,
+        6.891172793071
+      ],
+      "designed_distance": 0.2500000000000005
+    },
+    {
+      "trial_id": 25,
+      "bucket": 0.25,
+      "source_index": 25,
+      "map_layout": "##########\\#O#OOO####\\#OOOO#O###\\#O##O#OOO#\\###OOOO###\\###OOO#OO#\\#O#O##OOO#\\#OOO##O###\\##OOOOO###\\##########",
+      "start_xy": [
+        5.670723620644899,
+        1.0156322430435096
+      ],
+      "target_xy": [
+        5.881169422116935,
+        1.1505861783058509
+      ],
+      "designed_distance": 0.24999999999999978
+    },
+    {
+      "trial_id": 26,
+      "bucket": 0.25,
+      "source_index": 19,
+      "map_layout": "##########\\##OOOOOOO#\\####O#O#O#\\#OOOO#O#O#\\###O#OOOO#\\##OOO#O###\\#OO###O###\\##O###OO##\\#######O##\\##########",
+      "start_xy": [
+        0.8015115255085288,
+        1.8522024204611078
+      ],
+      "target_xy": [
+        0.5826868618180503,
+        1.7313067358369287
+      ],
+      "designed_distance": 0.24999999999999997
+    },
+    {
+      "trial_id": 27,
+      "bucket": 0.25,
+      "source_index": 36,
+      "map_layout": "##########\\####O##O##\\####OOOO##\\#OO#OO####\\#OO#O###O#\\##O#OO#OO#\\##OO#OOOO#\\##OOOO#OO#\\#OOO####O#\\##########",
+      "start_xy": [
+        6.433348635247261,
+        8.19526506920304
+      ],
+      "target_xy": [
+        6.315665553627522,
+        7.974696049845194
+      ],
+      "designed_distance": 0.25000000000000017
+    },
+    {
+      "trial_id": 28,
+      "bucket": 0.25,
+      "source_index": 8,
+      "map_layout": "##########\\#OOO##O#O#\\##O#OOOOO#\\##OOO#OO##\\##O###OO##\\##OOOOOO##\\##O####OO#\\#OOOO#OO##\\#O#O#OOO##\\##########",
+      "start_xy": [
+        6.024672705921985,
+        2.138830651721551
+      ],
+      "target_xy": [
+        6.102650481399305,
+        2.376358474368938
+      ],
+      "designed_distance": 0.24999999999999994
+    },
+    {
+      "trial_id": 29,
+      "bucket": 0.25,
+      "source_index": 16,
+      "map_layout": "##########\\####O##O##\\####OOOO##\\#OO#OO####\\#OO#O###O#\\##O#OO#OO#\\##OO#OOOO#\\##OOOO#OO#\\#OOO####O#\\##########",
+      "start_xy": [
+        1.75120919917213,
+        6.766110114005957
+      ],
+      "target_xy": [
+        1.9848547007615698,
+        6.677173172373028
+      ],
+      "designed_distance": 0.25
+    },
+    {
+      "trial_id": 30,
+      "bucket": 0.25,
+      "source_index": 13,
+      "map_layout": "##########\\#OO#OOO#O#\\#OOOO##OO#\\#O#OOOOO##\\###O#O#OO#\\##OO#O#OO#\\#OOOOOOO##\\#O##OO####\\#OO##O####\\##########",
+      "start_xy": [
+        6.85400701658689,
+        0.38827091523413104
+      ],
+      "target_xy": [
+        6.688549281748353,
+        0.5756841964660125
+      ],
+      "designed_distance": 0.2500000000000002
+    },
+    {
+      "trial_id": 31,
+      "bucket": 0.25,
+      "source_index": 12,
+      "map_layout": "##########\\##O###OOO#\\#OOO#OO###\\###OOO#OO#\\##O##O#OO#\\##OOOO##O#\\#OO##OOOO#\\#OO####OO#\\##OOO##OO#\\##########",
+      "start_xy": [
+        8.091006163555548,
+        2.0457240122815663
+      ],
+      "target_xy": [
+        8.288067129454108,
+        2.1995647601968265
+      ],
+      "designed_distance": 0.24999999999999994
+    },
+    {
+      "trial_id": 32,
+      "bucket": 0.5,
+      "source_index": 19,
+      "map_layout": "##########\\##OOOOOOO#\\####O#O#O#\\#OOOO#O#O#\\###O#OOOO#\\##OOO#O###\\#OO###O###\\##O###OO##\\#######O##\\##########",
+      "start_xy": [
+        0.8015115255085288,
+        1.8522024204611078
+      ],
+      "target_xy": [
+        1.2941356036151244,
+        1.766636553027727
+      ],
+      "designed_distance": 0.5000000000000001
+    },
+    {
+      "trial_id": 33,
+      "bucket": 0.5,
+      "source_index": 37,
+      "map_layout": "##########\\###O#O####\\#OOOOO####\\###O#OOO##\\#OO#O##O##\\##OOOOOOO#\\#OOO#O#OO#\\#O##OO##O#\\#OOOOOOOO#\\##########",
+      "start_xy": [
+        3.4431159920033085,
+        2.0329826617526465
+      ],
+      "target_xy": [
+        3.828243530433138,
+        1.7141146966903336
+      ],
+      "designed_distance": 0.5000000000000001
+    },
+    {
+      "trial_id": 34,
+      "bucket": 0.5,
+      "source_index": 25,
+      "map_layout": "##########\\#O#OOO####\\#OOOO#O###\\#O##O#OOO#\\###OOOO###\\###OOO#OO#\\#O#O##OOO#\\#OOO##O###\\##OOOOO###\\##########",
+      "start_xy": [
+        5.670723620644899,
+        1.0156322430435096
+      ],
+      "target_xy": [
+        5.8903371741043,
+        0.5664442121066482
+      ],
+      "designed_distance": 0.4999999999999999
+    },
+    {
+      "trial_id": 35,
+      "bucket": 0.5,
+      "source_index": 16,
+      "map_layout": "##########\\####O##O##\\####OOOO##\\#OO#OO####\\#OO#O###O#\\##O#OO#OO#\\##OO#OOOO#\\##OOOO#OO#\\#OOO####O#\\##########",
+      "start_xy": [
+        1.75120919917213,
+        6.766110114005957
+      ],
+      "target_xy": [
+        1.2551566048948133,
+        6.828814369928056
+      ],
+      "designed_distance": 0.5000000000000001
+    },
+    {
+      "trial_id": 36,
+      "bucket": 0.5,
+      "source_index": 26,
+      "map_layout": "##########\\#OO#######\\##OOOOOOO#\\#OOO#O####\\###O#OO###\\###O#O####\\##O##OOOO#\\##OOOOO#O#\\##O###O#O#\\##########",
+      "start_xy": [
+        1.7556289497909638,
+        2.8618322599591632
+      ],
+      "target_xy": [
+        1.8108929115352235,
+        3.358768769517808
+      ],
+      "designed_distance": 0.5000000000000001
+    },
+    {
+      "trial_id": 37,
+      "bucket": 0.5,
+      "source_index": 4,
+      "map_layout": "##########\\##OOO#####\\##O#O#O###\\#OO#O#OO##\\#OOOO#O###\\####O#O###\\##OOOOOOO#\\##O##O#OO#\\#OOOOO#O##\\##########",
+      "start_xy": [
+        0.5765504128056719,
+        1.7204848752468576
+      ],
+      "target_xy": [
+        1.0199383419261825,
+        1.489385017371036
+      ],
+      "designed_distance": 0.4999999999999999
+    },
+    {
+      "trial_id": 38,
+      "bucket": 0.5,
+      "source_index": 20,
+      "map_layout": "##########\\####OOOO##\\#OO##O#OO#\\#OOO##OO##\\##OOOO#O##\\#OO##OOOO#\\#O#O#O##O#\\#O#OOO#OO#\\#OOO#O##O#\\##########",
+      "start_xy": [
+        5.5320784380968435,
+        3.068666548177102
+      ],
+      "target_xy": [
+        5.985843500244271,
+        2.8586730521484354
+      ],
+      "designed_distance": 0.5000000000000002
+    },
+    {
+      "trial_id": 39,
+      "bucket": 0.5,
+      "source_index": 23,
+      "map_layout": "##########\\####OO#O##\\###OO##OO#\\###OO##O##\\###O#OOOO#\\###O#O#OO#\\###OOOO#O#\\#OOO#O#OO#\\##OOOOOO##\\##########",
+      "start_xy": [
+        6.216332073256808,
+        3.0476858408069476
+      ],
+      "target_xy": [
+        6.700222151510709,
+        3.173584181413303
+      ],
+      "designed_distance": 0.5000000000000001
+    },
+    {
+      "trial_id": 40,
+      "bucket": 0.5,
+      "source_index": 10,
+      "map_layout": "##########\\#OO###OO##\\#OOOOOO###\\###OO#OOO#\\##O#OO##O#\\#OO#O##OO#\\#OOOO#OO##\\####OO####\\##OOO#####\\##########",
+      "start_xy": [
+        5.51243772392549,
+        2.69987084281774
+      ],
+      "target_xy": [
+        5.456028871409719,
+        2.2030629912716373
+      ],
+      "designed_distance": 0.5000000000000001
+    },
+    {
+      "trial_id": 41,
+      "bucket": 0.5,
+      "source_index": 38,
+      "map_layout": "##########\\#OOO####O#\\#OOOO#O#O#\\#O##O#OOO#\\#OO#OOO#O#\\#O####OO##\\#OOOO#OO##\\#O##O#O###\\##OOOOOO##\\##########",
+      "start_xy": [
+        3.375913104462131,
+        3.4269753052512266
+      ],
+      "target_xy": [
+        3.8679930783003296,
+        3.5156167140137122
+      ],
+      "designed_distance": 0.5000000000000001
+    },
+    {
+      "trial_id": 42,
+      "bucket": 0.5,
+      "source_index": 27,
+      "map_layout": "##########\\##OOOOOO##\\#OOO###OO#\\#O##OO##O#\\#O#OO#OOO#\\#OO#OOOOO#\\#OO#O###O#\\#O#OO#O###\\#OOOOOO###\\##########",
+      "start_xy": [
+        8.070277201176042,
+        1.995832790221015
+      ],
+      "target_xy": [
+        7.974179940098154,
+        1.5051543655747621
+      ],
+      "designed_distance": 0.5
+    },
+    {
+      "trial_id": 43,
+      "bucket": 0.5,
+      "source_index": 5,
+      "map_layout": "##########\\#O#OOO####\\#OOOO#O###\\#O##O#OOO#\\###OOOO###\\###OOO#OO#\\#O#O##OOO#\\#OOO##O###\\##OOOOO###\\##########",
+      "start_xy": [
+        6.25579111402774,
+        5.964085225525088
+      ],
+      "target_xy": [
+        6.753269229491751,
+        6.014240231600006
+      ],
+      "designed_distance": 0.4999999999999996
+    },
+    {
+      "trial_id": 44,
+      "bucket": 0.5,
+      "source_index": 6,
+      "map_layout": "##########\\#OO#######\\##OOOOOOO#\\#OOO#O####\\###O#OO###\\###O#O####\\##O##OOOO#\\##OOOOO#O#\\##O###O#O#\\##########",
+      "start_xy": [
+        3.2597781676107758,
+        4.880665898632179
+      ],
+      "target_xy": [
+        2.7613839311244863,
+        4.840626105460279
+      ],
+      "designed_distance": 0.4999999999999999
+    },
+    {
+      "trial_id": 45,
+      "bucket": 0.5,
+      "source_index": 32,
+      "map_layout": "##########\\##O###OOO#\\#OOO#OO###\\###OOO#OO#\\##O##O#OO#\\##OOOO##O#\\#OO##OOOO#\\#OO####OO#\\##OOO##OO#\\##########",
+      "start_xy": [
+        8.05376978391135,
+        6.654140802724827
+      ],
+      "target_xy": [
+        7.774523647461627,
+        7.068895664393624
+      ],
+      "designed_distance": 0.4999999999999999
+    },
+    {
+      "trial_id": 46,
+      "bucket": 0.5,
+      "source_index": 22,
+      "map_layout": "##########\\###O###OO#\\#OOO##OOO#\\###OOOO###\\#OOOOOOO##\\##O##O#OO#\\#OO##O#O##\\###OOOOOO#\\###OO#O###\\##########",
+      "start_xy": [
+        6.1628942901175785,
+        2.0717766335326817
+      ],
+      "target_xy": [
+        5.7100819697146115,
+        2.283816729956166
+      ],
+      "designed_distance": 0.4999999999999998
+    },
+    {
+      "trial_id": 47,
+      "bucket": 0.5,
+      "source_index": 21,
+      "map_layout": "##########\\##O#####O#\\##O##O#OO#\\#OO#OOOOO#\\#O#OO##OO#\\#OOO#OO#O#\\###OOOOO##\\#####O#OO#\\##OOOOO#O#\\##########",
+      "start_xy": [
+        4.452522830136073,
+        4.869016581965224
+      ],
+      "target_xy": [
+        4.941198203030221,
+        4.763203634143298
+      ],
+      "designed_distance": 0.5000000000000004
+    },
+    {
+      "trial_id": 48,
+      "bucket": 0.5,
+      "source_index": 36,
+      "map_layout": "##########\\####O##O##\\####OOOO##\\#OO#OO####\\#OO#O###O#\\##O#OO#OO#\\##OO#OOOO#\\##OOOO#OO#\\#OOO####O#\\##########",
+      "start_xy": [
+        6.433348635247261,
+        8.19526506920304
+      ],
+      "target_xy": [
+        5.971087136048169,
+        8.004701939615472
+      ],
+      "designed_distance": 0.5000000000000001
+    },
+    {
+      "trial_id": 49,
+      "bucket": 0.5,
+      "source_index": 9,
+      "map_layout": "##########\\##O###OOO#\\#OOO###OO#\\###O###OO#\\###OOOOO##\\###O#O#O##\\##OOOO#O##\\##O#O##O##\\#OO#OO#OO#\\##########",
+      "start_xy": [
+        5.877834519463128,
+        4.755688734463404
+      ],
+      "target_xy": [
+        5.849999975528323,
+        5.254913371439526
+      ],
+      "designed_distance": 0.4999999999999997
+    },
+    {
+      "trial_id": 50,
+      "bucket": 0.5,
+      "source_index": 35,
+      "map_layout": "##########\\#####O####\\####OO####\\##OOO#OOO#\\#OO#OOO###\\#OO#O#OOO#\\#OO#####O#\\#OOOOOOOO#\\#O#O######\\##########",
+      "start_xy": [
+        2.4031120551170515,
+        1.572209115534324
+      ],
+      "target_xy": [
+        2.429251648817118,
+        2.0715253696671088
+      ],
+      "designed_distance": 0.5000000000000001
+    },
+    {
+      "trial_id": 51,
+      "bucket": 0.5,
+      "source_index": 29,
+      "map_layout": "##########\\##O###OOO#\\#OOO###OO#\\###O###OO#\\###OOOOO##\\###O#O#O##\\##OOOO#O##\\##O#O##O##\\#OO#OO#OO#\\##########",
+      "start_xy": [
+        4.501144078639594,
+        2.5348511758885426
+      ],
+      "target_xy": [
+        4.576662395516251,
+        3.0291152589616677
+      ],
+      "designed_distance": 0.5000000000000001
+    },
+    {
+      "trial_id": 52,
+      "bucket": 0.5,
+      "source_index": 30,
+      "map_layout": "##########\\#OO###OO##\\#OOOOOO###\\###OO#OOO#\\##O#OO##O#\\#OO#O##OO#\\#OOOO#OO##\\####OO####\\##OOO#####\\##########",
+      "start_xy": [
+        5.578699066844127,
+        3.5498097893426723
+      ],
+      "target_xy": [
+        5.933240267253866,
+        3.9023726024866865
+      ],
+      "designed_distance": 0.4999999999999996
+    },
+    {
+      "trial_id": 53,
+      "bucket": 0.5,
+      "source_index": 39,
+      "map_layout": "##########\\##OOOOOOO#\\####O#O#O#\\#OOOO#O#O#\\###O#OOOO#\\##OOO#O###\\#OO###O###\\##O###OO##\\#######O##\\##########",
+      "start_xy": [
+        3.0613728959352113,
+        4.0306077777388305
+      ],
+      "target_xy": [
+        2.63280858835835,
+        3.77305655123978
+      ],
+      "designed_distance": 0.49999999999999994
+    },
+    {
+      "trial_id": 54,
+      "bucket": 0.5,
+      "source_index": 13,
+      "map_layout": "##########\\#OO#OOO#O#\\#OOOO##OO#\\#O#OOOOO##\\###O#O#OO#\\##OO#O#OO#\\#OOOOOOO##\\#O##OO####\\#OO##O####\\##########",
+      "start_xy": [
+        6.85400701658689,
+        0.38827091523413104
+      ],
+      "target_xy": [
+        6.734472188820522,
+        0.8737721252747083
+      ],
+      "designed_distance": 0.49999999999999994
+    },
+    {
+      "trial_id": 55,
+      "bucket": 0.5,
+      "source_index": 14,
+      "map_layout": "##########\\###O##O###\\#OOO#OO###\\#O#OO#O###\\#OOOO#OOO#\\#O##O#O###\\##OOO#O###\\##O#OOOOO#\\#OOO###O##\\##########",
+      "start_xy": [
+        4.577873660378463,
+        3.916773365967723
+      ],
+      "target_xy": [
+        4.150904313146013,
+        4.176960176786209
+      ],
+      "designed_distance": 0.49999999999999956
+    },
+    {
+      "trial_id": 56,
+      "bucket": 0.5,
+      "source_index": 18,
+      "map_layout": "##########\\#OOO####O#\\#OOOO#O#O#\\#O##O#OOO#\\#OO#OOO#O#\\#O####OO##\\#OOOO#OO##\\#O##O#O###\\##OOOOOO##\\##########",
+      "start_xy": [
+        0.6658799408685626,
+        0.4015017805003512
+      ],
+      "target_xy": [
+        0.9711566277426928,
+        0.7974893364300221
+      ],
+      "designed_distance": 0.49999999999999994
+    },
+    {
+      "trial_id": 57,
+      "bucket": 0.5,
+      "source_index": 17,
+      "map_layout": "##########\\###O#O####\\#OOOOO####\\###O#OOO##\\#OO#O##O##\\##OOOOOOO#\\#OOO#O#OO#\\#O##OO##O#\\#OOOOOOOO#\\##########",
+      "start_xy": [
+        1.9486390201283308,
+        3.5372480066335505
+      ],
+      "target_xy": [
+        1.5324503850155935,
+        3.814352716090097
+      ],
+      "designed_distance": 0.5000000000000002
+    },
+    {
+      "trial_id": 58,
+      "bucket": 0.5,
+      "source_index": 28,
+      "map_layout": "##########\\#OOO##O#O#\\##O#OOOOO#\\##OOO#OO##\\##O###OO##\\##OOOOOO##\\##O####OO#\\#OOOO#OO##\\#O#O#OOO##\\##########",
+      "start_xy": [
+        3.199562274652724,
+        2.8889726476856255
+      ],
+      "target_xy": [
+        2.76857836179513,
+        3.1424541398264876
+      ],
+      "designed_distance": 0.5
+    },
+    {
+      "trial_id": 59,
+      "bucket": 0.5,
+      "source_index": 33,
+      "map_layout": "##########\\#OO#OOO#O#\\#OOOO##OO#\\#O#OOOOO##\\###O#O#OO#\\##OO#O#OO#\\#OOOOOOO##\\#O##OO####\\#OO##O####\\##########",
+      "start_xy": [
+        2.1306614205414487,
+        3.1045243116304455
+      ],
+      "target_xy": [
+        2.3709984467835428,
+        2.666074640839023
+      ],
+      "designed_distance": 0.49999999999999994
+    },
+    {
+      "trial_id": 60,
+      "bucket": 0.5,
+      "source_index": 31,
+      "map_layout": "##########\\#OO##OOOO#\\#OOOOOOO##\\#OO#######\\##OOO###O#\\##O#OO##O#\\##O##OOOO#\\#OOOO#####\\#O#OOOO###\\##########",
+      "start_xy": [
+        2.6915696633367316,
+        1.6243480564973092
+      ],
+      "target_xy": [
+        3.1905919706496895,
+        1.6556008452377078
+      ],
+      "designed_distance": 0.5000000000000001
+    },
+    {
+      "trial_id": 61,
+      "bucket": 0.5,
+      "source_index": 34,
+      "map_layout": "##########\\###O##O###\\#OOO#OO###\\#O#OO#O###\\#OOOO#OOO#\\#O##O#O###\\##OOO#O###\\##O#OOOOO#\\#OOO###O##\\##########",
+      "start_xy": [
+        2.6180593835306656,
+        3.163324451137625
+      ],
+      "target_xy": [
+        3.0582698688577437,
+        3.4004209053669077
+      ],
+      "designed_distance": 0.5
+    },
+    {
+      "trial_id": 62,
+      "bucket": 0.5,
+      "source_index": 8,
+      "map_layout": "##########\\#OOO##O#O#\\##O#OOOOO#\\##OOO#OO##\\##O###OO##\\##OOOOOO##\\##O####OO#\\#OOOO#OO##\\#O#O#OOO##\\##########",
+      "start_xy": [
+        6.024672705921985,
+        2.138830651721551
+      ],
+      "target_xy": [
+        5.7374646491480625,
+        1.729548924638424
+      ],
+      "designed_distance": 0.4999999999999998
+    },
+    {
+      "trial_id": 63,
+      "bucket": 0.5,
+      "source_index": 1,
+      "map_layout": "##########\\##O#####O#\\##O##O#OO#\\#OO#OOOOO#\\#O#OO##OO#\\#OOO#OO#O#\\###OOOOO##\\#####O#OO#\\##OOOOO#O#\\##########",
+      "start_xy": [
+        5.6234122598055585,
+        6.719614948786637
+      ],
+      "target_xy": [
+        5.548768189792492,
+        7.21401181650718
+      ],
+      "designed_distance": 0.5000000000000001
+    },
+    {
+      "trial_id": 64,
+      "bucket": 0.75,
+      "source_index": 23,
+      "map_layout": "##########\\####OO#O##\\###OO##OO#\\###OO##O##\\###O#OOOO#\\###O#O#OO#\\###OOOO#O#\\#OOO#O#OO#\\##OOOOOO##\\##########",
+      "start_xy": [
+        6.216332073256808,
+        3.0476858408069476
+      ],
+      "target_xy": [
+        5.622109902406195,
+        3.505288301103639
+      ],
+      "designed_distance": 0.7500000000000001
+    },
+    {
+      "trial_id": 65,
+      "bucket": 0.75,
+      "source_index": 9,
+      "map_layout": "##########\\##O###OOO#\\#OOO###OO#\\###O###OO#\\###OOOOO##\\###O#O#O##\\##OOOO#O##\\##O#O##O##\\#OO#OO#OO#\\##########",
+      "start_xy": [
+        5.877834519463128,
+        4.755688734463404
+      ],
+      "target_xy": [
+        6.511725461528743,
+        4.354836799745401
+      ],
+      "designed_distance": 0.7499999999999999
+    },
+    {
+      "trial_id": 66,
+      "bucket": 0.75,
+      "source_index": 14,
+      "map_layout": "##########\\###O##O###\\#OOO#OO###\\#O#OO#O###\\#OOOO#OOO#\\#O##O#O###\\##OOO#O###\\##O#OOOOO#\\#OOO###O##\\##########",
+      "start_xy": [
+        4.577873660378463,
+        3.916773365967723
+      ],
+      "target_xy": [
+        3.8829982490177404,
+        3.6345533052238665
+      ],
+      "designed_distance": 0.7499999999999999
+    },
+    {
+      "trial_id": 67,
+      "bucket": 0.75,
+      "source_index": 30,
+      "map_layout": "##########\\#OO###OO##\\#OOOOOO###\\###OO#OOO#\\##O#OO##O#\\#OO#O##OO#\\#OOOO#OO##\\####OO####\\##OOO#####\\##########",
+      "start_xy": [
+        5.578699066844127,
+        3.5498097893426723
+      ],
+      "target_xy": [
+        5.836607099738918,
+        4.254070711564216
+      ],
+      "designed_distance": 0.75
+    },
+    {
+      "trial_id": 68,
+      "bucket": 0.75,
+      "source_index": 21,
+      "map_layout": "##########\\##O#####O#\\##O##O#OO#\\#OO#OOOOO#\\#O#OO##OO#\\#OOO#OO#O#\\###OOOOO##\\#####O#OO#\\##OOOOO#O#\\##########",
+      "start_xy": [
+        4.452522830136073,
+        4.869016581965224
+      ],
+      "target_xy": [
+        5.0884421279928995,
+        5.266642846959478
+      ],
+      "designed_distance": 0.7500000000000001
+    },
+    {
+      "trial_id": 69,
+      "bucket": 0.75,
+      "source_index": 7,
+      "map_layout": "##########\\##OOOOOO##\\#OOO###OO#\\#O##OO##O#\\#O#OO#OOO#\\#OO#OOOOO#\\#OO#O###O#\\#O#OO#O###\\#OOOOOO###\\##########",
+      "start_xy": [
+        1.40796646262503,
+        0.5411235939075689
+      ],
+      "target_xy": [
+        2.1531444200836383,
+        0.45621298374713926
+      ],
+      "designed_distance": 0.75
+    },
+    {
+      "trial_id": 70,
+      "bucket": 0.75,
+      "source_index": 6,
+      "map_layout": "##########\\#OO#######\\##OOOOOOO#\\#OOO#O####\\###O#OO###\\###O#O####\\##O##OOOO#\\##OOOOO#O#\\##O###O#O#\\##########",
+      "start_xy": [
+        3.2597781676107758,
+        4.880665898632179
+      ],
+      "target_xy": [
+        2.5839841177787974,
+        4.555393086654766
+      ],
+      "designed_distance": 0.7500000000000001
+    },
+    {
+      "trial_id": 71,
+      "bucket": 0.75,
+      "source_index": 3,
+      "map_layout": "##########\\####OO#O##\\###OO##OO#\\###OO##O##\\###O#OOOO#\\###O#O#OO#\\###OOOO#O#\\#OOO#O#OO#\\##OOOOOO##\\##########",
+      "start_xy": [
+        3.9034474527714873,
+        7.374069833335026
+      ],
+      "target_xy": [
+        4.652839462038855,
+        7.404262820040826
+      ],
+      "designed_distance": 0.7499999999999998
+    },
+    {
+      "trial_id": 72,
+      "bucket": 0.75,
+      "source_index": 5,
+      "map_layout": "##########\\#O#OOO####\\#OOOO#O###\\#O##O#OOO#\\###OOOO###\\###OOO#OO#\\#O#O##OOO#\\#OOO##O###\\##OOOOO###\\##########",
+      "start_xy": [
+        6.25579111402774,
+        5.964085225525088
+      ],
+      "target_xy": [
+        6.998808681637751,
+        5.861982854235769
+      ],
+      "designed_distance": 0.75
+    },
+    {
+      "trial_id": 73,
+      "bucket": 0.75,
+      "source_index": 37,
+      "map_layout": "##########\\###O#O####\\#OOOOO####\\###O#OOO##\\#OO#O##O##\\##OOOOOOO#\\#OOO#O#OO#\\#O##OO##O#\\#OOOOOOOO#\\##########",
+      "start_xy": [
+        3.4431159920033085,
+        2.0329826617526465
+      ],
+      "target_xy": [
+        4.17230874303313,
+        1.8575462577608846
+      ],
+      "designed_distance": 0.7500000000000002
+    },
+    {
+      "trial_id": 74,
+      "bucket": 0.75,
+      "source_index": 11,
+      "map_layout": "##########\\#OO##OOOO#\\#OOOOOOO##\\#OO#######\\##OOO###O#\\##O#OO##O#\\##O##OOOO#\\#OOOO#####\\#O#OOOO###\\##########",
+      "start_xy": [
+        3.886807664061333,
+        3.157742266448992
+      ],
+      "target_xy": [
+        4.560814256329779,
+        3.486702923030712
+      ],
+      "designed_distance": 0.7499999999999999
+    },
+    {
+      "trial_id": 75,
+      "bucket": 0.75,
+      "source_index": 24,
+      "map_layout": "##########\\##OOO#####\\##O#O#O###\\#OO#O#OO##\\#OOOO#O###\\####O#O###\\##OOOOOOO#\\##O##O#OO#\\#OOOOO#O##\\##########",
+      "start_xy": [
+        3.737530475990394,
+        3.4750124277350927
+      ],
+      "target_xy": [
+        2.9875304869242405,
+        3.4751404932261236
+      ],
+      "designed_distance": 0.75
+    },
+    {
+      "trial_id": 76,
+      "bucket": 0.75,
+      "source_index": 38,
+      "map_layout": "##########\\#OOO####O#\\#OOOO#O#O#\\#O##O#OOO#\\#OO#OOO#O#\\#O####OO##\\#OOOO#OO##\\#O##O#O###\\##OOOOOO##\\##########",
+      "start_xy": [
+        3.375913104462131,
+        3.4269753052512266
+      ],
+      "target_xy": [
+        3.7070233897099576,
+        4.099928482673774
+      ],
+      "designed_distance": 0.7499999999999998
+    },
+    {
+      "trial_id": 77,
+      "bucket": 0.75,
+      "source_index": 2,
+      "map_layout": "##########\\###O###OO#\\#OOO##OOO#\\###OOOO###\\#OOOOOOO##\\##O##O#OO#\\#OO##O#O##\\###OOOOOO#\\###OO#O###\\##########",
+      "start_xy": [
+        2.62849593984483,
+        5.177315057026484
+      ],
+      "target_xy": [
+        2.0564606296754158,
+        5.662367223210063
+      ],
+      "designed_distance": 0.7499999999999999
+    },
+    {
+      "trial_id": 78,
+      "bucket": 0.75,
+      "source_index": 33,
+      "map_layout": "##########\\#OO#OOO#O#\\#OOOO##OO#\\#O#OOOOO##\\###O#O#OO#\\##OO#O#OO#\\#OOOOOOO##\\#O##OO####\\#OO##O####\\##########",
+      "start_xy": [
+        2.1306614205414487,
+        3.1045243116304455
+      ],
+      "target_xy": [
+        2.82285570784037,
+        3.393257871561983
+      ],
+      "designed_distance": 0.7500000000000003
+    },
+    {
+      "trial_id": 79,
+      "bucket": 0.75,
+      "source_index": 17,
+      "map_layout": "##########\\###O#O####\\#OOOOO####\\###O#OOO##\\#OO#O##O##\\##OOOOOOO#\\#OOO#O#OO#\\#O##OO##O#\\#OOOOOOOO#\\##########",
+      "start_xy": [
+        1.9486390201283308,
+        3.5372480066335505
+      ],
+      "target_xy": [
+        1.835414814770311,
+        2.7958437448970503
+      ],
+      "designed_distance": 0.7499999999999999
+    },
+    {
+      "trial_id": 80,
+      "bucket": 0.75,
+      "source_index": 22,
+      "map_layout": "##########\\###O###OO#\\#OOO##OOO#\\###OOOO###\\#OOOOOOO##\\##O##O#OO#\\#OO##O#O##\\###OOOOOO#\\###OO#O###\\##########",
+      "start_xy": [
+        6.1628942901175785,
+        2.0717766335326817
+      ],
+      "target_xy": [
+        5.424224643380277,
+        2.2016502374288924
+      ],
+      "designed_distance": 0.75
+    },
+    {
+      "trial_id": 81,
+      "bucket": 0.75,
+      "source_index": 26,
+      "map_layout": "##########\\#OO#######\\##OOOOOOO#\\#OOO#O####\\###O#OO###\\###O#O####\\##O##OOOO#\\##OOOOO#O#\\##O###O#O#\\##########",
+      "start_xy": [
+        1.7556289497909638,
+        2.8618322599591632
+      ],
+      "target_xy": [
+        2.3954091123731622,
+        2.4704483773499075
+      ],
+      "designed_distance": 0.7499999999999999
+    },
+    {
+      "trial_id": 82,
+      "bucket": 0.75,
+      "source_index": 20,
+      "map_layout": "##########\\####OOOO##\\#OO##O#OO#\\#OOO##OO##\\##OOOO#O##\\#OO##OOOO#\\#O#O#O##O#\\#O#OOO#OO#\\#OOO#O##O#\\##########",
+      "start_xy": [
+        5.5320784380968435,
+        3.068666548177102
+      ],
+      "target_xy": [
+        6.178410736348733,
+        2.6882003075769254
+      ],
+      "designed_distance": 0.7500000000000001
+    },
+    {
+      "trial_id": 83,
+      "bucket": 0.75,
+      "source_index": 0,
+      "map_layout": "##########\\####OOOO##\\#OO##O#OO#\\#OOO##OO##\\##OOOO#O##\\#OO##OOOO#\\#O#O#O##O#\\#O#OOO#OO#\\#OOO#O##O#\\##########",
+      "start_xy": [
+        3.1929995543923897,
+        6.011726820653432
+      ],
+      "target_xy": [
+        3.7152622810489966,
+        6.5500033707140926
+      ],
+      "designed_distance": 0.7500000000000004
+    },
+    {
+      "trial_id": 84,
+      "bucket": 0.75,
+      "source_index": 36,
+      "map_layout": "##########\\####O##O##\\####OOOO##\\#OO#OO####\\#OO#O###O#\\##O#OO#OO#\\##OO#OOOO#\\##OOOO#OO#\\#OOO####O#\\##########",
+      "start_xy": [
+        6.433348635247261,
+        8.19526506920304
+      ],
+      "target_xy": [
+        6.942809986609146,
+        7.644856919310143
+      ],
+      "designed_distance": 0.7500000000000002
+    },
+    {
+      "trial_id": 85,
+      "bucket": 0.75,
+      "source_index": 18,
+      "map_layout": "##########\\#OOO####O#\\#OOOO#O#O#\\#O##O#OOO#\\#OO#OOO#O#\\#O####OO##\\#OOOO#OO##\\#O##O#O###\\##OOOOOO##\\##########",
+      "start_xy": [
+        0.6658799408685626,
+        0.4015017805003512
+      ],
+      "target_xy": [
+        1.0535530557514492,
+        1.0435372592684642
+      ],
+      "designed_distance": 0.75
+    },
+    {
+      "trial_id": 86,
+      "bucket": 0.75,
+      "source_index": 8,
+      "map_layout": "##########\\#OOO##O#O#\\##O#OOOOO#\\##OOO#OO##\\##O###OO##\\##OOOOOO##\\##O####OO#\\#OOOO#OO##\\#O#O#OOO##\\##########",
+      "start_xy": [
+        6.024672705921985,
+        2.138830651721551
+      ],
+      "target_xy": [
+        5.678872666161849,
+        1.4733065480995342
+      ],
+      "designed_distance": 0.75
+    },
+    {
+      "trial_id": 87,
+      "bucket": 0.75,
+      "source_index": 27,
+      "map_layout": "##########\\##OOOOOO##\\#OOO###OO#\\#O##OO##O#\\#O#OO#OOO#\\#OO#OOOOO#\\#OO#O###O#\\#O#OO#O###\\#OOOOOO###\\##########",
+      "start_xy": [
+        8.070277201176042,
+        1.995832790221015
+      ],
+      "target_xy": [
+        7.759420944756316,
+        2.6783783109335264
+      ],
+      "designed_distance": 0.7499999999999999
+    },
+    {
+      "trial_id": 88,
+      "bucket": 0.75,
+      "source_index": 4,
+      "map_layout": "##########\\##OOO#####\\##O#O#O###\\#OO#O#OO##\\#OOOO#O###\\####O#O###\\##OOOOOOO#\\##O##O#OO#\\#OOOOO#O##\\##########",
+      "start_xy": [
+        0.5765504128056719,
+        1.7204848752468576
+      ],
+      "target_xy": [
+        1.2027700919682331,
+        2.1332183406086314
+      ],
+      "designed_distance": 0.7499999999999998
+    },
+    {
+      "trial_id": 89,
+      "bucket": 0.75,
+      "source_index": 19,
+      "map_layout": "##########\\##OOOOOOO#\\####O#O#O#\\#OOOO#O#O#\\###O#OOOO#\\##OOO#O###\\#OO###O###\\##O###OO##\\#######O##\\##########",
+      "start_xy": [
+        0.8015115255085288,
+        1.8522024204611078
+      ],
+      "target_xy": [
+        1.045630942079848,
+        2.561360872750072
+      ],
+      "designed_distance": 0.7500000000000001
+    },
+    {
+      "trial_id": 90,
+      "bucket": 0.75,
+      "source_index": 10,
+      "map_layout": "##########\\#OO###OO##\\#OOOOOO###\\###OO#OOO#\\##O#OO##O#\\#OO#O##OO#\\#OOOO#OO##\\####OO####\\##OOO#####\\##########",
+      "start_xy": [
+        5.51243772392549,
+        2.69987084281774
+      ],
+      "target_xy": [
+        5.780348641698994,
+        1.9993540763247757
+      ],
+      "designed_distance": 0.7499999999999998
+    },
+    {
+      "trial_id": 91,
+      "bucket": 0.75,
+      "source_index": 28,
+      "map_layout": "##########\\#OOO##O#O#\\##O#OOOOO#\\##OOO#OO##\\##O###OO##\\##OOOOOO##\\##O####OO#\\#OOOO#OO##\\#O#O#OOO##\\##########",
+      "start_xy": [
+        3.199562274652724,
+        2.8889726476856255
+      ],
+      "target_xy": [
+        2.451403350621307,
+        2.9414914480541827
+      ],
+      "designed_distance": 0.7499999999999998
+    },
+    {
+      "trial_id": 92,
+      "bucket": 0.75,
+      "source_index": 31,
+      "map_layout": "##########\\#OO##OOOO#\\#OOOOOOO##\\#OO#######\\##OOO###O#\\##O#OO##O#\\##O##OOOO#\\#OOOO#####\\#O#OOOO###\\##########",
+      "start_xy": [
+        2.6915696633367316,
+        1.6243480564973092
+      ],
+      "target_xy": [
+        3.4396785222691086,
+        1.5711208530492928
+      ],
+      "designed_distance": 0.7499999999999998
+    },
+    {
+      "trial_id": 93,
+      "bucket": 0.75,
+      "source_index": 13,
+      "map_layout": "##########\\#OO#OOO#O#\\#OOOO##OO#\\#O#OOOOO##\\###O#O#OO#\\##OO#O#OO#\\#OOOOOOO##\\#O##OO####\\#OO##O####\\##########",
+      "start_xy": [
+        6.85400701658689,
+        0.38827091523413104
+      ],
+      "target_xy": [
+        7.160737561378305,
+        1.0726804219565043
+      ],
+      "designed_distance": 0.7500000000000001
+    },
+    {
+      "trial_id": 94,
+      "bucket": 0.75,
+      "source_index": 35,
+      "map_layout": "##########\\#####O####\\####OO####\\##OOO#OOO#\\#OO#OOO###\\#OO#O#OOO#\\#OO#####O#\\#OOOOOOOO#\\#O#O######\\##########",
+      "start_xy": [
+        2.4031120551170515,
+        1.572209115534324
+      ],
+      "target_xy": [
+        3.1329567132140586,
+        1.399504816087949
+      ],
+      "designed_distance": 0.7500000000000002
+    },
+    {
+      "trial_id": 95,
+      "bucket": 0.75,
+      "source_index": 32,
+      "map_layout": "##########\\##O###OOO#\\#OOO#OO###\\###OOO#OO#\\##O##O#OO#\\##OOOO##O#\\#OO##OOOO#\\#OO####OO#\\##OOO##OO#\\##########",
+      "start_xy": [
+        8.05376978391135,
+        6.654140802724827
+      ],
+      "target_xy": [
+        7.308962628951536,
+        6.742244729542364
+      ],
+      "designed_distance": 0.7500000000000002
+    },
+    {
+      "trial_id": 96,
+      "bucket": 1.0,
+      "source_index": 18,
+      "map_layout": "##########\\#OOO####O#\\#OOOO#O#O#\\#O##O#OOO#\\#OO#OOO#O#\\#O####OO##\\#OOOO#OO##\\#O##O#O###\\##OOOOOO##\\##########",
+      "start_xy": [
+        0.6658799408685626,
+        0.4015017805003512
+      ],
+      "target_xy": [
+        1.3084615694189285,
+        1.16771901513395
+      ],
+      "designed_distance": 1.0
+    },
+    {
+      "trial_id": 97,
+      "bucket": 1.0,
+      "source_index": 3,
+      "map_layout": "##########\\####OO#O##\\###OO##OO#\\###OO##O##\\###O#OOOO#\\###O#O#OO#\\###OOOO#O#\\#OOO#O#OO#\\##OOOOOO##\\##########",
+      "start_xy": [
+        3.9034474527714873,
+        7.374069833335026
+      ],
+      "target_xy": [
+        3.6171382293063448,
+        6.415932563128514
+      ],
+      "designed_distance": 0.9999999999999998
+    },
+    {
+      "trial_id": 98,
+      "bucket": 1.0,
+      "source_index": 13,
+      "map_layout": "##########\\#OO#OOO#O#\\#OOOO##OO#\\#O#OOOOO##\\###O#O#OO#\\##OO#O#OO#\\#OOOOOOO##\\#O##OO####\\#OO##O####\\##########",
+      "start_xy": [
+        6.85400701658689,
+        0.38827091523413104
+      ],
+      "target_xy": [
+        5.965563276508356,
+        0.8472564495544037
+      ],
+      "designed_distance": 1.0
+    },
+    {
+      "trial_id": 99,
+      "bucket": 1.0,
+      "source_index": 1,
+      "map_layout": "##########\\##O#####O#\\##O##O#OO#\\#OO#OOOOO#\\#O#OO##OO#\\#OOO#OO#O#\\###OOOOO##\\#####O#OO#\\##OOOOO#O#\\##########",
+      "start_xy": [
+        5.6234122598055585,
+        6.719614948786637
+      ],
+      "target_xy": [
+        6.615279924046175,
+        6.592341476947986
+      ],
+      "designed_distance": 0.9999999999999999
+    },
+    {
+      "trial_id": 100,
+      "bucket": 1.0,
+      "source_index": 2,
+      "map_layout": "##########\\###O###OO#\\#OOO##OOO#\\###OOOO###\\#OOOOOOO##\\##O##O#OO#\\#OO##O#O##\\###OOOOOO#\\###OO#O###\\##########",
+      "start_xy": [
+        2.62849593984483,
+        5.177315057026484
+      ],
+      "target_xy": [
+        3.6151659429550476,
+        5.014581210017071
+      ],
+      "designed_distance": 0.9999999999999999
+    },
+    {
+      "trial_id": 101,
+      "bucket": 1.0,
+      "source_index": 37,
+      "map_layout": "##########\\###O#O####\\#OOOOO####\\###O#OOO##\\#OO#O##O##\\##OOOOOOO#\\#OOO#O#OO#\\#O##OO##O#\\#OOOOOOOO#\\##########",
+      "start_xy": [
+        3.4431159920033085,
+        2.0329826617526465
+      ],
+      "target_xy": [
+        3.464769540098505,
+        1.0332171273122515
+      ],
+      "designed_distance": 0.9999999999999999
+    },
+    {
+      "trial_id": 102,
+      "bucket": 1.0,
+      "source_index": 11,
+      "map_layout": "##########\\#OO##OOOO#\\#OOOOOOO##\\#OO#######\\##OOO###O#\\##O#OO##O#\\##O##OOOO#\\#OOOO#####\\#O#OOOO###\\##########",
+      "start_xy": [
+        3.886807664061333,
+        3.157742266448992
+      ],
+      "target_xy": [
+        3.5871787499131433,
+        2.2036864432361276
+      ],
+      "designed_distance": 0.9999999999999998
+    },
+    {
+      "trial_id": 103,
+      "bucket": 1.0,
+      "source_index": 7,
+      "map_layout": "##########\\##OOOOOO##\\#OOO###OO#\\#O##OO##O#\\#O#OO#OOO#\\#OO#OOOOO#\\#OO#O###O#\\#O#OO#O###\\#OOOOOO###\\##########",
+      "start_xy": [
+        1.40796646262503,
+        0.5411235939075689
+      ],
+      "target_xy": [
+        1.135472400196034,
+        1.503281058120648
+      ],
+      "designed_distance": 1.0
+    },
+    {
+      "trial_id": 104,
+      "bucket": 1.0,
+      "source_index": 32,
+      "map_layout": "##########\\##O###OOO#\\#OOO#OO###\\###OOO#OO#\\##O##O#OO#\\##OOOO##O#\\#OO##OOOO#\\#OO####OO#\\##OOO##OO#\\##########",
+      "start_xy": [
+        8.05376978391135,
+        6.654140802724827
+      ],
+      "target_xy": [
+        7.277756912226315,
+        7.28485787319236
+      ],
+      "designed_distance": 1.0
+    },
+    {
+      "trial_id": 105,
+      "bucket": 1.0,
+      "source_index": 36,
+      "map_layout": "##########\\####O##O##\\####OOOO##\\#OO#OO####\\#OO#O###O#\\##O#OO#OO#\\##OO#OOOO#\\##OOOO#OO#\\#OOO####O#\\##########",
+      "start_xy": [
+        6.433348635247261,
+        8.19526506920304
+      ],
+      "target_xy": [
+        5.444539838776487,
+        8.3444534200285
+      ],
+      "designed_distance": 1.0
+    },
+    {
+      "trial_id": 106,
+      "bucket": 1.0,
+      "source_index": 19,
+      "map_layout": "##########\\##OOOOOOO#\\####O#O#O#\\#OOOO#O#O#\\###O#OOOO#\\##OOO#O###\\#OO###O###\\##O###OO##\\#######O##\\##########",
+      "start_xy": [
+        0.8015115255085288,
+        1.8522024204611078
+      ],
+      "target_xy": [
+        1.277631270728451,
+        2.7315828774941924
+      ],
+      "designed_distance": 1.0
+    },
+    {
+      "trial_id": 107,
+      "bucket": 1.0,
+      "source_index": 34,
+      "map_layout": "##########\\###O##O###\\#OOO#OO###\\#O#OO#O###\\#OOOO#OOO#\\#O##O#O###\\##OOO#O###\\##O#OOOOO#\\#OOO###O##\\##########",
+      "start_xy": [
+        2.6180593835306656,
+        3.163324451137625
+      ],
+      "target_xy": [
+        1.7683216010730405,
+        2.6361188924947005
+      ],
+      "designed_distance": 1.0
+    },
+    {
+      "trial_id": 108,
+      "bucket": 1.0,
+      "source_index": 4,
+      "map_layout": "##########\\##OOO#####\\##O#O#O###\\#OO#O#OO##\\#OOOO#O###\\####O#O###\\##OOOOOOO#\\##O##O#OO#\\#OOOOO#O##\\##########",
+      "start_xy": [
+        0.5765504128056719,
+        1.7204848752468576
+      ],
+      "target_xy": [
+        1.273101525921777,
+        2.4379920506930093
+      ],
+      "designed_distance": 0.9999999999999999
+    },
+    {
+      "trial_id": 109,
+      "bucket": 1.0,
+      "source_index": 26,
+      "map_layout": "##########\\#OO#######\\##OOOOOOO#\\#OOO#O####\\###O#OO###\\###O#O####\\##O##OOOO#\\##OOOOO#O#\\##O###O#O#\\##########",
+      "start_xy": [
+        1.7556289497909638,
+        2.8618322599591632
+      ],
+      "target_xy": [
+        1.6061706411912013,
+        1.8730642315569004
+      ],
+      "designed_distance": 0.9999999999999999
+    },
+    {
+      "trial_id": 110,
+      "bucket": 1.0,
+      "source_index": 17,
+      "map_layout": "##########\\###O#O####\\#OOOOO####\\###O#OOO##\\#OO#O##O##\\##OOOOOOO#\\#OOO#O#OO#\\#O##OO##O#\\#OOOOOOOO#\\##########",
+      "start_xy": [
+        1.9486390201283308,
+        3.5372480066335505
+      ],
+      "target_xy": [
+        1.760749155191848,
+        4.519438109747072
+      ],
+      "designed_distance": 0.9999999999999998
+    },
+    {
+      "trial_id": 111,
+      "bucket": 1.0,
+      "source_index": 35,
+      "map_layout": "##########\\#####O####\\####OO####\\##OOO#OOO#\\#OO#OOO###\\#OO#O#OOO#\\#OO#####O#\\#OOOOOOOO#\\#O#O######\\##########",
+      "start_xy": [
+        2.4031120551170515,
+        1.572209115534324
+      ],
+      "target_xy": [
+        2.7676260836442954,
+        2.5034070123354497
+      ],
+      "designed_distance": 1.0
+    },
+    {
+      "trial_id": 112,
+      "bucket": 1.0,
+      "source_index": 23,
+      "map_layout": "##########\\####OO#O##\\###OO##OO#\\###OO##O##\\###O#OOOO#\\###O#O#OO#\\###OOOO#O#\\#OOO#O#OO#\\##OOOOOO##\\##########",
+      "start_xy": [
+        6.216332073256808,
+        3.0476858408069476
+      ],
+      "target_xy": [
+        6.867927513219919,
+        2.289119177540442
+      ],
+      "designed_distance": 1.0
+    },
+    {
+      "trial_id": 113,
+      "bucket": 1.0,
+      "source_index": 14,
+      "map_layout": "##########\\###O##O###\\#OOO#OO###\\#O#OO#O###\\#OOOO#OOO#\\#O##O#O###\\##OOO#O###\\##O#OOOOO#\\#OOO###O##\\##########",
+      "start_xy": [
+        4.577873660378463,
+        3.916773365967723
+      ],
+      "target_xy": [
+        3.6586600648993723,
+        3.5230140919354764
+      ],
+      "designed_distance": 0.9999999999999998
+    },
+    {
+      "trial_id": 114,
+      "bucket": 1.0,
+      "source_index": 29,
+      "map_layout": "##########\\##O###OOO#\\#OOO###OO#\\###O###OO#\\###OOOOO##\\###O#O#O##\\##OOOO#O##\\##O#O##O##\\#OO#OO#OO#\\##########",
+      "start_xy": [
+        4.501144078639594,
+        2.5348511758885426
+      ],
+      "target_xy": [
+        3.5058833226273682,
+        2.6320932837532536
+      ],
+      "designed_distance": 1.0
+    },
+    {
+      "trial_id": 115,
+      "bucket": 1.0,
+      "source_index": 39,
+      "map_layout": "##########\\##OOOOOOO#\\####O#O#O#\\#OOOO#O#O#\\###O#OOOO#\\##OOO#O###\\#OO###O###\\##O###OO##\\#######O##\\##########",
+      "start_xy": [
+        3.0613728959352113,
+        4.0306077777388305
+      ],
+      "target_xy": [
+        2.7294686238274664,
+        3.087294704492929
+      ],
+      "designed_distance": 0.9999999999999999
+    },
+    {
+      "trial_id": 116,
+      "bucket": 1.0,
+      "source_index": 27,
+      "map_layout": "##########\\##OOOOOO##\\#OOO###OO#\\#O##OO##O#\\#O#OO#OOO#\\#OO#OOOOO#\\#OO#O###O#\\#O#OO#O###\\#OOOOOO###\\##########",
+      "start_xy": [
+        8.070277201176042,
+        1.995832790221015
+      ],
+      "target_xy": [
+        7.599671450372784,
+        2.8781763895693087
+      ],
+      "designed_distance": 1.0
+    },
+    {
+      "trial_id": 117,
+      "bucket": 1.0,
+      "source_index": 22,
+      "map_layout": "##########\\###O###OO#\\#OOO##OOO#\\###OOOO###\\#OOOOOOO##\\##O##O#OO#\\#OO##O#O##\\###OOOOOO#\\###OO#O###\\##########",
+      "start_xy": [
+        6.1628942901175785,
+        2.0717766335326817
+      ],
+      "target_xy": [
+        5.707776924202573,
+        1.181345174495779
+      ],
+      "designed_distance": 1.0
+    },
+    {
+      "trial_id": 118,
+      "bucket": 1.0,
+      "source_index": 0,
+      "map_layout": "##########\\####OOOO##\\#OO##O#OO#\\#OOO##OO##\\##OOOO#O##\\#OO##OOOO#\\#O#O#O##O#\\#O#OOO#OO#\\#OOO#O##O#\\##########",
+      "start_xy": [
+        3.1929995543923897,
+        6.011726820653432
+      ],
+      "target_xy": [
+        2.542014628205129,
+        6.770817477872296
+      ],
+      "designed_distance": 1.0
+    },
+    {
+      "trial_id": 119,
+      "bucket": 1.0,
+      "source_index": 20,
+      "map_layout": "##########\\####OOOO##\\#OO##O#OO#\\#OOO##OO##\\##OOOO#O##\\#OO##OOOO#\\#O#O#O##O#\\#O#OOO#OO#\\#OOO#O##O#\\##########",
+      "start_xy": [
+        5.5320784380968435,
+        3.068666548177102
+      ],
+      "target_xy": [
+        6.470112587166361,
+        2.722123715067793
+      ],
+      "designed_distance": 1.0000000000000002
+    },
+    {
+      "trial_id": 120,
+      "bucket": 1.0,
+      "source_index": 5,
+      "map_layout": "##########\\#O#OOO####\\#OOOO#O###\\#O##O#OOO#\\###OOOO###\\###OOO#OO#\\#O#O##OOO#\\#OOO##O###\\##OOOOO###\\##########",
+      "start_xy": [
+        6.25579111402774,
+        5.964085225525088
+      ],
+      "target_xy": [
+        7.24443039531448,
+        6.114392815143298
+      ],
+      "designed_distance": 0.9999999999999996
+    },
+    {
+      "trial_id": 121,
+      "bucket": 1.0,
+      "source_index": 28,
+      "map_layout": "##########\\#OOO##O#O#\\##O#OOOOO#\\##OOO#OO##\\##O###OO##\\##OOOOOO##\\##O####OO#\\#OOOO#OO##\\#O#O#OOO##\\##########",
+      "start_xy": [
+        3.199562274652724,
+        2.8889726476856255
+      ],
+      "target_xy": [
+        3.943066039184521,
+        2.220240898680805
+      ],
+      "designed_distance": 1.0
+    },
+    {
+      "trial_id": 122,
+      "bucket": 1.0,
+      "source_index": 38,
+      "map_layout": "##########\\#OOO####O#\\#OOOO#O#O#\\#O##O#OOO#\\#OO#OOO#O#\\#O####OO##\\#OOOO#OO##\\#O##O#O###\\##OOOOOO##\\##########",
+      "start_xy": [
+        3.375913104462131,
+        3.4269753052512266
+      ],
+      "target_xy": [
+        3.5481306586774988,
+        4.412034244614794
+      ],
+      "designed_distance": 1.0
+    },
+    {
+      "trial_id": 123,
+      "bucket": 1.0,
+      "source_index": 33,
+      "map_layout": "##########\\#OO#OOO#O#\\#OOOO##OO#\\#O#OOOOO##\\###O#O#OO#\\##OO#O#OO#\\#OOOOOOO##\\#O##OO####\\#OO##O####\\##########",
+      "start_xy": [
+        2.1306614205414487,
+        3.1045243116304455
+      ],
+      "target_xy": [
+        3.127750548539008,
+        3.1807691201689137
+      ],
+      "designed_distance": 1.0000000000000002
+    },
+    {
+      "trial_id": 124,
+      "bucket": 1.0,
+      "source_index": 10,
+      "map_layout": "##########\\#OO###OO##\\#OOOOOO###\\###OO#OOO#\\##O#OO##O#\\#OO#O##OO#\\#OOOO#OO##\\####OO####\\##OOO#####\\##########",
+      "start_xy": [
+        5.51243772392549,
+        2.69987084281774
+      ],
+      "target_xy": [
+        5.282009355979824,
+        1.72678155233824
+      ],
+      "designed_distance": 0.9999999999999998
+    },
+    {
+      "trial_id": 125,
+      "bucket": 1.0,
+      "source_index": 25,
+      "map_layout": "##########\\#O#OOO####\\#OOOO#O###\\#O##O#OOO#\\###OOOO###\\###OOO#OO#\\#O#O##OOO#\\#OOO##O###\\##OOOOO###\\##########",
+      "start_xy": [
+        5.670723620644899,
+        1.0156322430435096
+      ],
+      "target_xy": [
+        6.565362512865092,
+        1.4624221853285002
+      ],
+      "designed_distance": 0.9999999999999999
+    },
+    {
+      "trial_id": 126,
+      "bucket": 1.0,
+      "source_index": 15,
+      "map_layout": "##########\\#####O####\\####OO####\\##OOO#OOO#\\#OO#OOO###\\#OO#O#OOO#\\#OO#####O#\\#OOOOOOOO#\\#O#O######\\##########",
+      "start_xy": [
+        6.226422552422164,
+        0.41101531192895174
+      ],
+      "target_xy": [
+        6.2490025956636455,
+        1.4107603502498292
+      ],
+      "designed_distance": 0.9999999999999999
+    },
+    {
+      "trial_id": 127,
+      "bucket": 1.0,
+      "source_index": 30,
+      "map_layout": "##########\\#OO###OO##\\#OOOOOO###\\###OO#OOO#\\##O#OO##O#\\#OO#O##OO#\\#OOOO#OO##\\####OO####\\##OOO#####\\##########",
+      "start_xy": [
+        5.578699066844127,
+        3.5498097893426723
+      ],
+      "target_xy": [
+        4.791686126920909,
+        4.166746279099449
+      ],
+      "designed_distance": 1.0000000000000002
+    }
+  ]
+}

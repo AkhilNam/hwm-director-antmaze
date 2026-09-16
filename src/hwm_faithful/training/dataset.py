@@ -154,4 +154,7 @@ def make_level1_loader(
         kwargs["persistent_workers"] = True
         kwargs["prefetch_factor"] = cfg.prefetch_factor
         kwargs["worker_init_fn"] = _worker_init_fn
+        # Linux default is fork; set it explicitly so workers inherit the
+        # mmap/pickle instead of re-serializing the 263MB episode list.
+        kwargs["multiprocessing_context"] = "fork"
     return DataLoader(**kwargs)

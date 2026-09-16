@@ -1,0 +1,240 @@
+{
+  "trial_construction": "Official medium stored starts (starts_targets_9_12.pt). Target = start + D * unit vector, D in {0.25,0.5,0.75,1.0}, open O-cell, 4-connected reachable within 3 blocks. Rendered via NormEvalWrapper.get_target_obs (official path). Unique gym ids; pin set_state/set_target before each model.",
+  "n_per_bucket": 32,
+  "original_aggregate": {
+    "n": 128,
+    "mean_initial_distance": 0.625,
+    "mean_final_distance": 0.2235073227529216,
+    "mean_distance_reduction": 0.4014926772470784,
+    "median_distance_reduction": 0.45137086981410146,
+    "improved_fraction": 0.9609375,
+    "reach_within_0_25_fraction": 0.65625,
+    "mean_displacement": 0.46595610809788696,
+    "max_displacement": 0.7181674914146422,
+    "planner_cost_reduced_fraction": 0.9765625,
+    "failures": 0,
+    "nan_or_nonfinite": 0
+  },
+  "ours_aggregate": {
+    "n": 128,
+    "mean_initial_distance": 0.625,
+    "mean_final_distance": 0.6233717706600441,
+    "mean_distance_reduction": 0.001628229339955889,
+    "median_distance_reduction": 0.0023761742085771503,
+    "improved_fraction": 0.5078125,
+    "reach_within_0_25_fraction": 0.125,
+    "mean_displacement": 0.10229350232382288,
+    "max_displacement": 0.2595078240422198,
+    "planner_cost_reduced_fraction": 0.640625,
+    "failures": 0,
+    "nan_or_nonfinite": 0
+  },
+  "original_by_bucket": {
+    "0.25": {
+      "n": 32,
+      "mean_initial_distance": 0.24999999999999994,
+      "mean_final_distance": 0.1410072205579453,
+      "mean_distance_reduction": 0.10899277944205468,
+      "median_distance_reduction": 0.147820182236856,
+      "improved_fraction": 0.875,
+      "reach_within_0_25_fraction": 0.875,
+      "mean_displacement": 0.23472918193885361,
+      "max_displacement": 0.40558484235630965,
+      "planner_cost_reduced_fraction": 0.96875,
+      "failures": 0,
+      "nan_or_nonfinite": 0
+    },
+    "0.50": {
+      "n": 32,
+      "mean_initial_distance": 0.5,
+      "mean_final_distance": 0.11046912367014747,
+      "mean_distance_reduction": 0.3895308763298525,
+      "median_distance_reduction": 0.40625490656158353,
+      "improved_fraction": 1.0,
+      "reach_within_0_25_fraction": 0.9375,
+      "mean_displacement": 0.4393951430221247,
+      "max_displacement": 0.6834583928403405,
+      "planner_cost_reduced_fraction": 0.9375,
+      "failures": 0,
+      "nan_or_nonfinite": 0
+    },
+    "0.75": {
+      "n": 32,
+      "mean_initial_distance": 0.75,
+      "mean_final_distance": 0.2458433808459443,
+      "mean_distance_reduction": 0.5041566191540557,
+      "median_distance_reduction": 0.5496714738055799,
+      "improved_fraction": 0.96875,
+      "reach_within_0_25_fraction": 0.8125,
+      "mean_displacement": 0.5597869807094373,
+      "max_displacement": 0.6755255430282556,
+      "planner_cost_reduced_fraction": 1.0,
+      "failures": 0,
+      "nan_or_nonfinite": 0
+    },
+    "1.00": {
+      "n": 32,
+      "mean_initial_distance": 1.0,
+      "mean_final_distance": 0.3967095659376494,
+      "mean_distance_reduction": 0.6032904340623506,
+      "median_distance_reduction": 0.6399693312009684,
+      "improved_fraction": 1.0,
+      "reach_within_0_25_fraction": 0.0,
+      "mean_displacement": 0.629913126721132,
+      "max_displacement": 0.7181674914146422,
+      "planner_cost_reduced_fraction": 1.0,
+      "failures": 0,
+      "nan_or_nonfinite": 0
+    }
+  },
+  "ours_by_bucket": {
+    "0.25": {
+      "n": 32,
+      "mean_initial_distance": 0.24999999999999994,
+      "mean_final_distance": 0.25872966898535643,
+      "mean_distance_reduction": -0.008729668985356456,
+      "median_distance_reduction": -0.007684714857173189,
+      "improved_fraction": 0.5,
+      "reach_within_0_25_fraction": 0.5,
+      "mean_displacement": 0.10982214251826716,
+      "max_displacement": 0.2595078240422198,
+      "planner_cost_reduced_fraction": 0.6875,
+      "failures": 0,
+      "nan_or_nonfinite": 0
+    },
+    "0.50": {
+      "n": 32,
+      "mean_initial_distance": 0.5,
+      "mean_final_distance": 0.4862021676917294,
+      "mean_distance_reduction": 0.013797832308270593,
+      "median_distance_reduction": 0.005277307747253629,
+      "improved_fraction": 0.53125,
+      "reach_within_0_25_fraction": 0.0,
+      "mean_displacement": 0.11956026612866327,
+      "max_displacement": 0.2418327760183354,
+      "planner_cost_reduced_fraction": 0.6875,
+      "failures": 0,
+      "nan_or_nonfinite": 0
+    },
+    "0.75": {
+      "n": 32,
+      "mean_initial_distance": 0.75,
+      "mean_final_distance": 0.7415551548486305,
+      "mean_distance_reduction": 0.00844484515136944,
+      "median_distance_reduction": 0.009056177083586803,
+      "improved_fraction": 0.53125,
+      "reach_within_0_25_fraction": 0.0,
+      "mean_displacement": 0.10065902921244285,
+      "max_displacement": 0.22125474940185552,
+      "planner_cost_reduced_fraction": 0.625,
+      "failures": 0,
+      "nan_or_nonfinite": 0
+    },
+    "1.00": {
+      "n": 32,
+      "mean_initial_distance": 1.0,
+      "mean_final_distance": 1.00700009111446,
+      "mean_distance_reduction": -0.007000091114460021,
+      "median_distance_reduction": -0.003371225311043391,
+      "improved_fraction": 0.46875,
+      "reach_within_0_25_fraction": 0.0,
+      "mean_displacement": 0.0791325714359182,
+      "max_displacement": 0.1799176672780591,
+      "planner_cost_reduced_fraction": 0.5625,
+      "failures": 0,
+      "nan_or_nonfinite": 0
+    }
+  },
+  "paired": {
+    "n_paired": 128,
+    "start_mismatches": 0,
+    "overall": {
+      "n": 128,
+      "mean_delta_reduction_orig_minus_ours": 0.3998644479071225,
+      "mean_delta_displacement_orig_minus_ours": 0.363662605774064,
+      "frac_orig_better_reduction": 0.953125,
+      "mean_orig_reduction": 0.4014926772470784,
+      "mean_ours_reduction": 0.001628229339955889,
+      "mean_orig_disp": 0.46595610809788696,
+      "mean_ours_disp": 0.10229350232382288,
+      "orig_reach_frac": 0.65625,
+      "ours_reach_frac": 0.125
+    },
+    "by_bucket": {
+      "0.25": {
+        "n": 32,
+        "mean_delta_reduction_orig_minus_ours": 0.11772244842741113,
+        "mean_delta_displacement_orig_minus_ours": 0.12490703942058645,
+        "frac_orig_better_reduction": 0.84375,
+        "mean_orig_reduction": 0.10899277944205468,
+        "mean_ours_reduction": -0.008729668985356456,
+        "mean_orig_disp": 0.23472918193885361,
+        "mean_ours_disp": 0.10982214251826716,
+        "orig_reach_frac": 0.875,
+        "ours_reach_frac": 0.5
+      },
+      "0.50": {
+        "n": 32,
+        "mean_delta_reduction_orig_minus_ours": 0.3757330440215819,
+        "mean_delta_displacement_orig_minus_ours": 0.31983487689346135,
+        "frac_orig_better_reduction": 1.0,
+        "mean_orig_reduction": 0.3895308763298525,
+        "mean_ours_reduction": 0.013797832308270593,
+        "mean_orig_disp": 0.4393951430221247,
+        "mean_ours_disp": 0.11956026612866327,
+        "orig_reach_frac": 0.9375,
+        "ours_reach_frac": 0.0
+      },
+      "0.75": {
+        "n": 32,
+        "mean_delta_reduction_orig_minus_ours": 0.4957117740026863,
+        "mean_delta_displacement_orig_minus_ours": 0.4591279514969944,
+        "frac_orig_better_reduction": 0.96875,
+        "mean_orig_reduction": 0.5041566191540557,
+        "mean_ours_reduction": 0.00844484515136944,
+        "mean_orig_disp": 0.5597869807094373,
+        "mean_ours_disp": 0.10065902921244285,
+        "orig_reach_frac": 0.8125,
+        "ours_reach_frac": 0.0
+      },
+      "1.00": {
+        "n": 32,
+        "mean_delta_reduction_orig_minus_ours": 0.6102905251768106,
+        "mean_delta_displacement_orig_minus_ours": 0.5507805552852139,
+        "frac_orig_better_reduction": 1.0,
+        "mean_orig_reduction": 0.6032904340623506,
+        "mean_ours_reduction": -0.007000091114460021,
+        "mean_orig_disp": 0.629913126721132,
+        "mean_ours_disp": 0.0791325714359182,
+        "orig_reach_frac": 0.0,
+        "ours_reach_frac": 0.0
+      }
+    }
+  },
+  "decision": {
+    "letter": "A/D",
+    "text": "TRAINING/COST-GEOMETRY: original succeeds on nearby visual targets; ours does not. Do not start L2. Trace temporally over-smooth visual dynamics.",
+    "m9": "BLOCKED",
+    "m10": "NOT STARTED",
+    "original_local_ok": true,
+    "ours_local_ok": false
+  },
+  "plots": [
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_local_control/paired_bucket_0.25_trial_000.png",
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_local_control/paired_bucket_0.25_trial_001.png",
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_local_control/paired_bucket_0.50_trial_032.png",
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_local_control/paired_bucket_0.50_trial_033.png",
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_local_control/paired_bucket_0.75_trial_064.png",
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_local_control/paired_bucket_0.75_trial_065.png",
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_local_control/paired_bucket_1.00_trial_096.png",
+    "/storage/scratch1/2/anampally3/hwm-director-antmaze/artifacts/hwm_faithful/l1_local_control/paired_bucket_1.00_trial_097.png"
+  ],
+  "mppi": {
+    "T": 10,
+    "K": 500,
+    "noise_sigma_variance": 5.0,
+    "lambda_": 0.0025,
+    "refinement": 1,
+    "cost": "visual 16ch, h0 excluded, sum_all_diffs"
+  }
+}

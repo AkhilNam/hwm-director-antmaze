@@ -48,7 +48,9 @@ class Level1TrainConfig:
     normalizer_hardset: bool = True
     shuffle: bool = True
     drop_last: bool = True
-    num_workers: int = 10
+    # Loader bench on V100+scratch mmap: 8 workers / prefetch 4 was fastest
+    # stable combo. Scientific batch size / shuffle / drop_last are unchanged.
+    num_workers: int = 8
     prefetch_factor: int = 4
     pin_memory: bool = True
     prioritized: bool = False
@@ -98,6 +100,9 @@ class Level1TrainConfig:
     epoch_end_inclusive: bool = True
     seed: int = 246
     save_every_n_epochs: int = 1
+    # Infra-only crash snapshots. Same payload as epoch checkpoints.
+    # Does not change optimizer, schedule, or data order.
+    save_every_n_steps: int | None = 2000
     log_every: int = 100
     resume_if_possible: bool = True
     deterministic: bool = True

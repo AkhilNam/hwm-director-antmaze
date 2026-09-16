@@ -71,15 +71,6 @@ def _module_grad_norm(module: torch.nn.Module) -> float:
     return math.sqrt(total)
 
 
-def _grads_finite(module: torch.nn.Module) -> bool:
-    for p in module.parameters():
-        if p.grad is None:
-            continue
-        if not torch.isfinite(p.grad).all():
-            return False
-    return True
-
-
 def _metrics_from_loss(out: Level1ObjectiveOutput) -> dict[str, float]:
     return {
         "loss": float(out.total.item()),
@@ -128,6 +119,7 @@ class Level1Trainer:
         self.epoch = 0
         self.global_step = 0
         self.sample_step = 0
+        self._resume_completed_step: int | None = None
         self.history: list[dict[str, Any]] = []
         self.output_dir = Path(cfg.output_dir) if cfg.output_dir else None
         if self.output_dir is not None:
@@ -180,9 +172,13 @@ class Level1Trainer:
         self.epoch = int(blob["epoch"])
         self.global_step = int(blob["global_step"])
         self.sample_step = int(blob["sample_step"])
+        # Last completed optimizer step. Train loop skips step <= this
+        # so LR / global_step do not restart at epoch*n_batches.
+        self._resume_completed_step = self.global_step
         print(
             f"resumed from {path} epoch={self.epoch} "
-            f"step={self.global_step} sample_step={self.sample_step}",
+            f"step={self.global_step} sample_step={self.sample_step} "
+            f"next_step={self.global_step + 1}",
             flush=True,
         )
         return True
@@ -206,7 +202,14 @@ class Level1Trainer:
             seed=self.cfg.seed,
         )
         latest = self.output_dir / "latest.pt"
-        shutil.copy2(path, latest)
+        # Same-filesystem hardlink avoids a second multi-MB NFS write.
+        # Frequency is unchanged: one epoch file + one latest pointer.
+        try:
+            if latest.exists() or latest.is_symlink():
+                latest.unlink()
+            os.link(path, latest)
+        except OSError:
+            shutil.copy2(path, latest)
         print(f"saved {path}", flush=True)
         return path
 
@@ -237,10 +240,19 @@ class Level1Trainer:
             self.epoch = epoch
             epoch_t0 = time.time()
             n_batches = max(len(self.loader), 1)
+            end_time = time.time()
             for batch_idx, batch in enumerate(self.loader):
+                start_time = time.time()
+                data_time = start_time - end_time
                 step = epoch * n_batches + batch_idx
+                if (
+                    self._resume_completed_step is not None
+                    and step <= self._resume_completed_step
+                ):
+                    end_time = time.time()
+                    continue
                 self.global_step = step
-                t0 = time.time()
+                t0 = start_time
                 lr = self.scheduler.adjust_learning_rate(step)
                 bsz = int(batch["images"].shape[0])
                 self.sample_step += bsz
@@ -252,15 +264,19 @@ class Level1Trainer:
                     raise RuntimeError(f"NaN/inf loss at step {step}: {loss}")
                 loss.backward()
 
-                encoder_gn = _module_grad_norm(self.encoder)
-                predictor_gn = _module_grad_norm(self.predictor)
-                idm_gn = _module_grad_norm(self.idm)
-                if not (
-                    _grads_finite(self.encoder)
-                    and _grads_finite(self.predictor)
-                    and _grads_finite(self.idm)
-                ):
-                    raise RuntimeError(f"non-finite gradients at step {step}")
+                should_log = cfg.log_every <= 1 or step % cfg.log_every == 0
+                # Grad-norm / .item() syncs are diagnostic only. Gate them to
+                # log steps so the optimizer path stays the same every step.
+                if should_log:
+                    encoder_gn = _module_grad_norm(self.encoder)
+                    predictor_gn = _module_grad_norm(self.predictor)
+                    idm_gn = _module_grad_norm(self.idm)
+                    if not (
+                        math.isfinite(encoder_gn)
+                        and math.isfinite(predictor_gn)
+                        and math.isfinite(idm_gn)
+                    ):
+                        raise RuntimeError(f"non-finite gradients at step {step}")
                 if cfg.grad_clip is not None:
                     torch.nn.utils.clip_grad_norm_(
                         list(self.model.parameters())
@@ -270,33 +286,44 @@ class Level1Trainer:
                 self.optimizer.step()
                 steps_done_this_run += 1
 
-                row = {
-                    "epoch": epoch,
-                    "step": step,
-                    "sample_step": self.sample_step,
-                    "lr": float(lr),
-                    "batch_size": bsz,
-                    "grad_norm_encoder": encoder_gn,
-                    "grad_norm_predictor": predictor_gn,
-                    "grad_norm_idm": idm_gn,
-                    "grad_norm": math.sqrt(
-                        encoder_gn**2 + predictor_gn**2 + idm_gn**2
-                    ),
-                    "train_time": time.time() - t0,
-                    **_metrics_from_loss(out),
-                }
-                if self.device.type == "cuda":
-                    row["gpu_mem_allocated_mb"] = torch.cuda.memory_allocated() / 1e6
-                    row["gpu_mem_reserved_mb"] = torch.cuda.memory_reserved() / 1e6
-                if cfg.log_every <= 1 or step % cfg.log_every == 0:
+                if should_log:
+                    row = {
+                        "epoch": epoch,
+                        "step": step,
+                        "sample_step": self.sample_step,
+                        "lr": float(lr),
+                        "batch_size": bsz,
+                        "grad_norm_encoder": encoder_gn,
+                        "grad_norm_predictor": predictor_gn,
+                        "grad_norm_idm": idm_gn,
+                        "grad_norm": math.sqrt(
+                            encoder_gn**2 + predictor_gn**2 + idm_gn**2
+                        ),
+                        "train_time": time.time() - t0,
+                        "data_time": float(data_time),
+                        **_metrics_from_loss(out),
+                    }
+                    if self.device.type == "cuda":
+                        row["gpu_mem_allocated_mb"] = (
+                            torch.cuda.memory_allocated() / 1e6
+                        )
+                        row["gpu_mem_reserved_mb"] = (
+                            torch.cuda.memory_reserved() / 1e6
+                        )
                     self._append_log(row)
                     print(
                         f"epoch={epoch} step={step} loss={row['loss']:.4f} "
                         f"vic={row['vicreg_obs']:.4f} idm={row['idm']:.4f} "
                         f"prop={row['prediction_proprio']:.4f} lr={lr:.6g} "
-                        f"gn={row['grad_norm']:.4g}",
+                        f"gn={row['grad_norm']:.4g} "
+                        f"data={row['data_time']:.3f}s compute={row['train_time']:.3f}s",
                         flush=True,
                     )
+                end_time = time.time()
+
+                n_save = cfg.save_every_n_steps
+                if n_save is not None and n_save > 0 and step > 0 and step % n_save == 0:
+                    self.save(epoch)
 
                 if cfg.max_steps is not None and steps_done_this_run >= cfg.max_steps:
                     self.save(epoch)

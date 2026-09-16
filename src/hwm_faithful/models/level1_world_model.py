@@ -35,6 +35,9 @@ class Level1WorldModel(nn.Module):
     def __init__(self) -> None:
         super().__init__()
         self.encoder = Level1Encoder()
+        # f_L is constructed next. Encoder __init__ already consumed the
+        # original MeNet6 ``torch.randn([3, 98, 98])`` probe, matching the
+        # RNG stream that initializes ConvPredictor.
         self.predictor = Level1Predictor()
 
     def encode(

@@ -1,0 +1,105 @@
+{
+  "ok": true,
+  "n_trials": 8,
+  "failures": 0,
+  "loaded_tensors": 28,
+  "missing_keys_sample": [],
+  "unexpected_keys_sample": [],
+  "mean_initial_distance": 3.766241012552785,
+  "mean_final_distance": 3.6170572708201103,
+  "mean_distance_reduction": 0.1491837417326745,
+  "improvement_fraction": 0.75,
+  "success_fraction_0_5": 0.125,
+  "mean_displacement": 0.3179795729425117,
+  "max_displacement": 0.7650710052576395,
+  "trials": [
+    {
+      "trial_index": 0,
+      "initial_distance": 2.7527950968915,
+      "final_distance": 2.6389252451487892,
+      "distance_reduction": 0.1138698517427108,
+      "improved": true,
+      "success_0_5": false,
+      "displacement": 0.13022394594939057,
+      "env_ok": true,
+      "finite": true
+    },
+    {
+      "trial_index": 5,
+      "initial_distance": 4.173449913686731,
+      "final_distance": 3.8405651161842544,
+      "distance_reduction": 0.3328847975024769,
+      "improved": true,
+      "success_0_5": false,
+      "displacement": 0.3393609137404796,
+      "env_ok": true,
+      "finite": true
+    },
+    {
+      "trial_index": 11,
+      "initial_distance": 5.2336658642562295,
+      "final_distance": 5.116195584135219,
+      "distance_reduction": 0.1174702801210108,
+      "improved": true,
+      "success_0_5": false,
+      "displacement": 0.19953108216618434,
+      "env_ok": true,
+      "finite": true
+    },
+    {
+      "trial_index": 16,
+      "initial_distance": 3.200216804821137,
+      "final_distance": 2.8712709160239265,
+      "distance_reduction": 0.32894588879721054,
+      "improved": true,
+      "success_0_5": false,
+      "displacement": 0.5418138982044134,
+      "env_ok": true,
+      "finite": true
+    },
+    {
+      "trial_index": 22,
+      "initial_distance": 1.5982253558425839,
+      "final_distance": 1.7843102094234204,
+      "distance_reduction": -0.1860848535808366,
+      "improved": false,
+      "success_0_5": false,
+      "displacement": 0.1900032675126566,
+      "env_ok": true,
+      "finite": true
+    },
+    {
+      "trial_index": 27,
+      "initial_distance": 6.2523410954145175,
+      "final_distance": 5.772429789175069,
+      "distance_reduction": 0.47991130623944844,
+      "improved": true,
+      "success_0_5": false,
+      "displacement": 0.7650710052576395,
+      "env_ok": true,
+      "finite": true
+    },
+    {
+      "trial_index": 33,
+      "initial_distance": 6.8105295600051186,
+      "final_distance": 6.717516350529076,
+      "distance_reduction": 0.09301320947604275,
+      "improved": true,
+      "success_0_5": false,
+      "displacement": 0.21255501440629904,
+      "env_ok": true,
+      "finite": true
+    },
+    {
+      "trial_index": 39,
+      "initial_distance": 0.10870440950446242,
+      "final_distance": 0.19524495594112998,
+      "distance_reduction": -0.08654054643666756,
+      "improved": false,
+      "success_0_5": true,
+      "displacement": 0.16527745630303065,
+      "env_ok": true,
+      "finite": true
+    }
+  ]
+}
