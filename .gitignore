@@ -9,20 +9,28 @@ __pycache__/
 .coverage
 htmlcov/
 .hypothesis/
+.tox/
+.nox/
+.ipynb_checkpoints/
 
-# Virtual environments
+# Virtual environments / cluster envs
 .venv/
 venv/
 env/
 .env/
 .env
 .envrc
+/envs/
 
 # Editors / OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+*.swp
+*.swo
+*~
+.nfs*
 
 # Build / package
 build/
@@ -36,33 +44,54 @@ dist/
 *.log
 slurm-*.out
 slurm-*.err
+**/metrics.jsonl
 
 # Experiment trackers
 /wandb/
 /runs/
 /tensorboard/
 /tb_logs/
+.d4rl/
+.mujoco/
 
 # Checkpoints / local model artifacts
 # Nested under /checkpoints/ only. Do not ignore *.pt globally (fixtures may need it).
 /checkpoints/**
 !/checkpoints/.gitkeep
+*.ckpt
+*.pth
+*.safetensors
 
 # Local experiment outputs (generated; not source)
 /outputs/
 /results/
+*.npz
+*.prof
+.nvidia-nsight*/
+.torch/
+**/torch_compile_cache/
 
 # Root-only data dumps. Do not use a bare `data/` pattern:
 # that would ignore src/*/data/ packages.
 /data/
 /datasets/
 
-# Diverse Maze local render outputs (if copied into this tree)
+# Diverse Maze local render / offline corpus (never push)
 **/maze2d_large_diverse_*/images/
 **/maze2d_large_diverse_*/images.npy
+**/maze2d_large_diverse_*/data.p
 **/images.npy.progress.json
 **/images.npy.progress.w*.json
+*.npy
+!tests/**/*.npy
 
-# Profiling
-*.prof
-.nvidia-nsight*/
+# Local original-HWM clone if dropped into this tree
+/hwm-original-repro/
+*.sif
+*.sqsh
+core
+core.*
+
+# Cursor / agent local state
+.cursor/*.log
+agent-transcripts/
