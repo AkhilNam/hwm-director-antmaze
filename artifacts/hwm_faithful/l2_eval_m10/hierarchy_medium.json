@@ -1,0 +1,827 @@
+{
+  "difficulty": "medium",
+  "n_envs": 40,
+  "start_index": 0,
+  "protocol": {
+    "stage1_steps": 350,
+    "stage2_steps": 15,
+    "replan_every": 4,
+    "action_repeat": 4,
+    "l1_k": 500,
+    "l2_k": 2000,
+    "max_plan_length_l2": 35,
+    "success_distance": 0.5,
+    "l1_stage1_horizon": 10,
+    "l1_stage2_horizon": 50
+  },
+  "success_rate": 0.225,
+  "n_success": 9,
+  "n_fail_exception": 0,
+  "n_nan": 0,
+  "mean_final_distance": 3.5950043794921753,
+  "median_final_distance": 3.9989422469828066,
+  "mean_success_step": 105.22222222222223,
+  "elapsed_s": 2880.82878947258,
+  "records": [
+    {
+      "index": 0,
+      "start_xy": [
+        4.977463506056028,
+        1.077938622374139
+      ],
+      "target_xy": [
+        8.064249038696289,
+        2.6521458625793457
+      ],
+      "initial_distance": 3.4650214082501294,
+      "final_distance": 0.46597632180423526,
+      "success": true,
+      "success_step": 315,
+      "n_env_steps": 315,
+      "n_plans": 79,
+      "finite": true,
+      "turns": 5,
+      "block_dist": 10
+    },
+    {
+      "index": 1,
+      "start_xy": [
+        1.9750598926447136,
+        7.950371564983815
+      ],
+      "target_xy": [
+        2.8641927242279053,
+        6.025138854980469
+      ],
+      "initial_distance": 2.1206315521245016,
+      "final_distance": 1.4552320812589314,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 4,
+      "block_dist": 10
+    },
+    {
+      "index": 2,
+      "start_xy": [
+        1.9346870972392893,
+        6.016284899430325
+      ],
+      "target_xy": [
+        7.965974807739258,
+        2.844313144683838
+      ],
+      "initial_distance": 6.814531257521494,
+      "final_distance": 0.9392433798703935,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 2,
+      "block_dist": 7
+    },
+    {
+      "index": 3,
+      "start_xy": [
+        5.901110812114592,
+        7.924608298923851
+      ],
+      "target_xy": [
+        2.7995569705963135,
+        4.145328998565674
+      ],
+      "initial_distance": 4.889027332911177,
+      "final_distance": 4.67019350752814,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 4,
+      "block_dist": 10
+    },
+    {
+      "index": 4,
+      "start_xy": [
+        6.0476436287473625,
+        8.049126156513337
+      ],
+      "target_xy": [
+        5.744324207305908,
+        5.693394660949707
+      ],
+      "initial_distance": 2.3751786355165025,
+      "final_distance": 0.4957764630599296,
+      "success": true,
+      "success_step": 37,
+      "n_env_steps": 37,
+      "n_plans": 10,
+      "finite": true,
+      "turns": 2,
+      "block_dist": 9
+    },
+    {
+      "index": 5,
+      "start_xy": [
+        6.90453479421387,
+        6.048581559551737
+      ],
+      "target_xy": [
+        5.682363986968994,
+        0.8755642175674438
+      ],
+      "initial_distance": 5.315431299767859,
+      "final_distance": 5.120287761956802,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 4,
+      "block_dist": 9
+    },
+    {
+      "index": 6,
+      "start_xy": [
+        7.096177286598676,
+        3.050371168524633
+      ],
+      "target_xy": [
+        6.108550071716309,
+        1.766365647315979
+      ],
+      "initial_distance": 1.6199005198068832,
+      "final_distance": 0.4848522074969243,
+      "success": true,
+      "success_step": 31,
+      "n_env_steps": 31,
+      "n_plans": 8,
+      "finite": true,
+      "turns": 2,
+      "block_dist": 8
+    },
+    {
+      "index": 7,
+      "start_xy": [
+        6.9503429179782685,
+        6.044116322433107
+      ],
+      "target_xy": [
+        6.9241228103637695,
+        5.865632057189941
+      ],
+      "initial_distance": 0.18039990848863668,
+      "final_distance": 0.1691420397676784,
+      "success": true,
+      "success_step": 1,
+      "n_env_steps": 1,
+      "n_plans": 1,
+      "finite": true,
+      "turns": 2,
+      "block_dist": 12
+    },
+    {
+      "index": 8,
+      "start_xy": [
+        1.9694047924886129,
+        8.038554601884803
+      ],
+      "target_xy": [
+        8.038942337036133,
+        4.823259353637695
+      ],
+      "initial_distance": 6.868581333730596,
+      "final_distance": 5.701486480461274,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 5,
+      "block_dist": 11
+    },
+    {
+      "index": 9,
+      "start_xy": [
+        7.921636593710101,
+        1.0227436916922648
+      ],
+      "target_xy": [
+        8.125443458557129,
+        8.129264831542969
+      ],
+      "initial_distance": 7.109443012592739,
+      "final_distance": 2.9850316495699016,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 3,
+      "block_dist": 9
+    },
+    {
+      "index": 10,
+      "start_xy": [
+        2.9355278866476993,
+        4.063172138647258
+      ],
+      "target_xy": [
+        1.0967841148376465,
+        0.9876303672790527
+      ],
+      "initial_distance": 3.5832856215770654,
+      "final_distance": 4.022622511103678,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 5,
+      "block_dist": 9
+    },
+    {
+      "index": 11,
+      "start_xy": [
+        1.0703819431280261,
+        8.054394582898764
+      ],
+      "target_xy": [
+        7.740429401397705,
+        6.096463680267334
+      ],
+      "initial_distance": 6.951476570848018,
+      "final_distance": 7.270369730819896,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 4,
+      "block_dist": 9
+    },
+    {
+      "index": 12,
+      "start_xy": [
+        8.09277894937615,
+        7.947810472540452
+      ],
+      "target_xy": [
+        6.095290660858154,
+        7.029271125793457
+      ],
+      "initial_distance": 2.1985618013348973,
+      "final_distance": 3.1236035841802967,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 3,
+      "block_dist": 9
+    },
+    {
+      "index": 13,
+      "start_xy": [
+        1.044249846318129,
+        4.9278912162078345
+      ],
+      "target_xy": [
+        2.033881425857544,
+        0.8150032162666321
+      ],
+      "initial_distance": 4.230274029336872,
+      "final_distance": 2.174760380939224,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 3,
+      "block_dist": 9
+    },
+    {
+      "index": 14,
+      "start_xy": [
+        4.03021417503577,
+        3.0457503572645463
+      ],
+      "target_xy": [
+        1.7034618854522705,
+        6.056584358215332
+      ],
+      "initial_distance": 3.8051146629718495,
+      "final_distance": 5.521048889871026,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 2,
+      "block_dist": 9
+    },
+    {
+      "index": 15,
+      "start_xy": [
+        8.053416118925156,
+        2.934587508793415
+      ],
+      "target_xy": [
+        4.878779888153076,
+        6.707366943359375
+      ],
+      "initial_distance": 4.930738267198392,
+      "final_distance": 4.401937388694154,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 4,
+      "block_dist": 11
+    },
+    {
+      "index": 16,
+      "start_xy": [
+        2.0393186810216717,
+        3.9160449548029046
+      ],
+      "target_xy": [
+        7.993015766143799,
+        2.7970447540283203
+      ],
+      "initial_distance": 6.057942755649419,
+      "final_distance": 5.387103580800446,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 5,
+      "block_dist": 12
+    },
+    {
+      "index": 17,
+      "start_xy": [
+        7.9534275286870795,
+        1.9743186905312584
+      ],
+      "target_xy": [
+        7.794665336608887,
+        7.832521438598633
+      ],
+      "initial_distance": 5.860353647272288,
+      "final_distance": 5.69269372944629,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 5,
+      "block_dist": 10
+    },
+    {
+      "index": 18,
+      "start_xy": [
+        2.9142139758699965,
+        1.033922091501497
+      ],
+      "target_xy": [
+        4.9386725425720215,
+        7.130563735961914
+      ],
+      "initial_distance": 6.423976325397086,
+      "final_distance": 4.419928056064726,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 6,
+      "block_dist": 10
+    },
+    {
+      "index": 19,
+      "start_xy": [
+        4.064730046342982,
+        7.071568226719987
+      ],
+      "target_xy": [
+        8.154548645019531,
+        6.7966179847717285
+      ],
+      "initial_distance": 4.09905035412204,
+      "final_distance": 6.526043669642697,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 3,
+      "block_dist": 12
+    },
+    {
+      "index": 20,
+      "start_xy": [
+        7.902087587767614,
+        2.0948871244211427
+      ],
+      "target_xy": [
+        1.745357871055603,
+        8.056900024414062
+      ],
+      "initial_distance": 8.570351137749652,
+      "final_distance": 3.947894056220668,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 5,
+      "block_dist": 11
+    },
+    {
+      "index": 21,
+      "start_xy": [
+        0.9525426342141252,
+        1.927045873053147
+      ],
+      "target_xy": [
+        1.648097276687622,
+        6.9375901222229
+      ],
+      "initial_distance": 5.058591694686825,
+      "final_distance": 5.174351809430155,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 6,
+      "block_dist": 11
+    },
+    {
+      "index": 22,
+      "start_xy": [
+        3.9473347575215962,
+        5.923432115949946
+      ],
+      "target_xy": [
+        7.03712272644043,
+        2.6787705421447754
+      ],
+      "initial_distance": 4.480470781224158,
+      "final_distance": 5.804946952919709,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 3,
+      "block_dist": 10
+    },
+    {
+      "index": 23,
+      "start_xy": [
+        4.021849036052038,
+        8.004296034441142
+      ],
+      "target_xy": [
+        5.877699851989746,
+        8.075608253479004
+      ],
+      "initial_distance": 1.857220418690458,
+      "final_distance": 0.47790742526271596,
+      "success": true,
+      "success_step": 62,
+      "n_env_steps": 62,
+      "n_plans": 16,
+      "finite": true,
+      "turns": 5,
+      "block_dist": 9
+    },
+    {
+      "index": 24,
+      "start_xy": [
+        5.088379444337054,
+        5.907131349896414
+      ],
+      "target_xy": [
+        1.8459628820419312,
+        5.725646018981934
+      ],
+      "initial_distance": 3.2474916610798035,
+      "final_distance": 6.310657348154485,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 2,
+      "block_dist": 8
+    },
+    {
+      "index": 25,
+      "start_xy": [
+        2.0013380156001985,
+        2.0159960901376377
+      ],
+      "target_xy": [
+        5.920654296875,
+        6.816071510314941
+      ],
+      "initial_distance": 6.196915696703971,
+      "final_distance": 6.588531782272494,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 5,
+      "block_dist": 10
+    },
+    {
+      "index": 26,
+      "start_xy": [
+        6.948603857117253,
+        1.9046275551155523
+      ],
+      "target_xy": [
+        5.691121578216553,
+        2.0134544372558594
+      ],
+      "initial_distance": 1.26218262229587,
+      "final_distance": 0.4961261563838011,
+      "success": true,
+      "success_step": 169,
+      "n_env_steps": 169,
+      "n_plans": 43,
+      "finite": true,
+      "turns": 3,
+      "block_dist": 11
+    },
+    {
+      "index": 27,
+      "start_xy": [
+        6.037402610924519,
+        7.912922710159317
+      ],
+      "target_xy": [
+        1.693454384803772,
+        2.6859757900238037
+      ],
+      "initial_distance": 6.7963858260940215,
+      "final_distance": 3.9752619828619356,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 2,
+      "block_dist": 9
+    },
+    {
+      "index": 28,
+      "start_xy": [
+        4.951581087006233,
+        7.078124801818061
+      ],
+      "target_xy": [
+        5.985528945922852,
+        7.702860355377197
+      ],
+      "initial_distance": 1.2080325686168811,
+      "final_distance": 3.4667579207137136,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 4,
+      "block_dist": 10
+    },
+    {
+      "index": 29,
+      "start_xy": [
+        1.0559192327751163,
+        5.981368501818376
+      ],
+      "target_xy": [
+        8.12376594543457,
+        8.08200740814209
+      ],
+      "initial_distance": 7.373407690370304,
+      "final_distance": 6.1151692699492495,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 3,
+      "block_dist": 10
+    },
+    {
+      "index": 30,
+      "start_xy": [
+        5.978534464329101,
+        6.970695156283058
+      ],
+      "target_xy": [
+        4.837357997894287,
+        6.9879374504089355
+      ],
+      "initial_distance": 1.1413067178683265,
+      "final_distance": 0.4811468553778401,
+      "success": true,
+      "success_step": 19,
+      "n_env_steps": 19,
+      "n_plans": 5,
+      "finite": true,
+      "turns": 5,
+      "block_dist": 12
+    },
+    {
+      "index": 31,
+      "start_xy": [
+        8.0520169716671,
+        4.965982268255127
+      ],
+      "target_xy": [
+        7.916967391967773,
+        5.954432964324951
+      ],
+      "initial_distance": 0.997633784280527,
+      "final_distance": 0.4865566912399547,
+      "success": true,
+      "success_step": 12,
+      "n_env_steps": 12,
+      "n_plans": 3,
+      "finite": true,
+      "turns": 3,
+      "block_dist": 9
+    },
+    {
+      "index": 32,
+      "start_xy": [
+        6.057567842866079,
+        1.9014292947748397
+      ],
+      "target_xy": [
+        5.722629547119141,
+        0.8537938594818115
+      ],
+      "initial_distance": 1.0998743870276624,
+      "final_distance": 2.0926762892708886,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 5,
+      "block_dist": 10
+    },
+    {
+      "index": 33,
+      "start_xy": [
+        0.9947067141177076,
+        2.0873854520228035
+      ],
+      "target_xy": [
+        8.103260040283203,
+        1.6320292949676514
+      ],
+      "initial_distance": 7.123122884009973,
+      "final_distance": 6.591022414194716,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 5,
+      "block_dist": 9
+    },
+    {
+      "index": 34,
+      "start_xy": [
+        2.0998966495267055,
+        1.9265910160170225
+      ],
+      "target_xy": [
+        6.777880668640137,
+        7.976621627807617
+      ],
+      "initial_distance": 7.647640478388346,
+      "final_distance": 5.879403734227855,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 2,
+      "block_dist": 9
+    },
+    {
+      "index": 35,
+      "start_xy": [
+        4.926965745322054,
+        8.084925583235874
+      ],
+      "target_xy": [
+        6.729124546051025,
+        6.942321300506592
+      ],
+      "initial_distance": 2.1338511873971395,
+      "final_distance": 4.463678699137312,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 1,
+      "block_dist": 9
+    },
+    {
+      "index": 36,
+      "start_xy": [
+        1.90033202603187,
+        6.086992124118062
+      ],
+      "target_xy": [
+        2.7215771675109863,
+        5.057730197906494
+      ],
+      "initial_distance": 1.316747392308715,
+      "final_distance": 2.580641467221918,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 6,
+      "block_dist": 9
+    },
+    {
+      "index": 37,
+      "start_xy": [
+        3.96670561337748,
+        4.068942191112625
+      ],
+      "target_xy": [
+        7.755059719085693,
+        8.002815246582031
+      ],
+      "initial_distance": 5.461408613790446,
+      "final_distance": 1.867881389011526,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 2,
+      "block_dist": 10
+    },
+    {
+      "index": 38,
+      "start_xy": [
+        1.0235889434112897,
+        2.00194715203751
+      ],
+      "target_xy": [
+        6.9080328941345215,
+        0.7828153371810913
+      ],
+      "initial_distance": 6.009406209535043,
+      "final_distance": 5.495157657600167,
+      "success": false,
+      "success_step": null,
+      "n_env_steps": 365,
+      "n_plans": 92,
+      "finite": true,
+      "turns": 2,
+      "block_dist": 9
+    },
+    {
+      "index": 39,
+      "start_xy": [
+        0.9078065829056026,
+        7.905028267966727
+      ],
+      "target_xy": [
+        5.8875274658203125,
+        5.876759052276611
+      ],
+      "initial_distance": 5.376941145582036,
+      "final_distance": 0.47707186389928186,
+      "success": true,
+      "success_step": 301,
+      "n_env_steps": 301,
+      "n_plans": 76,
+      "finite": true,
+      "turns": 2,
+      "block_dist": 9
+    }
+  ]
+}

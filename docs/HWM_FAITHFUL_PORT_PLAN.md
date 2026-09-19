@@ -1,8 +1,8 @@
 # Faithful HWM Port Plan
 
-**Status:** Architecture plan complete. **M1–M8 implemented**. Corrected full L1 retrain **`13207553` COMPLETED**. Validation **`13258144` COMPLETED**. **M9 = MOSTLY RESOLVED**. **M10 READY** to start L2 on this frozen L1 (residual 0.25 m local-control gap documented). **L2 not started.**
+**Status:** Architecture plan complete. **M1–M8 implemented**. Corrected full L1 retrain **`13207553` COMPLETED**. Validation **`13258144` COMPLETED**. **M9 = MOSTLY RESOLVED**. **M10 = MOSTLY RESOLVED** (training). Full L2 **`13260066` COMPLETED**. Post-train eval **`13264568` medium 22.5% and hard `13325429` 17.5% are INVALID** (unpinned starts). Pin fix in `DiverseMazeEnvAdapter.reset`; official-start medium job **`13348145`**. Not ready for a controlled Director-vs-HWM comparison until pinned numbers exist.
 
-**Date:** 2026-09-09 (M1–M4); M5–M9: 2026-09-10; render validation: 2026-09-11; L1 train: 2026-09-13–14; M9 eval: 2026-09-14; M9 blocker diagnosis: 2026-09-14; local-control: 2026-09-14; latent diag: 2026-09-14; VICReg-scale: 2026-09-14; f_L RNG fix: 2026-09-14; corrected retrain: 2026-09-14–15; corrected validation: 2026-09-16
+**Date:** 2026-09-09 (M1–M4); M5–M9: 2026-09-10; render validation: 2026-09-11; L1 train: 2026-09-13–14; M9 eval: 2026-09-14; M9 blocker diagnosis: 2026-09-14; local-control: 2026-09-14; latent diag: 2026-09-14; VICReg-scale: 2026-09-14; f_L RNG fix: 2026-09-14; corrected retrain: 2026-09-14–15; corrected validation: 2026-09-16; M10 L2 smoke+launch: 2026-09-16; M10 close: 2026-09-16; hierarchy gap diagnosis: 2026-09-18–19
 
 **Original HWM reference:** [kevinghst/HWM_PLDM](https://github.com/kevinghst/HWM_PLDM) at SHA `e197375b844692a0a2e1342889f95a78edced07a` (read-only). Local clone used for tracing: `hwm-original-repro`.
 
@@ -2444,9 +2444,142 @@ Encoder under-smooth / `f_L` under-sensitivity (**E+F**) is **gone**. Action-spr
 
 Corrected `f_L` **beats no-change visually**. Old broken did not.
 
-**M9 classification: MOSTLY RESOLVED (B).** Collapse mechanism repaired. Local control is useful at 0.5–1.0 m and still weak at 0.25 m (~31% of original mean reduction). Do **not** retrain: this is not the old failure. **M10 READY** to train L2 on this frozen L1; hierarchical eval may inherit the remaining nearby-target gap (released L1 is seed 248; ours is seed 246 with model-first RNG).
+**M9 classification: MOSTLY RESOLVED (B).** Collapse mechanism repaired. Local control is useful at 0.5–1.0 m and still weak at 0.25 m (~31% of original mean reduction). Do **not** retrain: this is not the old failure. Hierarchical eval on this frozen L1 may inherit the remaining nearby-target gap (released L1 is seed 248; ours is seed 246 with model-first RNG). **M10 close is below.**
 
 **Eval job `13258144`:** COMPLETED, 9:27, V100 `atl1-1-02-005-27-0`. Focused tests: RNG init + local-control + latent + trainer **20 passed**.
+
+### M10 Level-2 training (2026-09-16)
+
+Frozen L1: `checkpoints/hwm_faithful/l1_rngfix/latest.pt` (`hwm_faithful_l1`, seed 246, epoch 3, global_step 120823, sample_step 15465472). L1 is not retrained, not unfrozen, and is excluded from the L2 Adam optimizer (original `OptimizerFactory` still lists frozen L1 params; they do not update either way).
+
+**Executed L2 science (original YAML + `pldm/train.py` SHA `e197375` vs ours):**
+
+| Field | Original | Ours |
+| --- | --- | --- |
+| Frozen L1 | `freeze_l1=true`, `requires_grad=False`, no `eval()` | same + L1 absent from optimizer |
+| Window | 61 states; subsample 0,10,…,60 → 7 L1 states / 6 transitions | same skip-10 mmap load |
+| Chunks | `[0:10]…[50:60]`, flatten C-order 20D | same |
+| Posterior | 20→32 ReLU→32 ReLU→16; LN(mu); softplus+0.05; `z=mu` | 2,272 params |
+| Action encoder | 8→64 ReLU→8 → `[B,8,43,43]` | 1,096 params |
+| `f_H` conv | 26→32 k5 p2 GN4 ReLU ×4, 32→18 k5 p2, residual | 112,402 conv; `f_H` 113,498 |
+| Objectives | PredictionObs + PredictionProprio only | coeff 2.416154262252218 each |
+| VICReg / IDM / KL | not in `objectives_l2.objectives` | absent |
+| Seed / batch | 246 / 128 | same |
+| Epochs | YAML 5; `range(epoch, epochs+1)` → 6 passes | same |
+| Valid windows | 44,959 × 40 = 1,798,360 | 1,798,360 |
+| Batches/epoch | 1,798,360 // 128 = 14,049 (`drop_last`) | 14,049 |
+| Total steps | 6 × 14,049 = 84,294 | 84,294 |
+| Optimizer | Adam wd=1e-6; base_lr 0.017632900482959527 × B/256 | peak 0.008816450241479763 |
+| Warmup / cosine | `int(0.10*5*14049)=7024`; step 0 LR=0 | same |
+| AMP / clip | none | none |
+| `compile_model` | L2 YAML omits key (TrainConfig default True); L1 maze YAML False | False (documented dead) |
+| Unused YAML LN | `predictor_ln: true` never applied in `ConvPredictor` | omitted |
+| Std-head grads | std computed, unused (no KL) | mu-half grads only |
+
+**A100 smoke `13259367`:** COMPLETED 0:0, wall 00:23:07, node `atl1-1-01-002-10-0`, **NVIDIA A100 80GB PCIe**, partition `gpu-a100`, `CUDA_VISIBLE_DEVICES=0`. No remap. Node-local stage `$TMPDIR/maze2d_large_diverse_25maps` (`/tmp`, 1.7T free, `copy_sec=1086`, shape `(4540859,98,98,3)` uint8, sample frames exact).
+
+Smoke 400 optimizer steps + 20 resume steps in `checkpoints/hwm_faithful/l2_smoke/`. Health `SMOKE_HEALTH_OK`.
+
+| Smoke metric | Value |
+| --- | --- |
+| steps | 400 + 20 resume (logged 0…419) |
+| wall sec/step mean / steady | 0.388 / 0.312 |
+| compute sec/step mean / steady | 0.388 / 0.162 |
+| data_time mean / steady | 0.308 / 0.150 |
+| GPU util (includes copy) | mean 17.6%, max 99% |
+| peak VRAM | 2.54 GB allocated / nvidia-smi 3419 MiB |
+| total loss | 21.609 → 4.323 |
+| PredictionObs | 9.878 → 2.894 (decreased) |
+| PredictionProprio | 11.731 → 1.429 (decreased) |
+| z / mu | mean ≈ −0.002, std ≈ 1.011, finite |
+| posterior std | mean ≈ 0.754, min 0.66 (softplus+0.05), finite |
+| f_H residual abs mean | 0.235 (nonzero) |
+| L1 grad / digest | 0; encoder/predictor SHA unchanged |
+| mu-path grads / std-half | >0 / 0 |
+| resume | epoch=0 step=399 restored, next=400, last_lr=5.008e-4 continued (not 0), losses finite |
+
+**Full-run estimate (before launch):** 84,294 steps × 0.312 s + copy 1086 s + 30 min overhead = **8.1 h** raw, **10.1 h** with 25% margin. Requested Slurm limit **16:00:00**.
+
+**Full A100 L2 job `13260066`:** COMPLETED `0:0`, wall **02:43:20**, node `atl1-1-01-002-14-0`, **NVIDIA A100 80GB PCIe**, partition `gpu-a100`. No remap. Node-local stage `copy_sec=999`. Empty `.err`. No traceback. `nan_inf=0`. DONE marker present.
+
+| Train item | Value |
+| --- | --- |
+| passes | 6 (`epoch 0..5 done`, `n_batches=14049` each) |
+| optimizer steps | 84,294 (`global_step=84293`, last index; `sample_step=10789632`) |
+| final ckpt | `checkpoints/hwm_faithful/l2/latest.pt` = `epoch=5_sample_step=10789632.pt` |
+| peak LR / final LR | 0.008816 / 0.001039 (warmup 7024 completed; 6th pass continues past cosine `max_steps=5×14049` so LR rises — original `range(epoch,epochs+1)` behavior) |
+| total loss | 21.609 → 3.343 (min 3.223 @ step 80700) |
+| PredictionObs | 9.878 → 2.424 (min 2.391) |
+| PredictionProprio | 11.731 → 0.919 (min 0.807) |
+| pass-boundary rel jump | <4.3% |
+| L1 in Adam / L1 grad | no / `grad_norm_l1_max=0` |
+| encoder / `f_L` SHA vs rngfix | **identical** `f47e5781…` / `c53b882a…` |
+| tensors | all finite; posterior + action encoder + `f_H` + Adam (1 group, 30 tensors) + scheduler present |
+
+**Eval job `13264568`:** COMPLETED `0:0`, wall **00:54:31**, node `atl1-1-02-018-33-0`, **NVIDIA A100-PCIE-40GB** (A100, but 40GB not 80GB). Artifacts `artifacts/hwm_faithful/l2_eval_m10/`.
+
+**Offline `f_H` (held-out tail, 16×16 windows, posterior `z=mu`):** one-step fused MSE **0.886 vs no-change 1.715 (improve 1.94×)**; visual 0.977 vs 1.800 (1.84×); proprio 0.158 vs 1.038 (6.57×). Recursive 6-step fused stays **0.886→0.942** (no blow-up); no-change ~1.72–2.02. Finite.
+
+**`z` / posterior:** 8-D mu non-degenerate overall (`norm_mean=0.71`); dim 5 nearly dead (`std=0.003`); dims 3↔5 `|corr|=0.82`. Std-head unused (no KL): collapsed to `softplus(0)+0.05=0.743` constant. `z=mu` as specified.
+
+**`f_H` action-sensitivity:** residual `||f_H(h,z)-h||` mean 0.859 (zero-z 0.830). Spread across real `z`: fused 0.087, **visual 0.041**, proprio 0.458. Visual response to macro-actions is weak.
+
+**`π_H` smoke:** finite z/pred/L1 actions; handoff `pred_obs[1]` visual only; L1 horizon 10. Cost mean/std/range **8.15 / 0.85 / 3.47**; sampled range **5.12** (not flat); refinement reduces cost on **100%** of 16 windows.
+
+**Hierarchy medium (official 40 stored trials):** success **9/40 = 22.5%**. Mean final distance **3.60** (median 4.00). No NaN, no exceptions. Mean success step 105. Nearby starts work (`d0<1`: 2/2; `d0∈[1,2)`: 4/7); long-range rare (`d0≥5`: 1/18). One near-miss `d1=0.94`. 23/40 improved by >0.5 m; 9/40 worsened by >0.5 m. Protocol: stage1 350, stage2 15, replan 4, K_L1=500, K_L2=2000, success `<0.5`.
+
+**Hierarchy hard (job `13264568` on A100 40GB):** **unevaluable** — all 40 `CUDA OOM`. Do **not** interpret as 0%. Rerun **`13325429`** on real A100 80GB is below.
+
+**Vs released original HWM (M10 close, before pinning diagnosis):** medium **22.5% vs 82.5%**; hard then unmeasured vs 90%. See the diagnosis subsection: those percentages are **not** on the same stored starts as the original 82.5%/90%.
+
+**Failure attribution (M10 close, superseded):** F mixed. Diagnosis **`13325430`** localizes the *reported* 22.5-vs-82.5 comparison to **E (eval start pin)** first; residual model-side **D**.
+
+**M10 classification: MOSTLY RESOLVED (B) for training.** Full L2 training valid. Explicit `f_H` is useful at the 10-step coarse horizon. High-level planner has non-flat cost. Official hierarchy **percentages are not comparable** to released original until stored starts are re-applied after gym `reset`.
+
+**Ready for controlled Director-vs-HWM:** **no.**
+
+Scripts: `src/hwm_faithful/training/l2_{config,cli,checkpoint}.py`, `level2_trainer.py`, `scripts/sbatch_hwm_faithful_l2_{smoke,full}.sbatch`, `scripts/eval_hwm_faithful_l2_m10.py`, `scripts/sbatch_hwm_faithful_l2_m10_eval.sbatch`, `scripts/preflight_l2.py`, `scripts/check_l2_smoke_health.py`. Focused tests (L2 load / frozen L1 / posterior / `f_H` rollout / `π_H` handoff): **64 passed**.
+
+### M10 hierarchy gap diagnosis (jobs `13325429`, `13325430`)
+
+**Question:** why faithful full HWM is 22.5% medium vs 82.5% released original on the “same” official Diverse Maze trials, and what official hard is on a real A100 80GB.
+
+**Hard `13325429`:** COMPLETED `0:0`, wall **02:30:05**, node `atl1-1-01-002-20-0`, **NVIDIA A100 80GB PCIe 81920 MiB** (abort would have fired below 80000). Protocol K_L1=1000, K_L2=4000, T2max=47, stage1=470, stage2=15, replan=4, success `<0.5`. **7/40 = 17.5%**. Mean d1 **4.52** (median 4.73). Mean success step 176. `n_nan=0`, `n_fail_exception=0`. Vs original **90%**. Artifact `artifacts/hwm_faithful/l2_eval_m10/hierarchy_hard.json`.
+
+**Paired medium diag `13325430`:** COMPLETED `0:0`, wall **00:59:28**, node `atl1-1-02-018-27-0`, A100 40GB (OK for K_L2=2000). Selected 16 indices `[0,1,2,4,5,9,11,16,23,28,31,32,33,36,37,39]`. Artifacts `artifacts/hwm_faithful/hierarchy_diag/`. Original ckpt `load_from_l1248-seed248_epoch=5_sample_step=10789632.ckpt`. Missing keys only `level2.predictor.posterior_model.mu_ln.{weight,bias}` (unused at plan time; `z=mu`).
+
+**Pinning (this is the 22.5-vs-82.5 comparison):** `starts_targets_matched: false`. Targets match the official file exactly. Runtime starts do **not**. Mean |start − file start|: ours diag **3.59 m**, original-in-diag **2.83 m**, M10 medium **4.15 m**; orig-vs-ours starts **4.58 m**. Cause: `Maze2DEnvsGenerator._make_env` does `reset()` then `set_state(start)` then `set_target`. Original `MazeMPCEvaluator` never calls `env.reset()` again. Our `DiverseMazeEnvAdapter.reset()` (used by M10 medium, hard 80GB, and this diag) calls gym `reset()` **after** that `set_state`, which randomizes xy while the stored target survives. File `start[:2]` ≠ post-reset `get_pos()`. Original 82.5%/90% used pinned stored starts (`n_envs=40` in one generator call). Faithful 22.5%/17.5% used official **targets** on **unpinned starts**. The percentages are not a same-start comparison.
+
+**Selected 16 (stochastic MPPI; not the M10 9/40 vector):** orig **11/16 = 68.75%**, ours **5/16 = 31.25%**. Ours successes mean runtime d0 **2.06** vs fail **4.79**; orig succ **4.27** vs fail **5.47**. Handoff `pred_obs[1]` visual 16ch, `handoff_ok` True on all **1059** ours HL steps. L1 horizon 10.
+
+| Quantity (mean over selected HL steps unless noted) | Original | Ours |
+| --- | --- | --- |
+| success (16 trials) | 11/16 | 5/16 |
+| encoder t=0 visual mean | **+0.29** | **−0.72** |
+| `z0` norm | 3.01 | 5.54 |
+| MPPI cost range (min~max scale) | 2.85 (~22–25) | 20.44 (~24–44) |
+| `f_H` residual abs mean | 0.59 | 0.88 |
+| approx subgoal dist (local-render NN grid) | 0.62 m | 0.26 m |
+| L1 progress to that approx subgoal | **+0.30** | **−0.09** |
+| on-policy visual MSE | 0.72 | 1.02 (flat ~1.0 by HL step ≈ offline 0.98) |
+| goal progress per HL step | **+0.073** | **+0.001** |
+| goal progress \| success / fail | 0.214 / 0.015 | 0.090 / −0.007 |
+
+**Subgoal buckets (approx, labeled):** ours **72.5% very_local ≤0.25 m** with L1 progress **−0.13**; orig more 0.5–1.0 m+ and L1 still progresses even on `too_far` (+0.65). Large `z` does not make large physical motion on our side.
+
+**First-divergence heuristic:** fired `z_norm` / `cost_range` / `on_policy_visual` at **HL step 0 on all 16**. Not a useful “first step” — scales differ immediately, and starts were already different.
+
+**Cost-geometry (12-candidate subset of K=2000, trials 0/2/32):** Spearman orig −0.29 / −0.27 / +0.37; ours −0.41 / +0.05 / +0.34. Weak for **both**. Not uniquely ours.
+
+**On-policy `f_H`:** ours visual MSE ~1.0 at every HL step (not a late blow-up). Orig 0.72, better, still finite. Mild A, not E-handoff, not C (`z` larger than orig).
+
+**Classification: F mixed. Earliest bottleneck for the reported 22.5% vs 82.5% is E (eval start pin).** Residual model-side **D**: even on unmatched starts, `π_H`/`f_H` proposes very-local, weakly z-conditioned visual subgoals and L1 makes negative progress at ≤0.25 m (M9 nearby-target weakness). Do not treat 22.5%/17.5% as official-start reproduction numbers.
+
+**One next action:** stop calling gym `reset()` after generator `set_state`, or re-apply stored `start[:2]`, `qvel=0`, and `set_target` after reset. Re-run official medium 40 (eval only; hard 80GB after). Do **not** retrain L1/L2. Do **not** retune MPPI.
+
+**Director-vs-HWM:** **not ready.** **M10 training remains MOSTLY RESOLVED.**
+
+Scripts: `scripts/eval_hwm_hierarchy_diag.py`, `scripts/sbatch_hwm_hierarchy_diag.sbatch`, `scripts/sbatch_hwm_faithful_hard_80gb.sbatch`. Tests: `tests/test_hwm_faithful_hierarchy_diag.py` (**4 passed**).
 
 ### 25-map render validation (2026-09-11)
 
@@ -2520,10 +2653,11 @@ Implemented (`diagnostics.py`, `--mode diagnose`, `--mode plan-smoke`, `scripts/
 
 ### Confirmation
 
-- Level 2 was **not** trained. M10 was **not** started.
+- Level 1 was **not** retrained for M10. Corrected `l1_rngfix/latest.pt` is frozen.
+- Level 2 was **not** retrained after `13260066`. No MPPI retune. Hierarchy protocol unchanged.
 - `src/hwm_director/` is **untouched**.
 - 25-map `images.npy` / `data.p` mtimes still **2026-09-10 17:19:10** / **2026-09-02 14:06:49**.
 - No auto-commit / push.
-- Full 25-map L1 job **`13156658` COMPLETED** (collapsed init). Corrected retrain **`13207553` COMPLETED**. Validation **`13258144` COMPLETED**. **M9 = MOSTLY RESOLVED**. **M10 READY**. **L2 not started.**
+- Full 25-map L1 job **`13156658` COMPLETED** (collapsed init). Corrected retrain **`13207553` COMPLETED**. Validation **`13258144` COMPLETED**. L2 smoke **`13259367` COMPLETED**. Full L2 **`13260066` COMPLETED**. M10 eval **`13264568` COMPLETED**. Hard 80GB **`13325429` COMPLETED** (7/40=17.5%). Hierarchy diag **`13325430` COMPLETED**. **M9 = MOSTLY RESOLVED**. **M10 = MOSTLY RESOLVED** (training; official eval starts were not pinned).
 
 

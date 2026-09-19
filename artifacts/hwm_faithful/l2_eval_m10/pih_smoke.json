@@ -1,0 +1,40 @@
+{
+  "n": 16,
+  "l1_horizon": 10,
+  "handoff": "pred_obs[1]",
+  "l1_target_excludes_proprio": true,
+  "l1_target_is_pred_obs_1": true,
+  "posterior_used": false,
+  "finite_z": true,
+  "finite_pred": true,
+  "finite_l1_actions": true,
+  "cost_mean": 8.154450416564941,
+  "cost_std": 0.8543017506599426,
+  "cost_range": 3.4733238220214844,
+  "frac_refinement_reduces": 1.0,
+  "z_norm_mean": 5.795034885406494,
+  "sampled_cost_stats": [
+    {
+      "mean": 10.229183197021484,
+      "std": 0.9935198426246643,
+      "range": 5.697501182556152
+    },
+    {
+      "mean": 9.959507942199707,
+      "std": 1.1515079736709595,
+      "range": 4.772589683532715
+    },
+    {
+      "mean": 9.950987815856934,
+      "std": 1.0305956602096558,
+      "range": 5.219464302062988
+    },
+    {
+      "mean": 10.130802154541016,
+      "std": 1.4482557773590088,
+      "range": 6.3000617027282715
+    }
+  ],
+  "mean_sampled_range": 5.1202482879161835,
+  "flat_costs": false
+}

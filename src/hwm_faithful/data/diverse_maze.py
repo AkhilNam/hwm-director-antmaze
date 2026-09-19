@@ -169,6 +169,22 @@ class Level2PrimitiveWindow(NamedTuple):
     global_index: int
 
 
+class Level2TrainingWindow(NamedTuple):
+    """Skip-10 L2 training sample matching original ``D4RLDataset`` L2 fields.
+
+    Images / proprio / xy are already subsampled (7 states). Primitive
+    actions are unskipped then split into 6 chunks of 10.
+    """
+
+    images: torch.Tensor  # [7, 3, 98, 98]
+    proprio: torch.Tensor  # [7, 2]
+    action_chunks: torch.Tensor  # [6, 10, 2]
+    locations: torch.Tensor  # [7, 2]
+    episode_idx: int
+    start_idx: int
+    global_index: int
+
+
 @dataclass(frozen=True)
 class DiverseMazePaths:
     pickle_path: Path
@@ -294,6 +310,15 @@ class DiverseMazeOfflineDataset:
         sl = np.asarray(self.images[global_index : global_index + length])
         return images_to_nchw_float(sl)
 
+    def _load_image_strided(
+        self, global_index: int, length: int, skip: int
+    ) -> torch.Tensor:
+        """Original ``skip_frame`` image load: ``images[g : g+length : skip]``."""
+        if self.images is None:
+            raise RuntimeError("images.npy is not available for this dataset")
+        sl = np.asarray(self.images[global_index : global_index + length : skip])
+        return images_to_nchw_float(sl)
+
     def _episode_actions(self, episode_idx: int, start_idx: int, n_states: int) -> torch.Tensor:
         ep = self.splits[episode_idx]
         # Original: actions[start : start + length - 1]  (no skip).
@@ -302,6 +327,14 @@ class DiverseMazeOfflineDataset:
 
     def _episode_obs(self, episode_idx: int, start_idx: int, n_states: int) -> torch.Tensor:
         raw = self.splits[episode_idx]["observations"][start_idx : start_idx + n_states]
+        return torch.from_numpy(np.asarray(raw)).float()
+
+    def _episode_obs_strided(
+        self, episode_idx: int, start_idx: int, n_states: int, skip: int
+    ) -> torch.Tensor:
+        raw = self.splits[episode_idx]["observations"][
+            start_idx : start_idx + n_states : skip
+        ]
         return torch.from_numpy(np.asarray(raw)).float()
 
     def _maybe_normalize_images(self, images: torch.Tensor) -> torch.Tensor:
@@ -349,6 +382,34 @@ class DiverseMazeOfflineDataset:
             actions=self._maybe_normalize_actions(actions),
             locations=locations_from_obs(obs),
             images_raw=images_raw,
+            episode_idx=episode_idx,
+            start_idx=start_idx,
+            global_index=global_index,
+        )
+
+    def get_level2_training_window(self, idx: int = 0) -> Level2TrainingWindow:
+        """Original L2 ``__getitem__``: skip-10 images/proprio, chunked actions."""
+        cfg = self.l2_config
+        n_states = cfg.l1_window
+        skip = cfg.step_skip
+        episode_idx, start_idx, global_index = self._locate(idx)
+        images_raw = self._load_image_strided(global_index, n_states, skip)
+        obs = self._episode_obs_strided(episode_idx, start_idx, n_states, skip)
+        actions = self._maybe_normalize_actions(
+            self._episode_actions(episode_idx, start_idx, n_states)
+        )
+        n_trans, chunk = cfg.n_steps, cfg.step_skip
+        if actions.shape != (n_trans * chunk, 2):
+            raise ValueError(
+                f"expected [{n_trans * chunk}, 2] primitive actions, got {tuple(actions.shape)}"
+            )
+        chunks = actions.reshape(n_trans, chunk, 2)
+        proprio = self._maybe_normalize_proprio(proprio_vel_from_obs(obs))
+        return Level2TrainingWindow(
+            images=self._maybe_normalize_images(images_raw),
+            proprio=proprio,
+            action_chunks=chunks,
+            locations=locations_from_obs(obs),
             episode_idx=episode_idx,
             start_idx=start_idx,
             global_index=global_index,

@@ -1,0 +1,916 @@
+{
+  "n_trials": 16,
+  "orig_success_selected": 0.6875,
+  "ours_success_selected": 0.3125,
+  "z0_norm": {
+    "orig": 3.0072706125242292,
+    "ours": 5.543208106493927
+  },
+  "cost_range": {
+    "orig": 2.851025729614167,
+    "ours": 20.44496351148409
+  },
+  "residual": {
+    "orig": 0.5944984034260649,
+    "ours": 0.876998471301946
+  },
+  "subgoal_dist": {
+    "orig": 0.6229446935724963,
+    "ours": 0.25944287063267235
+  },
+  "l1_progress": {
+    "orig": 0.29862439874386965,
+    "ours": -0.09178219102451149
+  },
+  "on_policy_visual": {
+    "orig": 0.7246083633817104,
+    "ours": 1.0151523534947906
+  },
+  "on_policy_fused": {
+    "orig": 0.7266234314771851,
+    "ours": 1.380833870326062
+  },
+  "goal_progress": {
+    "orig": 0.07276762194770363,
+    "ours": 0.0014937188226780962
+  },
+  "subgoal_buckets_orig": {
+    "very_local": {
+      "n": 209,
+      "frac": 0.312406576980568,
+      "mean_l1_progress": 0.03744592778664897
+    },
+    "local": {
+      "n": 97,
+      "frac": 0.14499252615844543,
+      "mean_l1_progress": 0.22771353767492009
+    },
+    "medium_local": {
+      "n": 159,
+      "frac": 0.23766816143497757,
+      "mean_l1_progress": 0.3369174235513541
+    },
+    "edge_l1": {
+      "n": 123,
+      "frac": 0.18385650224215247,
+      "mean_l1_progress": 0.5220627045752958
+    },
+    "too_far": {
+      "n": 81,
+      "frac": 0.1210762331838565,
+      "mean_l1_progress": 0.6477743647011318
+    },
+    "unknown": {
+      "n": 0,
+      "frac": 0.0,
+      "mean_l1_progress": null
+    }
+  },
+  "subgoal_buckets_ours": {
+    "very_local": {
+      "n": 768,
+      "frac": 0.7252124645892352,
+      "mean_l1_progress": -0.12656923101573841
+    },
+    "local": {
+      "n": 97,
+      "frac": 0.09159584513692162,
+      "mean_l1_progress": -0.016661577781393357
+    },
+    "medium_local": {
+      "n": 100,
+      "frac": 0.09442870632672333,
+      "mean_l1_progress": 0.008738258031265655
+    },
+    "edge_l1": {
+      "n": 34,
+      "frac": 0.03210576015108593,
+      "mean_l1_progress": 0.032498495828354006
+    },
+    "too_far": {
+      "n": 60,
+      "frac": 0.056657223796033995,
+      "mean_l1_progress": -0.0016384775914235973
+    },
+    "unknown": {
+      "n": 0,
+      "frac": 0.0,
+      "mean_l1_progress": null
+    }
+  },
+  "paired": [
+    {
+      "index": 0,
+      "tag": "both_succeed",
+      "d0": 5.917419687007589,
+      "orig_success": true,
+      "ours_success": false,
+      "orig_d1": 0.4720915750835895,
+      "ours_d1": 6.521191958027605,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": 0.24743386315237517,
+      "ours_mean_goal_progress": -0.014441268564888478
+    },
+    {
+      "index": 1,
+      "tag": "orig_succ_ours_fail",
+      "d0": 2.8452749410877036,
+      "orig_success": false,
+      "ours_success": false,
+      "orig_d1": 4.847476713516811,
+      "ours_d1": 5.112081221568686,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": -0.0018410721663125217,
+      "ours_mean_goal_progress": 0.0034856265827865407
+    },
+    {
+      "index": 2,
+      "tag": "orig_succ_ours_fail",
+      "d0": 5.825081852490489,
+      "orig_success": true,
+      "ours_success": true,
+      "orig_d1": 0.42572666133419446,
+      "ours_d1": 0.46243612708753745,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": 0.33250841933164954,
+      "ours_mean_goal_progress": 0.07785288483835805
+    },
+    {
+      "index": 4,
+      "tag": "both_succeed",
+      "d0": 6.518427583125921,
+      "orig_success": true,
+      "ours_success": false,
+      "orig_d1": 0.4858368541387682,
+      "ours_d1": 4.563070992008933,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": 0.1911898693117955,
+      "ours_mean_goal_progress": -0.019560146213088127
+    },
+    {
+      "index": 5,
+      "tag": "orig_succ_ours_fail",
+      "d0": 5.120728924525602,
+      "orig_success": true,
+      "ours_success": false,
+      "orig_d1": 0.4224168240176448,
+      "ours_d1": 5.729483482263603,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": 0.21630729019558462,
+      "ours_mean_goal_progress": -0.0056646250571437285
+    },
+    {
+      "index": 9,
+      "tag": "orig_succ_ours_fail",
+      "d0": 4.053734281607744,
+      "orig_success": true,
+      "ours_success": false,
+      "orig_d1": 0.4817971639917821,
+      "ours_d1": 5.312396505511441,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": 0.2112830098504609,
+      "ours_mean_goal_progress": -0.05515806469625607
+    },
+    {
+      "index": 11,
+      "tag": "orig_succ_ours_fail",
+      "d0": 4.846285592338309,
+      "orig_success": false,
+      "ours_success": false,
+      "orig_d1": 3.542811614093234,
+      "ours_d1": 2.3423595889042845,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": 0.02300252135830575,
+      "ours_mean_goal_progress": -0.003296763015646179
+    },
+    {
+      "index": 16,
+      "tag": "orig_succ_ours_fail",
+      "d0": 7.396866164212049,
+      "orig_success": true,
+      "ours_success": false,
+      "orig_d1": 0.4786146833592439,
+      "ours_d1": 6.3739002773607885,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": 0.2317201277664503,
+      "ours_mean_goal_progress": -0.004428232580551548
+    },
+    {
+      "index": 23,
+      "tag": "both_succeed",
+      "d0": 5.039313005671533,
+      "orig_success": true,
+      "ours_success": false,
+      "orig_d1": 0.4255478422910091,
+      "ours_d1": 5.6613054859208045,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": 0.16047932980280652,
+      "ours_mean_goal_progress": -8.615578944175554e-05
+    },
+    {
+      "index": 28,
+      "tag": "orig_succ_ours_fail",
+      "d0": 5.561935378597272,
+      "orig_success": true,
+      "ours_success": false,
+      "orig_d1": 0.48568407371093814,
+      "ours_d1": 4.265509806732769,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": 0.21657399469225383,
+      "ours_mean_goal_progress": -0.002208524644273418
+    },
+    {
+      "index": 31,
+      "tag": "both_succeed",
+      "d0": 6.786340452068343,
+      "orig_success": false,
+      "ours_success": true,
+      "orig_d1": 6.745803980997852,
+      "ours_d1": 0.44641229330575655,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": -0.0007552923977500098,
+      "ours_mean_goal_progress": 0.17673135372354168
+    },
+    {
+      "index": 32,
+      "tag": "orig_succ_ours_fail",
+      "d0": 6.251259030433808,
+      "orig_success": true,
+      "ours_success": true,
+      "orig_d1": 0.4528344317798401,
+      "ours_d1": 0.4846802236393841,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": 0.10443483294603491,
+      "ours_mean_goal_progress": 0.048027271951784516
+    },
+    {
+      "index": 33,
+      "tag": "orig_succ_ours_fail",
+      "d0": 6.151436892843645,
+      "orig_success": false,
+      "ours_success": false,
+      "orig_d1": 1.1123476712163238,
+      "ours_d1": 6.644886454312726,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": 0.03567814402205841,
+      "ours_mean_goal_progress": 0.00980144435916357
+    },
+    {
+      "index": 36,
+      "tag": "orig_succ_ours_fail",
+      "d0": 4.860182352268579,
+      "orig_success": false,
+      "ours_success": true,
+      "orig_d1": 5.8546896586337365,
+      "ours_d1": 0.4692347834996837,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": 0.016899652192055154,
+      "ours_mean_goal_progress": 0.049105394605948524
+    },
+    {
+      "index": 37,
+      "tag": "orig_succ_ours_fail",
+      "d0": 7.3642216015282855,
+      "orig_success": true,
+      "ours_success": false,
+      "orig_d1": 0.4262582286957359,
+      "ours_d1": 6.052104723162465,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": 0.2505655509304596,
+      "ours_mean_goal_progress": 0.0181684656560957
+    },
+    {
+      "index": 39,
+      "tag": "both_succeed",
+      "d0": 3.375710914957013,
+      "orig_success": true,
+      "ours_success": true,
+      "orig_d1": 0.4745920903456077,
+      "ours_d1": 0.49422293281679386,
+      "first_divergence": {
+        "hl_step": 0,
+        "env_step": 0,
+        "reasons": [
+          "z_norm",
+          "cost_range",
+          "on_policy_visual"
+        ]
+      },
+      "orig_mean_goal_progress": 0.1882245573578981,
+      "ours_mean_goal_progress": 0.09846926029982622
+    }
+  ],
+  "cost_geometry": {
+    "orig": [
+      {
+        "spearman_cost_vs_progress": -0.2937062937062937,
+        "best10_mean_progress": 0.4799417373373953,
+        "worst10_mean_progress": 0.3626232419588793,
+        "n_executed": 12,
+        "rows": [
+          {
+            "k": 111,
+            "cost": 18.893964767456055,
+            "real_progress": 0.4520723468104535,
+            "xy_delta": 0.5306487457147014
+          },
+          {
+            "k": 259,
+            "cost": 17.409072875976562,
+            "real_progress": 0.4300072181034036,
+            "xy_delta": 0.5638381495782723
+          },
+          {
+            "k": 272,
+            "cost": 18.828824996948242,
+            "real_progress": 0.44314501805876816,
+            "xy_delta": 0.5225851297962687
+          },
+          {
+            "k": 319,
+            "cost": 16.182607650756836,
+            "real_progress": 0.49970439406095846,
+            "xy_delta": 0.548027391503166
+          },
+          {
+            "k": 518,
+            "cost": 17.40987777709961,
+            "real_progress": 0.37023201701245956,
+            "xy_delta": 0.4825871772766964
+          },
+          {
+            "k": 773,
+            "cost": 17.409343719482422,
+            "real_progress": 0.42544402207861065,
+            "xy_delta": 0.5183235440136444
+          },
+          {
+            "k": 890,
+            "cost": 16.209232330322266,
+            "real_progress": 0.41856525786622356,
+            "xy_delta": 0.4510120730875831
+          },
+          {
+            "k": 1064,
+            "cost": 16.247159957885742,
+            "real_progress": 0.3917485666148952,
+            "xy_delta": 0.4689810138550738
+          },
+          {
+            "k": 1159,
+            "cost": 16.207162857055664,
+            "real_progress": 0.46017908061383217,
+            "xy_delta": 0.48541033939948713
+          },
+          {
+            "k": 1178,
+            "cost": 19.017675399780273,
+            "real_progress": 0.2941644638453811,
+            "xy_delta": 0.3832588530160081
+          },
+          {
+            "k": 1331,
+            "cost": 17.409149169921875,
+            "real_progress": 0.22343661230561107,
+            "xy_delta": 0.4371930718734216
+          },
+          {
+            "k": 1744,
+            "cost": 18.925111770629883,
+            "real_progress": 0.4310820200723775,
+            "xy_delta": 0.48241206922832214
+          }
+        ],
+        "note": "Subset of MPPI candidates (best/mid/worst), not all K=2000."
+      },
+      {
+        "spearman_cost_vs_progress": -0.2657342657342658,
+        "best10_mean_progress": 0.017589831552934365,
+        "worst10_mean_progress": -0.01155959776958837,
+        "n_executed": 12,
+        "rows": [
+          {
+            "k": 515,
+            "cost": 18.61642837524414,
+            "real_progress": -0.07624313690059825,
+            "xy_delta": 0.07678317708109678
+          },
+          {
+            "k": 662,
+            "cost": 17.106216430664062,
+            "real_progress": 0.07299915651874533,
+            "xy_delta": 0.14101690975473202
+          },
+          {
+            "k": 735,
+            "cost": 17.098684310913086,
+            "real_progress": -0.10946936275086516,
+            "xy_delta": 0.1098002138929275
+          },
+          {
+            "k": 751,
+            "cost": 17.105600357055664,
+            "real_progress": 0.029773043924708364,
+            "xy_delta": 0.0401693374246435
+          },
+          {
+            "k": 1099,
+            "cost": 13.622881889343262,
+            "real_progress": 0.03011863850654173,
+            "xy_delta": 0.12479657944415695
+          },
+          {
+            "k": 1368,
+            "cost": 13.470965385437012,
+            "real_progress": 0.029848695747902276,
+            "xy_delta": 0.11140701150434888
+          },
+          {
+            "k": 1426,
+            "cost": 17.101869583129883,
+            "real_progress": -0.03674935173968974,
+            "xy_delta": 0.11131040426795483
+          },
+          {
+            "k": 1622,
+            "cost": 13.421582221984863,
+            "real_progress": 0.02977891846293579,
+            "xy_delta": 0.10368130173043806
+          },
+          {
+            "k": 1660,
+            "cost": 18.735437393188477,
+            "real_progress": 0.02407190465268272,
+            "xy_delta": 0.03899545425946493
+          },
+          {
+            "k": 1749,
+            "cost": 18.915550231933594,
+            "real_progress": -0.04719110019185946,
+            "xy_delta": 0.09429079833264938
+          },
+          {
+            "k": 1840,
+            "cost": 13.218632698059082,
+            "real_progress": 0.005400744642932942,
+            "xy_delta": 0.1376438180211447
+          },
+          {
+            "k": 1862,
+            "cost": 18.652875900268555,
+            "real_progress": 0.006952480250857818,
+            "xy_delta": 0.00766202329221797
+          }
+        ],
+        "note": "Subset of MPPI candidates (best/mid/worst), not all K=2000."
+      },
+      {
+        "spearman_cost_vs_progress": 0.3706293706293707,
+        "best10_mean_progress": 0.19718290629210733,
+        "worst10_mean_progress": 0.3539098556666387,
+        "n_executed": 12,
+        "rows": [
+          {
+            "k": 124,
+            "cost": 17.8456974029541,
+            "real_progress": 0.12739442852392635,
+            "xy_delta": 0.20914073824176957
+          },
+          {
+            "k": 322,
+            "cost": 16.953290939331055,
+            "real_progress": 0.23281178646993617,
+            "xy_delta": 0.29352249083934223
+          },
+          {
+            "k": 470,
+            "cost": 16.843032836914062,
+            "real_progress": 0.3284189075904562,
+            "xy_delta": 0.3456605448069043
+          },
+          {
+            "k": 599,
+            "cost": 16.94707489013672,
+            "real_progress": 0.06594690499375844,
+            "xy_delta": 0.40835508058794084
+          },
+          {
+            "k": 725,
+            "cost": 17.84648323059082,
+            "real_progress": 0.14685986849088462,
+            "xy_delta": 0.2339079672231407
+          },
+          {
+            "k": 745,
+            "cost": 19.50724220275879,
+            "real_progress": 0.2148422031101651,
+            "xy_delta": 0.3175463483346179
+          },
+          {
+            "k": 786,
+            "cost": 19.487581253051758,
+            "real_progress": 0.4491995935339341,
+            "xy_delta": 0.4702604364049071
+          },
+          {
+            "k": 1336,
+            "cost": 16.9501953125,
+            "real_progress": 0.30584796190726493,
+            "xy_delta": 0.32594882423185256
+          },
+          {
+            "k": 1394,
+            "cost": 19.89543342590332,
+            "real_progress": 0.3840118444767624,
+            "xy_delta": 0.5475206919723234
+          },
+          {
+            "k": 1807,
+            "cost": 17.847341537475586,
+            "real_progress": 0.34452788095079434,
+            "xy_delta": 0.3671824337308405
+          },
+          {
+            "k": 1945,
+            "cost": 17.845285415649414,
+            "real_progress": 0.37851115275172464,
+            "xy_delta": 0.512105490686072
+          },
+          {
+            "k": 1952,
+            "cost": 19.661975860595703,
+            "real_progress": 0.32380786685651497,
+            "xy_delta": 0.34912791647329156
+          }
+        ],
+        "note": "Subset of MPPI candidates (best/mid/worst), not all K=2000."
+      }
+    ],
+    "ours": [
+      {
+        "spearman_cost_vs_progress": -0.4125874125874127,
+        "best10_mean_progress": 0.044509673910312575,
+        "worst10_mean_progress": -0.094542753278823,
+        "n_executed": 12,
+        "rows": [
+          {
+            "k": 67,
+            "cost": 75.0740737915039,
+            "real_progress": -0.10683783924677126,
+            "xy_delta": 0.4428551443130668
+          },
+          {
+            "k": 169,
+            "cost": 56.228214263916016,
+            "real_progress": 0.04517496640529295,
+            "xy_delta": 0.08030314490809272
+          },
+          {
+            "k": 228,
+            "cost": 75.0667724609375,
+            "real_progress": -0.18915009726785836,
+            "xy_delta": 0.19920738648037714
+          },
+          {
+            "k": 383,
+            "cost": 115.64884948730469,
+            "real_progress": 0.030100962159571587,
+            "xy_delta": 0.36688944003516877
+          },
+          {
+            "k": 607,
+            "cost": 118.27571868896484,
+            "real_progress": -0.33446273417453387,
+            "xy_delta": 0.4225160780063996
+          },
+          {
+            "k": 741,
+            "cost": 56.84532928466797,
+            "real_progress": -0.23704068539601053,
+            "xy_delta": 0.24518969483453074
+          },
+          {
+            "k": 950,
+            "cost": 75.05744934082031,
+            "real_progress": 0.10684618525459655,
+            "xy_delta": 0.10931064332314012
+          },
+          {
+            "k": 1175,
+            "cost": 75.05229187011719,
+            "real_progress": 0.004894189908950963,
+            "xy_delta": 0.41327360562924653
+          },
+          {
+            "k": 1793,
+            "cost": 55.19029235839844,
+            "real_progress": 0.11420761023630277,
+            "xy_delta": 0.1525785089526187
+          },
+          {
+            "k": 1801,
+            "cost": 122.66309356689453,
+            "real_progress": 0.08655222345490543,
+            "xy_delta": 0.32744206999848136
+          },
+          {
+            "k": 1879,
+            "cost": 128.8604736328125,
+            "real_progress": -0.27563773001255143,
+            "xy_delta": 0.3935493193502992
+          },
+          {
+            "k": 1899,
+            "cost": 55.78291702270508,
+            "real_progress": -0.02518826241567762,
+            "xy_delta": 0.26677794645468944
+          }
+        ],
+        "note": "Subset of MPPI candidates (best/mid/worst), not all K=2000."
+      },
+      {
+        "spearman_cost_vs_progress": 0.04895104895104895,
+        "best10_mean_progress": 0.09228423909751826,
+        "worst10_mean_progress": 0.2566241438493835,
+        "n_executed": 12,
+        "rows": [
+          {
+            "k": 154,
+            "cost": 74.19738006591797,
+            "real_progress": 0.32511240184898726,
+            "xy_delta": 0.3374334077472027
+          },
+          {
+            "k": 285,
+            "cost": 53.515655517578125,
+            "real_progress": 0.015073520460596068,
+            "xy_delta": 0.21373779233286685
+          },
+          {
+            "k": 439,
+            "cost": 117.58555603027344,
+            "real_progress": 0.2501953760872575,
+            "xy_delta": 0.3260760013829983
+          },
+          {
+            "k": 617,
+            "cost": 119.40804290771484,
+            "real_progress": 0.3209451207292693,
+            "xy_delta": 0.32112452615863624
+          },
+          {
+            "k": 844,
+            "cost": 74.21601104736328,
+            "real_progress": 0.04550737497239865,
+            "xy_delta": 0.2994075773792634
+          },
+          {
+            "k": 874,
+            "cost": 74.20795440673828,
+            "real_progress": 0.21636380030887814,
+            "xy_delta": 0.2851947915311166
+          },
+          {
+            "k": 1199,
+            "cost": 51.38600540161133,
+            "real_progress": -0.20967271003472288,
+            "xy_delta": 0.21692726455890932
+          },
+          {
+            "k": 1386,
+            "cost": 122.59573364257812,
+            "real_progress": 0.19230316696949767,
+            "xy_delta": 0.21355090613949723
+          },
+          {
+            "k": 1424,
+            "cost": 112.31149291992188,
+            "real_progress": 0.3501737507911442,
+            "xy_delta": 0.354988064390231
+          },
+          {
+            "k": 1615,
+            "cost": 74.20478057861328,
+            "real_progress": 0.4391621955922087,
+            "xy_delta": 0.44254449604941276
+          },
+          {
+            "k": 1736,
+            "cost": 52.847591400146484,
+            "real_progress": 0.28428526632488715,
+            "xy_delta": 0.488863973663402
+          },
+          {
+            "k": 1816,
+            "cost": 52.75214767456055,
+            "real_progress": 0.3942411882297594,
+            "xy_delta": 0.4406864237470412
+          }
+        ],
+        "note": "Subset of MPPI candidates (best/mid/worst), not all K=2000."
+      },
+      {
+        "spearman_cost_vs_progress": 0.3356643356643357,
+        "best10_mean_progress": 0.2465838880857637,
+        "worst10_mean_progress": 0.3412839093958713,
+        "n_executed": 12,
+        "rows": [
+          {
+            "k": 450,
+            "cost": 53.91365051269531,
+            "real_progress": -0.09240732747441949,
+            "xy_delta": 0.42169976962700556
+          },
+          {
+            "k": 609,
+            "cost": 51.9384651184082,
+            "real_progress": 0.21093368730900663,
+            "xy_delta": 0.3216435193409846
+          },
+          {
+            "k": 857,
+            "cost": 116.07535552978516,
+            "real_progress": 0.504348306207802,
+            "xy_delta": 0.537315124808236
+          },
+          {
+            "k": 970,
+            "cost": 123.48336791992188,
+            "real_progress": 0.3728541967111729,
+            "xy_delta": 0.3799244476630874
+          },
+          {
+            "k": 1117,
+            "cost": 73.09628295898438,
+            "real_progress": 0.3824177896573421,
+            "xy_delta": 0.406153619726896
+          },
+          {
+            "k": 1187,
+            "cost": 73.13678741455078,
+            "real_progress": 0.46245607137221056,
+            "xy_delta": 0.47227000424394583
+          },
+          {
+            "k": 1218,
+            "cost": 52.70709228515625,
+            "real_progress": 0.28223408886252077,
+            "xy_delta": 0.2823317983052134
+          },
+          {
+            "k": 1362,
+            "cost": 73.13734436035156,
+            "real_progress": 0.010910107761805898,
+            "xy_delta": 0.014424294305841572
+          },
+          {
+            "k": 1425,
+            "cost": 116.81847381591797,
+            "real_progress": 0.19180780708500111,
+            "xy_delta": 0.24579412924562885
+          },
+          {
+            "k": 1521,
+            "cost": 53.38125228881836,
+            "real_progress": 0.14112794464798717,
+            "xy_delta": 0.36718635375705627
+          },
+          {
+            "k": 1531,
+            "cost": 150.69656372070312,
+            "real_progress": 0.30971362208056963,
+            "xy_delta": 0.3463102959732662
+          },
+          {
+            "k": 1691,
+            "cost": 73.18699645996094,
+            "real_progress": 0.4258836996574036,
+            "xy_delta": 0.42677849223327763
+          }
+        ],
+        "note": "Subset of MPPI candidates (best/mid/worst), not all K=2000."
+      }
+    ]
+  },
+  "starts_targets_matched": false
+}

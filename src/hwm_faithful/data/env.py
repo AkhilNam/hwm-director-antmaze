@@ -324,6 +324,9 @@ def _as_image_tensor(obs: Any) -> torch.Tensor:
     return t
 
 
+PIN_XY_ATOL = 1e-5
+
+
 @dataclass
 class DiverseMazeEnvAdapter:
     """Thin adapter: original env in, planner-facing tensors out.
@@ -334,10 +337,18 @@ class DiverseMazeEnvAdapter:
     - ``step_normalized``: unnormalize with hard-set action stats, then
       ``env.step`` (raw physics action).
     - ``step_raw``: pass through (original MPPI already unnormalized).
+
+    Start/target pinning matches ``Maze2DEnvsGenerator._make_env``:
+    ``reset()``, then ``set_state(start[:2], qvel=0)``, then
+    ``set_target``. Original ``MazeMPCEvaluator`` never gym-resets after
+    that pin. ``adapter.reset()`` re-applies the stored start/target so
+    a gym ``reset()`` cannot unpin official trials.
     """
 
     env: Any
     normalizer: MazeNormalizer
+    stored_start_xy: np.ndarray | None = None
+    stored_target_xy: np.ndarray | None = None
 
     @classmethod
     def from_stored_trial(
@@ -350,7 +361,46 @@ class DiverseMazeEnvAdapter:
         env = create_eval_env(
             difficulty=difficulty, trial_index=trial_index, probe_dir=probe_dir
         )
-        return cls(env=env, normalizer=default_normalizer())
+        trials = load_starts_targets(start_target_path(difficulty, probe_dir))
+        row = trials.trial(trial_index)
+        start = np.asarray(row["start"], dtype=np.float64).reshape(-1)[:2].copy()
+        target = np.asarray(row["target"], dtype=np.float64).reshape(-1)[:2].copy()
+        return cls(
+            env=env,
+            normalizer=default_normalizer(),
+            stored_start_xy=start,
+            stored_target_xy=target,
+        )
+
+    def _pin_stored_start_target(self) -> None:
+        """Match original ``_make_env`` after gym reset: start[:2], qvel=0, target."""
+        start = self.stored_start_xy
+        if start is None:
+            start = getattr(self.env, "start_xy", None)
+        if start is None:
+            raise RuntimeError("no stored start xy to pin")
+        target = self.stored_target_xy
+        if target is None:
+            target = self.env.get_target()[:2]
+        start = np.asarray(start, dtype=np.float64).reshape(-1)[:2]
+        target = np.asarray(target, dtype=np.float64).reshape(-1)[:2]
+        self.env.set_state(qpos=start, qvel=np.zeros(2, dtype=np.float64))
+        self.env.set_target(target)
+
+    def pin_errors(self, obs: EvalObservation | None = None) -> tuple[float, float]:
+        if self.stored_start_xy is None or self.stored_target_xy is None:
+            raise RuntimeError("adapter has no stored start/target")
+        if obs is None:
+            obs = self._read(self.env.get_obs(), info=self.env.get_info())
+        start_err = float(
+            np.linalg.norm(obs.xy - np.asarray(self.stored_start_xy).reshape(-1)[:2])
+        )
+        target_err = float(
+            np.linalg.norm(
+                obs.goal_xy - np.asarray(self.stored_target_xy).reshape(-1)[:2]
+            )
+        )
+        return start_err, target_err
 
     def _read(self, image: Any, reward: float = 0.0, done: bool = False, info: dict | None = None) -> EvalObservation:
         image_t = _as_image_tensor(image)
@@ -372,7 +422,11 @@ class DiverseMazeEnvAdapter:
         )
 
     def reset(self) -> EvalObservation:
-        obs = self.env.reset()
+        # Original MazeMPCEvaluator does not gym-reset after _make_env pin.
+        # If gym reset runs, re-apply stored start/target immediately.
+        self.env.reset()
+        self._pin_stored_start_target()
+        obs = self.env.get_obs()
         return self._read(obs, reward=0.0, done=False, info=self.env.get_info())
 
     def step_raw(self, action: np.ndarray | torch.Tensor) -> EvalObservation:

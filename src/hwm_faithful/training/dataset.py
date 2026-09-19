@@ -158,3 +158,79 @@ def make_level1_loader(
         # mmap/pickle instead of re-serializing the 263MB episode list.
         kwargs["multiprocessing_context"] = "fork"
     return DataLoader(**kwargs)
+
+
+class Level2WindowDataset(Dataset):
+    """Skip-10 L2 windows. Images are mmap'd; only 7 frames are copied."""
+
+    def __init__(self, offline: DiverseMazeOfflineDataset) -> None:
+        self.offline = offline
+
+    def __len__(self) -> int:
+        return len(self.offline)
+
+    def __getitem__(self, idx: int) -> dict[str, torch.Tensor]:
+        window = self.offline.get_level2_training_window(int(idx))
+        return {
+            "images": window.images,
+            "proprio": window.proprio,
+            "action_chunks": window.action_chunks,
+            "locations": window.locations,
+        }
+
+
+def collate_level2(batch: list[dict[str, torch.Tensor]]) -> dict[str, torch.Tensor]:
+    """Stack to ``[B, T, ...]`` (original DataLoader layout before transpose)."""
+    return {
+        key: torch.stack([item[key] for item in batch], dim=0) for key in batch[0]
+    }
+
+
+def build_l2_offline_dataset(cfg: Any) -> DiverseMazeOfflineDataset:
+    if not cfg.data_path or not cfg.images_path:
+        raise ValueError("data_path and images_path are required")
+    data_path = Path(cfg.data_path)
+    images_path = Path(cfg.images_path)
+    if not data_path.is_file():
+        raise FileNotFoundError(data_path)
+    if not images_path.is_file():
+        raise FileNotFoundError(images_path)
+    if getattr(cfg, "require_25maps", False):
+        info = describe_images(images_path)
+        if not info["matches_25map_expectation"]:
+            raise RuntimeError(
+                "require_25maps: images.npy N="
+                f"{info['n_frames']} != expected {EXPECTED_25MAP_FRAMES}. "
+                "Refusing to train. Do not regenerate the corpus."
+            )
+    return DiverseMazeOfflineDataset(
+        data_path,
+        images_path,
+        n_steps=int(getattr(cfg, "n_steps", 15)),
+        normalize=bool(cfg.normalize),
+        l1_only=False,
+        max_windows=cfg.max_windows,
+    )
+
+
+def make_level2_loader(
+    cfg: Any,
+    offline: DiverseMazeOfflineDataset | None = None,
+) -> DataLoader:
+    ds = Level2WindowDataset(offline or build_l2_offline_dataset(cfg))
+    n_workers = 0 if cfg.num_workers < 1 else int(cfg.num_workers)
+    kwargs: dict[str, Any] = {
+        "dataset": ds,
+        "batch_size": cfg.batch_size,
+        "shuffle": cfg.shuffle,
+        "num_workers": n_workers,
+        "drop_last": cfg.drop_last and len(ds) >= cfg.batch_size,
+        "pin_memory": bool(cfg.pin_memory),
+        "collate_fn": collate_level2,
+    }
+    if n_workers > 0:
+        kwargs["persistent_workers"] = True
+        kwargs["prefetch_factor"] = cfg.prefetch_factor
+        kwargs["worker_init_fn"] = _worker_init_fn
+        kwargs["multiprocessing_context"] = "fork"
+    return DataLoader(**kwargs)

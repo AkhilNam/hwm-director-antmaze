@@ -1,0 +1,430 @@
+{
+  "difficulty": "medium",
+  "starts_targets": "/storage/scratch1/2/anampally3/hwm-original-repro/pldm_envs/diverse_maze/datasets/maze2d_large_diverse_probe/starts_targets_9_12.pt",
+  "n_selected": 16,
+  "selected": [
+    {
+      "index": 0,
+      "start_xy": [
+        3.1929995543923897,
+        6.011726820653432
+      ],
+      "target_xy": [
+        8.064249038696289,
+        2.6521458625793457
+      ],
+      "d0": 5.917419687007589,
+      "turns": 5,
+      "block_dist": 10,
+      "map_layout": "##########\\####OOOO##\\#OO##O#OO#\\#OOO##OO##\\##OOOO#O##\\#OO##OOOO#\\#O#O#O##O#\\#O#OOO#OO#\\#OOO#O##O#\\##########",
+      "original_success": 1,
+      "ours_success_m10": 1,
+      "tag": "both_succeed",
+      "near_miss_m10": false,
+      "long_range": true
+    },
+    {
+      "index": 1,
+      "start_xy": [
+        5.6234122598055585,
+        6.719614948786637
+      ],
+      "target_xy": [
+        2.8641927242279053,
+        6.025138854980469
+      ],
+      "d0": 2.8452749410877036,
+      "turns": 4,
+      "block_dist": 10,
+      "map_layout": "##########\\##O#####O#\\##O##O#OO#\\#OO#OOOOO#\\#O#OO##OO#\\#OOO#OO#O#\\###OOOOO##\\#####O#OO#\\##OOOOO#O#\\##########",
+      "original_success": 1,
+      "ours_success_m10": 0,
+      "tag": "orig_succ_ours_fail",
+      "near_miss_m10": false,
+      "long_range": false
+    },
+    {
+      "index": 2,
+      "start_xy": [
+        2.62849593984483,
+        5.177315057026484
+      ],
+      "target_xy": [
+        7.965974807739258,
+        2.844313144683838
+      ],
+      "d0": 5.825081852490489,
+      "turns": 2,
+      "block_dist": 7,
+      "map_layout": "##########\\###O###OO#\\#OOO##OOO#\\###OOOO###\\#OOOOOOO##\\##O##O#OO#\\#OO##O#O##\\###OOOOOO#\\###OO#O###\\##########",
+      "original_success": 1,
+      "ours_success_m10": 0,
+      "tag": "orig_succ_ours_fail",
+      "near_miss_m10": true,
+      "long_range": true
+    },
+    {
+      "index": 4,
+      "start_xy": [
+        0.5765504128056719,
+        1.7204848752468576
+      ],
+      "target_xy": [
+        5.744324207305908,
+        5.693394660949707
+      ],
+      "d0": 6.518427583125921,
+      "turns": 2,
+      "block_dist": 9,
+      "map_layout": "##########\\##OOO#####\\##O#O#O###\\#OO#O#OO##\\#OOOO#O###\\####O#O###\\##OOOOOOO#\\##O##O#OO#\\#OOOOO#O##\\##########",
+      "original_success": 1,
+      "ours_success_m10": 1,
+      "tag": "both_succeed",
+      "near_miss_m10": false,
+      "long_range": true
+    },
+    {
+      "index": 5,
+      "start_xy": [
+        6.25579111402774,
+        5.964085225525088
+      ],
+      "target_xy": [
+        5.682363986968994,
+        0.8755642175674438
+      ],
+      "d0": 5.120728924525602,
+      "turns": 4,
+      "block_dist": 9,
+      "map_layout": "##########\\#O#OOO####\\#OOOO#O###\\#O##O#OOO#\\###OOOO###\\###OOO#OO#\\#O#O##OOO#\\#OOO##O###\\##OOOOO###\\##########",
+      "original_success": 1,
+      "ours_success_m10": 0,
+      "tag": "orig_succ_ours_fail",
+      "near_miss_m10": false,
+      "long_range": true
+    },
+    {
+      "index": 9,
+      "start_xy": [
+        5.877834519463128,
+        4.755688734463404
+      ],
+      "target_xy": [
+        8.125443458557129,
+        8.129264831542969
+      ],
+      "d0": 4.053734281607744,
+      "turns": 3,
+      "block_dist": 9,
+      "map_layout": "##########\\##O###OOO#\\#OOO###OO#\\###O###OO#\\###OOOOO##\\###O#O#O##\\##OOOO#O##\\##O#O##O##\\#OO#OO#OO#\\##########",
+      "original_success": 1,
+      "ours_success_m10": 0,
+      "tag": "orig_succ_ours_fail",
+      "near_miss_m10": false,
+      "long_range": false
+    },
+    {
+      "index": 11,
+      "start_xy": [
+        3.886807664061333,
+        3.157742266448992
+      ],
+      "target_xy": [
+        7.740429401397705,
+        6.096463680267334
+      ],
+      "d0": 4.846285592338309,
+      "turns": 4,
+      "block_dist": 9,
+      "map_layout": "##########\\#OO##OOOO#\\#OOOOOOO##\\#OO#######\\##OOO###O#\\##O#OO##O#\\##O##OOOO#\\#OOOO#####\\#O#OOOO###\\##########",
+      "original_success": 1,
+      "ours_success_m10": 0,
+      "tag": "orig_succ_ours_fail",
+      "near_miss_m10": false,
+      "long_range": false
+    },
+    {
+      "index": 16,
+      "start_xy": [
+        1.75120919917213,
+        6.766110114005957
+      ],
+      "target_xy": [
+        7.993015766143799,
+        2.7970447540283203
+      ],
+      "d0": 7.396866164212049,
+      "turns": 5,
+      "block_dist": 12,
+      "map_layout": "##########\\####O##O##\\####OOOO##\\#OO#OO####\\#OO#O###O#\\##O#OO#OO#\\##OO#OOOO#\\##OOOO#OO#\\#OOO####O#\\##########",
+      "original_success": 1,
+      "ours_success_m10": 0,
+      "tag": "orig_succ_ours_fail",
+      "near_miss_m10": false,
+      "long_range": true
+    },
+    {
+      "index": 23,
+      "start_xy": [
+        6.216332073256808,
+        3.0476858408069476
+      ],
+      "target_xy": [
+        5.877699851989746,
+        8.075608253479004
+      ],
+      "d0": 5.039313005671533,
+      "turns": 5,
+      "block_dist": 9,
+      "map_layout": "##########\\####OO#O##\\###OO##OO#\\###OO##O##\\###O#OOOO#\\###O#O#OO#\\###OOOO#O#\\#OOO#O#OO#\\##OOOOOO##\\##########",
+      "original_success": 1,
+      "ours_success_m10": 1,
+      "tag": "both_succeed",
+      "near_miss_m10": false,
+      "long_range": true
+    },
+    {
+      "index": 28,
+      "start_xy": [
+        3.199562274652724,
+        2.8889726476856255
+      ],
+      "target_xy": [
+        5.985528945922852,
+        7.702860355377197
+      ],
+      "d0": 5.561935378597272,
+      "turns": 4,
+      "block_dist": 10,
+      "map_layout": "##########\\#OOO##O#O#\\##O#OOOOO#\\##OOO#OO##\\##O###OO##\\##OOOOOO##\\##O####OO#\\#OOOO#OO##\\#O#O#OOO##\\##########",
+      "original_success": 1,
+      "ours_success_m10": 0,
+      "tag": "orig_succ_ours_fail",
+      "near_miss_m10": false,
+      "long_range": true
+    },
+    {
+      "index": 31,
+      "start_xy": [
+        2.6915696633367316,
+        1.6243480564973092
+      ],
+      "target_xy": [
+        7.916967391967773,
+        5.954432964324951
+      ],
+      "d0": 6.786340452068343,
+      "turns": 3,
+      "block_dist": 9,
+      "map_layout": "##########\\#OO##OOOO#\\#OOOOOOO##\\#OO#######\\##OOO###O#\\##O#OO##O#\\##O##OOOO#\\#OOOO#####\\#O#OOOO###\\##########",
+      "original_success": 1,
+      "ours_success_m10": 1,
+      "tag": "both_succeed",
+      "near_miss_m10": false,
+      "long_range": true
+    },
+    {
+      "index": 32,
+      "start_xy": [
+        8.05376978391135,
+        6.654140802724827
+      ],
+      "target_xy": [
+        5.722629547119141,
+        0.8537938594818115
+      ],
+      "d0": 6.251259030433808,
+      "turns": 5,
+      "block_dist": 10,
+      "map_layout": "##########\\##O###OOO#\\#OOO#OO###\\###OOO#OO#\\##O##O#OO#\\##OOOO##O#\\#OO##OOOO#\\#OO####OO#\\##OOO##OO#\\##########",
+      "original_success": 1,
+      "ours_success_m10": 0,
+      "tag": "orig_succ_ours_fail",
+      "near_miss_m10": false,
+      "long_range": true
+    },
+    {
+      "index": 33,
+      "start_xy": [
+        2.1306614205414487,
+        3.1045243116304455
+      ],
+      "target_xy": [
+        8.103260040283203,
+        1.6320292949676514
+      ],
+      "d0": 6.151436892843645,
+      "turns": 5,
+      "block_dist": 9,
+      "map_layout": "##########\\#OO#OOO#O#\\#OOOO##OO#\\#O#OOOOO##\\###O#O#OO#\\##OO#O#OO#\\#OOOOOOO##\\#O##OO####\\#OO##O####\\##########",
+      "original_success": 1,
+      "ours_success_m10": 0,
+      "tag": "orig_succ_ours_fail",
+      "near_miss_m10": false,
+      "long_range": true
+    },
+    {
+      "index": 36,
+      "start_xy": [
+        6.433348635247261,
+        8.19526506920304
+      ],
+      "target_xy": [
+        2.7215771675109863,
+        5.057730197906494
+      ],
+      "d0": 4.860182352268579,
+      "turns": 6,
+      "block_dist": 9,
+      "map_layout": "##########\\####O##O##\\####OOOO##\\#OO#OO####\\#OO#O###O#\\##O#OO#OO#\\##OO#OOOO#\\##OOOO#OO#\\#OOO####O#\\##########",
+      "original_success": 1,
+      "ours_success_m10": 0,
+      "tag": "orig_succ_ours_fail",
+      "near_miss_m10": false,
+      "long_range": false
+    },
+    {
+      "index": 37,
+      "start_xy": [
+        3.4431159920033085,
+        2.0329826617526465
+      ],
+      "target_xy": [
+        7.755059719085693,
+        8.002815246582031
+      ],
+      "d0": 7.3642216015282855,
+      "turns": 2,
+      "block_dist": 10,
+      "map_layout": "##########\\###O#O####\\#OOOOO####\\###O#OOO##\\#OO#O##O##\\##OOOOOOO#\\#OOO#O#OO#\\#O##OO##O#\\#OOOOOOOO#\\##########",
+      "original_success": 1,
+      "ours_success_m10": 0,
+      "tag": "orig_succ_ours_fail",
+      "near_miss_m10": false,
+      "long_range": true
+    },
+    {
+      "index": 39,
+      "start_xy": [
+        3.0613728959352113,
+        4.0306077777388305
+      ],
+      "target_xy": [
+        5.8875274658203125,
+        5.876759052276611
+      ],
+      "d0": 3.375710914957013,
+      "turns": 2,
+      "block_dist": 9,
+      "map_layout": "##########\\##OOOOOOO#\\####O#O#O#\\#OOOO#O#O#\\###O#OOOO#\\##OOO#O###\\#OO###O###\\##O###OO##\\#######O##\\##########",
+      "original_success": 1,
+      "ours_success_m10": 1,
+      "tag": "both_succeed",
+      "near_miss_m10": false,
+      "long_range": false
+    }
+  ],
+  "original_success_vector": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "ours_m10_success_vector": [
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+  ],
+  "note": "Starts/targets are official stored medium trials; both models re-pin the same index.",
+  "run_trials": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    9,
+    11,
+    16,
+    23,
+    28,
+    31,
+    32,
+    33,
+    36,
+    37,
+    39
+  ]
+}

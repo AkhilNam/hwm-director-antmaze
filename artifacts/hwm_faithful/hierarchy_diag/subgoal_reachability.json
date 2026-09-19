@@ -1,0 +1,75 @@
+{
+  "original": {
+    "very_local": {
+      "n": 209,
+      "frac": 0.312406576980568,
+      "mean_l1_progress": 0.03744592778664897
+    },
+    "local": {
+      "n": 97,
+      "frac": 0.14499252615844543,
+      "mean_l1_progress": 0.22771353767492009
+    },
+    "medium_local": {
+      "n": 159,
+      "frac": 0.23766816143497757,
+      "mean_l1_progress": 0.3369174235513541
+    },
+    "edge_l1": {
+      "n": 123,
+      "frac": 0.18385650224215247,
+      "mean_l1_progress": 0.5220627045752958
+    },
+    "too_far": {
+      "n": 81,
+      "frac": 0.1210762331838565,
+      "mean_l1_progress": 0.6477743647011318
+    },
+    "unknown": {
+      "n": 0,
+      "frac": 0.0,
+      "mean_l1_progress": null
+    }
+  },
+  "ours": {
+    "very_local": {
+      "n": 768,
+      "frac": 0.7252124645892352,
+      "mean_l1_progress": -0.12656923101573841
+    },
+    "local": {
+      "n": 97,
+      "frac": 0.09159584513692162,
+      "mean_l1_progress": -0.016661577781393357
+    },
+    "medium_local": {
+      "n": 100,
+      "frac": 0.09442870632672333,
+      "mean_l1_progress": 0.008738258031265655
+    },
+    "edge_l1": {
+      "n": 34,
+      "frac": 0.03210576015108593,
+      "mean_l1_progress": 0.032498495828354006
+    },
+    "too_far": {
+      "n": 60,
+      "frac": 0.056657223796033995,
+      "mean_l1_progress": -0.0016384775914235973
+    },
+    "unknown": {
+      "n": 0,
+      "frac": 0.0,
+      "mean_l1_progress": null
+    }
+  },
+  "mean_subgoal_dist": {
+    "orig": 0.6229446935724963,
+    "ours": 0.25944287063267235
+  },
+  "mean_l1_progress": {
+    "orig": 0.29862439874386965,
+    "ours": -0.09178219102451149
+  },
+  "approximation": "local_render_nn_grid around current xy; not exact latent inversion"
+}
