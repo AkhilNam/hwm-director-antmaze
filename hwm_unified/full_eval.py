@@ -68,7 +68,7 @@ def main(argv=None):
     layout = json.loads((run / 'maze_check.json').read_text()).get('evaluated', 'train')
     spec = specs[layout]
 
-    episodes, _ = load_episodes(cfg.dataset_id)
+    episodes, _ = load_episodes(cfg.dataset_id, getattr(cfg, 'obs', 'state'))
     episodes, _ = trim_after_goal(episodes, getattr(cfg, 'trim_after_goal', -1))
     train_eps, val_eps = split_episodes(episodes, cfg.val_fraction, getattr(cfg, 'split_seed', cfg.seed))
     norm = (agent.low.mean.cpu().numpy(), agent.low.std.cpu().numpy())

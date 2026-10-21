@@ -13,7 +13,7 @@ import torch
 def make_env(spec):
     if 'd4rl' in spec:
         from .d4rl_support import D4RLMazeEnv
-        return D4RLMazeEnv(spec['d4rl'])
+        return D4RLMazeEnv(spec['d4rl'], topview=spec.get('topview', False))
     import gymnasium_robotics
     gym.register_envs(gymnasium_robotics)
     return gym.make(spec['id'], max_episode_steps=spec['max_episode_steps'], **spec['kwargs'])
@@ -62,13 +62,17 @@ def run_episode(agent, method, env, seed, cfg, device, start_xy=None):
         ant.set_state(qpos, np.zeros_like(ant.init_qvel))
         obs = {'observation': np.concatenate([ant.data.qpos[2:], ant.data.qvel]),
                'achieved_goal': ant.data.qpos[:2].copy(), 'desired_goal': obs['desired_goal']}
+        if hasattr(env, 'estimate_xy') and getattr(env, 'topview', False):
+            obs['true_xy'], obs['achieved_goal'] = obs['achieved_goal'], env.estimate_xy()
     import time as _time
     t_decide = t_step = 0.0
     to_t = lambda x: torch.as_tensor(np.asarray(x, np.float32), device=device)[None]
     state = lambda o: np.concatenate([o['achieved_goal'], o['observation']])
+    # Metrics use the true position; in top-view mode the agent only sees achieved_goal (an image estimate).
+    true_pos = lambda o: o.get('true_xy', o['achieved_goal'])
     goal_xy = obs['desired_goal'].copy()
     z_star = low.task_goal(to_t(goal_xy))
-    xy0 = obs['achieved_goal'].copy()
+    xy0 = true_pos(obs).copy()
     path, success_t, reach, stride, min_dist = 0.0, None, [], [], np.inf
     trace = []  # (x, y, subgoal x, subgoal y, V(s, g*)) at every high-level decision
     g = target_xy = None
@@ -92,13 +96,13 @@ def run_episode(agent, method, env, seed, cfg, device, start_xy=None):
         if getattr(cfg, 'handoff', 0) == 2 or (getattr(cfg, 'handoff', 0) and (near or float(low.v(s, z_star)) > v_near)):
             g_t = z_star
             handoff_steps += success_t is None
-        prev = obs['achieved_goal'].copy()
+        prev = true_pos(obs).copy()
         _t = _time.perf_counter()
         a_t = low.act(s, g_t)[0].cpu().numpy()
         t_step += _time.perf_counter() - _t
         obs, _, terminated, truncated, info = env.step(a_t)
-        path += float(np.linalg.norm(obs['achieved_goal'] - prev))
-        min_dist = min(min_dist, float(np.linalg.norm(obs['achieved_goal'] - goal_xy)))
+        path += float(np.linalg.norm(true_pos(obs) - prev))
+        min_dist = min(min_dist, float(np.linalg.norm(true_pos(obs) - goal_xy)))
         if info.get('success') and success_t is None:
             success_t, success_path = t + 1, path
         if terminated or truncated:
@@ -109,7 +113,7 @@ def run_episode(agent, method, env, seed, cfg, device, start_xy=None):
         'steps_to_success': success_t,
         'path_efficiency': success_path / max(shortest, 1e-6) if success_t is not None else None,
         'min_goal_distance': min_dist,
-        'final_goal_distance': float(np.linalg.norm(obs['achieved_goal'] - goal_xy)),
+        'final_goal_distance': float(np.linalg.norm(true_pos(obs) - goal_xy)),
         'subgoal_miss_m': float(np.mean(reach)) if reach else None,
         'subgoal_reached': float(np.mean(np.asarray(reach) < 0.5)) if reach else None,
         'subgoal_stride_m': float(np.mean(stride)),
@@ -221,7 +225,7 @@ def worker_reach(agent, data, spec, cfg, device, n=100, seed=0, radius=0.5):
             ant.set_state(np.concatenate([raw[:2], raw[2:15]]), raw[15:])
             best_k = best_2k = np.inf
             for k in range(2 * cfg.K if mode == 'worker' else cfg.K):
-                xy = ant.data.qpos[:2].copy()
+                xy = env.estimate_xy() if getattr(env, 'topview', False) else ant.data.qpos[:2].copy()
                 s = low.encode(torch.as_tensor(np.concatenate([xy, ant.data.qpos[2:], ant.data.qvel]),
                                                dtype=torch.float32, device=device)[None])
                 if mode == 'worker':

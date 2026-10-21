@@ -81,7 +81,7 @@ def main(argv=None):
     if args.synthetic:
         episodes, specs = synthetic_episodes(), None
     else:
-        episodes, specs = load_episodes(cfg.dataset_id)
+        episodes, specs = load_episodes(cfg.dataset_id, cfg.obs)
         (run / 'env_specs.json').write_text(json.dumps(specs, indent=2))
     episodes, trim = trim_after_goal(episodes, cfg.trim_after_goal)
     print('trim:', trim)
@@ -92,7 +92,7 @@ def main(argv=None):
         assert cfg.low_checkpoint, '--stage high needs --low-checkpoint'
         low_ckpt = torch.load(cfg.low_checkpoint, map_location=device, weights_only=False)
         low_cfg = low_ckpt['config']
-        for key in ('dataset_id', 'val_fraction', 'split_seed', 'trim_after_goal', 'discount', 'K', 'goal_input', 'goal_dim', 'hidden', 'layers'):
+        for key in ('dataset_id', 'obs', 'val_fraction', 'split_seed', 'trim_after_goal', 'discount', 'K', 'goal_input', 'goal_dim', 'hidden', 'layers'):
             assert low_cfg.get(key, getattr(Config, key, None)) == getattr(cfg, key), f'{key} differs from the low-level checkpoint'
     normalizer = None
     if low_ckpt is not None:

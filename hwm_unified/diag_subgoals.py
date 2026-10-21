@@ -28,7 +28,7 @@ def main(argv=None):
     device = pick_device('auto')
     agent, cfg, _ = load_agent(args.checkpoint, device)
     agent.eval()
-    episodes, _ = load_episodes(cfg.dataset_id)
+    episodes, _ = load_episodes(cfg.dataset_id, getattr(cfg, 'obs', 'state'))
     _, val_eps = split_episodes(episodes, cfg.val_fraction, getattr(cfg, 'split_seed', cfg.seed))
     low = agent.low
     data = OfflineData(val_eps, cfg, device, normalizer=(low.mean.cpu().numpy(), low.std.cpu().numpy()))

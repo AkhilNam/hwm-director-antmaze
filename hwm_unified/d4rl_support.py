@@ -52,10 +52,15 @@ class MazeAdapter:
 
 
 class D4RLMazeEnv:
-    """gymnasium-style reset/step returning the {observation, achieved_goal, desired_goal} dict."""
+    """gymnasium-style reset/step returning the {observation, achieved_goal, desired_goal} dict.
 
-    def __init__(self, name):
+    With topview=True, achieved_goal is the position estimated from a rendered 64x64 top-view image and the
+    simulator position is returned separately as true_xy (used only for metrics, never by the agent).
+    """
+
+    def __init__(self, name, topview=False):
         self.env = _make(name)
+        self.topview = topview
         base = self.env.unwrapped
         self.spec = types.SimpleNamespace(max_episode_steps=self.env._max_episode_steps)
         sim = base.sim
@@ -63,11 +68,27 @@ class D4RLMazeEnv:
             maze=MazeAdapter(base),
             ant_env=types.SimpleNamespace(init_qpos=base.init_qpos, init_qvel=base.init_qvel,
                                           set_state=base.set_state, data=sim.data))
+        if topview:
+            from .posnet import load_posnet
+            from .topview import TopViewRenderer
+            self.renderer = TopViewRenderer(self)
+            self.posnet = load_posnet(name)
+
+    def estimate_xy(self):
+        """Position the agent sees in top-view mode: CNN estimate from the current render."""
+        import torch
+        img = self.renderer.render_current()
+        with torch.no_grad():
+            return self.posnet(torch.as_tensor(img[None]))[0].numpy().astype(np.float32)
 
     def _obs(self, o):
         o = np.asarray(o, np.float32)
-        return {'observation': o[2:], 'achieved_goal': o[:2].copy(),
-                'desired_goal': np.asarray(self.env.target_goal, np.float32)}
+        d = {'observation': o[2:], 'achieved_goal': o[:2].copy(),
+             'desired_goal': np.asarray(self.env.target_goal, np.float32)}
+        if self.topview:
+            d['true_xy'] = d['achieved_goal']
+            d['achieved_goal'] = self.estimate_xy()
+        return d
 
     def reset(self, seed=None):
         if seed is not None:

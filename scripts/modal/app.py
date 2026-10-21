@@ -157,7 +157,7 @@ d4rl_image = (
                   'mujoco210-linux-x86_64.tar.gz -O /tmp/m.tgz && tar -xzf /tmp/m.tgz -C /root/.mujoco')
     .env({'LD_LIBRARY_PATH': '/root/.mujoco/mujoco210/bin:/usr/lib/nvidia', 'MUJOCO_GL': 'osmesa',
           'D4RL_DATASET_DIR': '/vol/d4rl', 'PYTHONUNBUFFERED': '1', 'D4RL_SUPPRESS_IMPORT_ERROR': '1'})
-    .pip_install('numpy==1.23.5', 'cython<3', 'gym==0.23.1', 'mujoco-py==2.1.2.14', 'h5py', 'termcolor', 'click', 'tqdm',
+    .pip_install('numpy==1.23.5', 'cython<3', 'gym==0.23.1', 'mujoco-py==2.1.2.14', 'h5py', 'termcolor', 'click', 'tqdm', 'imageio',
                  'torch==2.2.2', 'gymnasium==0.29.1')
     .pip_install('git+https://github.com/Farama-Foundation/D4RL@master', extra_options='--no-deps')
     .run_commands('python -c "import mujoco_py; print(mujoco_py.__version__)"')   # compile mujoco-py at build time
@@ -183,6 +183,16 @@ def train_d4rl(run_name: str, args: list[str]):
     Path(f'{run_dir}/MODAL_DONE.txt').write_text(f'exit={code} seconds={time.time() - t0:.0f}\n')
     volume.commit()
     return {'exit': code, 'seconds': time.time() - t0}
+
+
+@app.function(image=d4rl_image, gpu=GPU, volumes={'/vol': volume}, timeout=4 * 3600, cpu=4.0, memory=32768)
+def gpu_module_d4rl(name: str, args: list[str]):
+    """GPU module in the original-D4RL image (e.g. the top-view position estimator)."""
+    t0 = time.time()
+    p = subprocess.run(['python', '-m', f'hwm_unified.{name}', *args], capture_output=True, text=True)
+    print(p.stdout[-20000:], p.stderr[-20000:])
+    volume.commit()
+    return {'exit': p.returncode, 'seconds': time.time() - t0, 'tail': (p.stdout + p.stderr)[-3000:]}
 
 
 @app.function(image=d4rl_image, volumes={'/vol': volume}, timeout=4 * 3600, cpu=4.0, memory=16384)

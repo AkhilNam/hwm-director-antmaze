@@ -47,12 +47,27 @@ def trim_after_goal(episodes, keep, radius=0.45):
     return out, {'trimmed': True, 'keep': keep, 'removed_frac': removed / max(total, 1)}
 
 
-def load_episodes(dataset_id):
-    """(episodes, env specs) for 'D4RL/antmaze/...' (Minari) or 'd4rl:antmaze-...' (original D4RL)."""
+def load_episodes(dataset_id, obs='state'):
+    """(episodes, env specs) for 'D4RL/antmaze/...' (Minari) or 'd4rl:antmaze-...' (original D4RL).
+
+    obs='topview' replaces each state's (x, y) with the top-view position estimate (D4RL only).
+    """
     if dataset_id.startswith('d4rl:'):
         from .d4rl_support import episodes_from_d4rl
         name = dataset_id.split(':', 1)[1]
-        return episodes_from_d4rl(name), {'eval': {'d4rl': name}}
+        episodes = episodes_from_d4rl(name)
+        if obs == 'topview':
+            est = np.load(f'/vol/topview/{name}/est_xy.npy')
+            i = 0
+            for ep in episodes:
+                n = len(ep['states'])
+                ep['states'] = ep['states'].copy()
+                ep['states'][:, :2] = est[i:i + n]
+                i += n
+            assert i == len(est), (i, len(est))
+            return episodes, {'eval': {'d4rl': name, 'topview': True}}
+        return episodes, {'eval': {'d4rl': name}}
+    assert obs == 'state', 'top-view images are only rendered for original D4RL'
     from .evaluate import env_specs_from_dataset
     dataset, episodes = episodes_from_minari(dataset_id)
     return episodes, env_specs_from_dataset(dataset)

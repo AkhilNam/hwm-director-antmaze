@@ -109,7 +109,7 @@ def fetch(run):
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest='cmd', required=True)
-    for kind in ('train', 'eval', 'module', 'hiql', 'ogbench', 'train_d4rl', 'module_d4rl', 'hiql_d4rl'):
+    for kind in ('train', 'eval', 'module', 'hiql', 'ogbench', 'train_d4rl', 'module_d4rl', 'hiql_d4rl', 'gpu_d4rl'):
         s = sub.add_parser(kind)
         s.add_argument('target')
         s.add_argument('--hours', type=float, required=True)
@@ -117,9 +117,9 @@ def main():
     sub.add_parser('status')
     sub.add_parser('fetch').add_argument('run')
     a = p.parse_args()
-    if a.cmd in ('train', 'eval', 'module', 'hiql', 'ogbench', 'train_d4rl', 'module_d4rl', 'hiql_d4rl'):
+    if a.cmd in ('train', 'eval', 'module', 'hiql', 'ogbench', 'train_d4rl', 'module_d4rl', 'hiql_d4rl', 'gpu_d4rl'):
         args = a.args[1:] if a.args[:1] == ['--'] else a.args
-        submit({'train': 'train', 'eval': 'evaluate', 'module': 'module', 'hiql': 'hiql', 'ogbench': 'ogbench_main', 'train_d4rl': 'train_d4rl', 'module_d4rl': 'module_d4rl', 'hiql_d4rl': 'hiql_d4rl'}[a.cmd], a.target, a.hours, args)
+        submit({'train': 'train', 'eval': 'evaluate', 'module': 'module', 'hiql': 'hiql', 'ogbench': 'ogbench_main', 'train_d4rl': 'train_d4rl', 'module_d4rl': 'module_d4rl', 'hiql_d4rl': 'hiql_d4rl', 'gpu_d4rl': 'gpu_module_d4rl'}[a.cmd], a.target, a.hours, args)
     elif a.cmd == 'status':
         status()
     else:

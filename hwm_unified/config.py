@@ -11,6 +11,9 @@ from dataclasses import dataclass, asdict, field
 class Config:
     # Data. split_seed fixes the train/val episode split; seed drives training randomness.
     dataset_id: str = 'D4RL/antmaze/umaze-v1'
+    # 'state': (x, y) from the simulator. 'topview': (x, y) estimated from a 64x64 top-view image by a CNN
+    # (rho = state estimator, Eq. 26); proprioception is unchanged. D4RL only.
+    obs: str = 'state'
     val_fraction: float = 0.05
     split_seed: int = 0
     # Keep this many steps after an episode first reaches its own goal, then cut

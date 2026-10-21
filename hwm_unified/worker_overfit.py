@@ -26,7 +26,7 @@ def main(argv=None):
         agent, cfg, ckpt = load_agent(path, device)
         agent.eval()
         if episodes is None:
-            episodes, _ = load_episodes(cfg.dataset_id)
+            episodes, _ = load_episodes(cfg.dataset_id, getattr(cfg, 'obs', 'state'))
             train_eps, val_eps = split_episodes(episodes, cfg.val_fraction, getattr(cfg, 'split_seed', cfg.seed))
         norm = (agent.low.mean.cpu().numpy(), agent.low.std.cpu().numpy())
         run = Path(path).parent
