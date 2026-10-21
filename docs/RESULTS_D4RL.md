@@ -38,7 +38,7 @@ Full per-metric tables: `runs/FINAL_TABLE_D4RL.md`.
 | Subgoal validity (subgoal inside data support G_D(h), Eq. 53) | 100% / 100% | 98% / 96% | 86% / 81% |
 | Long-horizon prediction error, median, 8 high-level steps ahead | 0.60 / **0.49 m** | 1.62 / **0.93 m** | 3.25 / **1.68 m** |
 | OOD sensitivity: success from low-coverage starts | 89% / 89% | 64% / 58% | 46% / 40% |
-| Shared worker reaches subgoal within 2K steps (held-out states) | 88% (same worker) | 91% (same worker) | 79% (same worker) |
+| Shared worker reaches subgoal within 2K steps (held-out states) | 91% (same worker) | 88% (same worker) | 80% (same worker) |
 | High-level parameters | 0.55M / 1.76M | same | same |
 | ms per high-level decision | ≈0.5 / ≈1.3 | same | same |
 
@@ -62,7 +62,7 @@ Full per-metric tables: `runs/FINAL_TABLE_D4RL.md`.
 
 | Issue | Evidence | Fix | Effect |
 |---|---|---|---|
-| **HWM actor averaged multi-modal commands** (HWM only) | Imitating macro-action codes collapses them toward zero: subgoals 1.5 m vs Director's 3.0 m, 63% inside the data support, ~4% success on Large | Train HWM's actor in outcome space: choose u so that φ(G(f_H(h, u))) matches the advantage-weighted data outcome. f_H is still trained only by its own prediction loss, and subgoals still come from f_H | Large 4%→66–72%, Medium 7%→66–73% |
+| **HWM actor averaged multi-modal commands** (HWM only) | Imitating macro-action codes collapses them toward zero: subgoals 1.5 m vs Director's 3.0 m, 63% inside the data support, 3–6% success on Large | Train HWM's actor in outcome space: choose u so that φ(G(f_H(h, u))) matches the advantage-weighted data outcome. f_H is still trained only by its own prediction loss, and subgoals still come from f_H | Large 3–6% → 66–69%, Medium 16% → 66–73% |
 | Value function poorly resolved right next to the goal | Medium failures ended within 2–4 m of the goal, with V ≈ −39 there, below the handoff threshold | Near-goal handoff: the worker gets the final goal within 2 m (or when V says it is within K steps). A worker-only control scores 10% (Medium) / 0% (Large), so the hierarchy still navigates | Medium +~20 points for both methods |
 | High-level goals rarely long-range | Our value-goal mix differed from the official HIQL sampler | Sample high-level goals uniformly over the rest of the trajectory, as in official HIQL | Large/Medium Director roughly doubled at the time |
 | Value horizon short on long mazes | Failures stuck with V ≈ −98 | γ = 0.995 for Medium/Large (0.99 UMaze) | Consistent small gains |

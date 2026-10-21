@@ -1,0 +1,1064 @@
+<!doctype html><html><head><meta charset='utf-8'><title>Unified Director/HWM report</title><style>
+@page { size: Letter; margin: 0.7in 0.65in; }
+body { font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; font-size: 10.2pt; line-height: 1.42; color: #1a1a1a; max-width: 7.4in; margin: auto; }
+h1 { font-size: 19pt; margin-bottom: 2px; } h2 { font-size: 13.5pt; margin-top: 22px; border-bottom: 1px solid #ccc; padding-bottom: 3px; }
+h3 { font-size: 11.5pt; margin-top: 16px; } p, li { orphans: 3; widows: 3; }
+table { border-collapse: collapse; margin: 8px 0 12px; font-size: 8.8pt; width: 100%; page-break-inside: avoid; }
+th, td { border: 1px solid #d0d0d0; padding: 3px 6px; vertical-align: top; } th { background: #f1f4f8; text-align: left; }
+img { max-width: 100%; display: block; margin: 8px auto 2px; page-break-inside: avoid; }
+em { color: #444; } code { font-size: 8.8pt; background: #f5f5f5; padding: 0 3px; border-radius: 3px; }
+hr { border: none; border-top: 1px solid #ddd; margin: 16px 0; }
+</style></head><body><h1>Director and HWM as Two Instantiations of One Hierarchical World Model</h1>
+<h2>Technical report on the unified offline AntMaze implementation</h2>
+<p><em>Prepared for Anqi. Implementation of <code>hierarchical_world_model_unified.pdf</code>, Steps 1–4 and Section 9.</em>
+<em>Every number here comes from runs logged in the repository (<code>unified/</code>). Section 10 lists the places where I am least
+sure of my choices and would most value your feedback.</em></p>
+<hr />
+<h2>0. Summary</h2>
+<p>I built one codebase where Director and HWM are two choices of (π_H, f_H) on top of shared, frozen low-level components
+(E, a latent goal space φ, a goal-conditioned value V, the worker π_L and the one-step model f_L). Both are trained offline
+on the same original D4RL AntMaze datasets with the same batches, advantage weights and budget. Both use learned
+high-level policies with no MPC at test time, following your Section 9 design. Everything is evaluated on all §9.5
+metrics, 3 seeds × 100 episodes.</p>
+<table>
+<thead>
+<tr>
+<th>D4RL dataset</th>
+<th>Director</th>
+<th>HWM</th>
+<th>Official HIQL code, same pipeline</th>
+<th>HIQL paper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>antmaze-umaze-v2</td>
+<td><strong>82±4%</strong></td>
+<td><strong>83±0%</strong></td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>antmaze-medium-diverse-v2</td>
+<td><strong>74±6%</strong></td>
+<td><strong>66±4%</strong></td>
+<td>80%</td>
+<td>86.8%</td>
+</tr>
+<tr>
+<td>antmaze-large-diverse-v2</td>
+<td><strong>77±4%</strong></td>
+<td><strong>66±5%</strong></td>
+<td>89%</td>
+<td>88.2%</td>
+</tr>
+</tbody>
+</table>
+<p><em>(Subgoal held for K = 25 steps, Eq. 9–10. The table in §6 also gives the variant where the subgoal is re-picked every
+step.)</em></p>
+<p><strong>Main observations.</strong>
+1. HWM's explicit f_H predicts far ahead <strong>much better</strong>, with roughly half of Director's implicit-rollout error
+   8 high-level steps ahead.
+2. This <strong>does not translate into better control</strong>: success is tied on UMaze and lower on Medium/Large.
+3. To get HWM working at all, I had to change how its high-level actor is trained (§7.5). Your document fixes the
+   policy form (Eq. 54) but not the training objective, and this is the choice I most want you to check.</p>
+<hr />
+<h2>1. What was asked, and what was built</h2>
+<table>
+<thead>
+<tr>
+<th>Your plan</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Step 1.</strong> Implement the shared low level once: E, π_L, f_L (Eq. 11)</td>
+<td><code>SharedLowLevel</code> in <code>hwm_unified/model.py</code>: E, φ, V, π_L, f_L. Trained once (Stage 1), then frozen. Both methods load <strong>the same weights</strong></td>
+</tr>
+<tr>
+<td><strong>Step 2.</strong> Director: π_H = manager; f_H implicit, (f_L, π_L)^K (Sec. 5, Eq. 30)</td>
+<td><code>Director</code>: manager outputs the latent subgoal; Γ = identity; <code>high_transition</code> rolls out the worker in f_L for K steps</td>
+</tr>
+<tr>
+<td><strong>Step 3.</strong> HWM: π_H = high-level actor; explicit f_H,φ (Sec. 6, Eq. 36)</td>
+<td><code>HWM</code>: actor outputs a macro-action u; an independently trained f_H,φ(h, u) predicts h_{τ+1}; subgoal g = φ(G(f_H,φ(h, u)))</td>
+</tr>
+<tr>
+<td><strong>Step 4.</strong> Both end to end on top-view AntMaze; a plain state encoder is fine</td>
+<td>Original D4RL AntMaze (UMaze, Medium, Large), state input</td>
+</tr>
+<tr>
+<td><strong>Sec. 9</strong> fair offline comparison; §9.5 metrics</td>
+<td>Same data, encoder, K, worker, objectives, budget, test-time compute; all six §9.5 metrics</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Architecture" src="fig/architecture.png" />
+<em>Figure 1. Everything in the grey box is shared and frozen. The two methods differ only in how the subgoal g is produced.</em></p>
+<hr />
+<h2>2. Architecture (in your notation)</h2>
+<p><strong>State.</strong> o_t is the D4RL observation: (x, y), 13 joint positions and 14 velocities (29-D). E is a fixed per-dimension
+standardization fitted on training episodes, so s_t = E(o_t). Following §4, the representation ρ is a plain
+state encoder, identical for both methods.</p>
+<p><strong>Latent goal space φ.</strong> z = φ(x, y) ∈ ℝ¹⁰, length-normalized to √10, as in HIQL. It is learned only through the value
+loss. A goal is identified by its (x, y), which matches the task goal g* exactly.</p>
+<p><strong>Shared low level (Step 1).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Form</th>
+<th>Input → output</th>
+<th>Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>φ</td>
+<td>MLP 512×3 + LayerNorm, normalized output</td>
+<td>(x, y) → z ∈ ℝ¹⁰</td>
+<td>0.54M</td>
+</tr>
+<tr>
+<td>V</td>
+<td>2-head ensemble, MLP 512×3 + LayerNorm</td>
+<td>(s, z) → V(s, z)</td>
+<td>1.10M</td>
+</tr>
+<tr>
+<td>π_L (worker)</td>
+<td>Gaussian, state-independent std, MLP 512×3</td>
+<td>(s, g) → a ∈ [−1, 1]⁸</td>
+<td>0.55M</td>
+</tr>
+<tr>
+<td>f_L</td>
+<td>residual MLP 512×3</td>
+<td>(s, a) → s + Δ</td>
+<td>0.56M</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Director (Step 2), Eq. 27–30.</strong> The manager π_H(z_g | h_τ, φ(g*)) is a Gaussian over ℝ¹⁰ (0.55M parameters). Its
+mean, normalized to √10, <em>is</em> the subgoal (Γ = identity). The implicit coarse transition is
+f_H^Director(h, g) = (f_L, π_L)^K(h, g): K = 25 steps of s ← f_L(s, π_L(s, g)), recomputing the worker action at every
+predicted state (Eq. 31). It is used for the long-horizon prediction metric. As in your Section 5, Director's control
+never queries it.</p>
+<p><strong>HWM (Step 3), Eq. 36–37 and 54.</strong></p>
+<ul>
+<li><strong>Macro-action (§6, "compressed action sequence"):</strong> u = q(a_{t:t+K}) ∈ ℝ¹⁶, where q is a VAE-style encoder of the
+    25 primitive actions (0.64M parameters).</li>
+<li><strong>Explicit coarse model:</strong> f_H,φ(h, u) → ĥ_{τ+1}, a residual MLP predicting the full 29-D state K steps ahead (0.56M).</li>
+<li><strong>High-level actor:</strong> π_H(u | h, φ(g*)), Gaussian over ℝ¹⁶ (0.55M).</li>
+<li><strong>Subgoal (Eq. 37):</strong> g = φ(G(f_H,φ(h, π_H(h, g*)))), where G extracts (x, y) from the predicted state.</li>
+<li>In total, HWM's high level has 1.76M parameters, against Director's 0.55M.</li>
+</ul>
+<p><strong>Execution (Eq. 13–16).</strong> Every K = 25 steps the high level produces g, and the worker acts a_t ~ π_L(a | s_t, g) for
+K steps.</p>
+<p><strong>Near-goal handoff</strong> (identical for both methods; not in your document): if the ant is within 2 m of g<em>, or
+V(s, φ(g</em>)) indicates the goal is within K steps, the worker receives φ(g*) instead of the high-level subgoal.
+See §7.4 for why it was needed, and the worker-only control showing the hierarchy still does the navigation.</p>
+<hr />
+<h2>3. Training objectives (exact)</h2>
+<p>Notation: β = 3 (AWR temperature, both levels), weights w = min(exp(β·A), 100), γ = 0.99 (UMaze) or 0.995 (Medium/Large),
+expectile 0.7, K = 25.</p>
+<p><strong>Goal relabeling (HIQL).</strong> Value goals for a state s_t: the current state with p = 0.2; a future state of the same
+trajectory with geometric offset with p = 0.5; a random dataset state with p = 0.3. Reward r = 0 if the goal is the
+current state and −1 otherwise; the episode is terminal on success.</p>
+<p><strong>(1) Value V (action-free IQL, as in HIQL's GCIVL).</strong> With target network V̄ (Polyak, τ = 0.005):
+q = r + γ·m·min_i V̄_i(s′, z), and A = q − mean_i V̄_i(s, z). For each head i, the loss is
+L_V = Σ_i |0.7 − 𝟙(A &lt; 0)| · (r + γ·m·V̄_i(s′, z) − V_i(s, z))². φ is trained only through this loss.</p>
+<p><strong>(2) Worker π_L (AWR).</strong> Goal g = φ(x, y) of a state j ∈ {1…K} steps ahead in the same trajectory.
+A_L = V(s′, g) − V(s, g), and L_πL = −E[w(A_L) · log π_L(a | s, g)].</p>
+<p><strong>(3) f_L.</strong> L = ‖f_L(s, a) − s′‖².</p>
+<p><strong>(4) Shared high-level advantage</strong> (identical for both methods). The final goal g* is a future state of the same
+trajectory, sampled <strong>uniformly up to the trajectory's end</strong> (this is official HIQL's sampler; §7.3). Then
+A_H = V(s_{t+K}, φ(g<em>)) − V(s_t, φ(g</em>)), and w_H = min(exp(3·A_H), 100).</p>
+<p><strong>(5) Director manager.</strong> L_D = −E[w_H · log π_H(φ(x_{t+K}, y_{t+K}) | s_t, φ(g*))]. This is behavior-regularized
+offline RL (§9.2), and its targets always lie in the data support.</p>
+<p><strong>(6) HWM coarse model and macro-action encoder.</strong>
+With (μ, σ) = q(a_{t:t+K}) and u ~ N(μ, σ):
+L_fH = ‖f_H,φ(s_t, u) − s_{t+K}‖² + 10⁻³ · KL(N(μ, σ) ‖ N(0, I)).</p>
+<p><strong>(7) HWM high-level actor (outcome-space target; see §7.5 and Question 1).</strong>
+L_A = E[w_H · ‖φ(G(f̄<em>H(s_t, π_H(s_t, φ(g*))))) − φ(x</em>{t+K}, y_{t+K})‖²].
+Here f̄_H is f_H,φ with <strong>frozen weights</strong>: gradients reach the actor's command, never f_H. So f_H is trained only by (6).
+The advantage weights w_H and the goal-space target are identical to Director's (5). The only difference is that HWM's
+subgoal must pass through its explicit f_H.</p>
+<p><strong>Two stages and isolation.</strong></p>
+<ul>
+<li><strong>Stage 1</strong> trains (1)–(3) for 300k steps.</li>
+<li><strong>Stage 2</strong> loads Stage 1, freezes it, and trains (5)–(7) for 300k steps, with both methods side by side on the same
+    batches.</li>
+<li>Tests verify that the frozen weights stay bit-for-bit identical, and that neither high-level loss sends gradient into
+    the shared low level.</li>
+</ul>
+<hr />
+<h2>4. Data and evaluation protocol</h2>
+<ul>
+<li><strong>Datasets:</strong> original D4RL <code>antmaze-umaze-v2</code>, <code>antmaze-medium-diverse-v2</code>, <code>antmaze-large-diverse-v2</code>. That's about
+    1M transitions each, the datasets of the IQL and HIQL papers. 95% of episodes are used for training and 5% held out
+  for the prediction metrics, split by episode.</li>
+<li><strong>Task:</strong> standard D4RL evaluation. Fixed start → goal, success = reaching within 0.5 m of the goal (D4RL's sparse
+    reward), episode limit 700 (UMaze) or 1000 steps.</li>
+<li><strong>Protocol:</strong> 3 Stage-2 seeds × 100 episodes. The same episode seeds are used for both methods.<ul>
+<li><strong>Primary:</strong> subgoal held for K steps (your Eq. 9–10).</li>
+<li><strong>Supplementary:</strong> subgoal re-picked every step (HIQL's protocol).</li>
+<li>Both methods always use the same protocol, so test-time compute is matched (§9.4).</li>
+</ul>
+</li>
+<li><strong>Simulator:</strong> gym 0.23 + mujoco-py + MuJoCo 2.1, the original D4RL stack. Software in Appendix B.</li>
+</ul>
+<h2>5. Hyperparameters</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Value</th>
+<th></th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K (subgoal horizon = high-level period)</td>
+<td>25</td>
+<td>Batch size</td>
+<td>1024</td>
+</tr>
+<tr>
+<td>Goal space dim / input</td>
+<td>10 / (x, y)</td>
+<td>Learning rate (Adam)</td>
+<td>3·10⁻⁴</td>
+</tr>
+<tr>
+<td>γ</td>
+<td>0.99 UMaze; 0.995 Medium, Large</td>
+<td>Stage 1 / Stage 2 steps</td>
+<td>300k / 300k</td>
+</tr>
+<tr>
+<td>Expectile</td>
+<td>0.7</td>
+<td>Hidden layers</td>
+<td>3 × 512</td>
+</tr>
+<tr>
+<td>β (AWR), weight clip</td>
+<td>3, 100</td>
+<td>Macro-action dim, KL weight</td>
+<td>16, 10⁻³</td>
+</tr>
+<tr>
+<td>Value goal mix (current/trajectory/random)</td>
+<td>0.2 / 0.5 / 0.3</td>
+<td>High-level goal sampling</td>
+<td>uniform over remaining trajectory</td>
+</tr>
+<tr>
+<td>Near-goal handoff</td>
+<td>2 m or V-based</td>
+<td>Evaluation</td>
+<td>3 seeds × 100 episodes</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>6. Results</h2>
+<p><img alt="Success" src="fig/success.png" />
+<em>Figure 2. Success rate (mean ± std over 3 seeds × 100 episodes). Grey: official HIQL code run through the same
+pipeline (1M steps, 2 seeds).</em></p>
+<h3>6.1 All §9.5 metrics</h3>
+<table>
+<thead>
+<tr>
+<th>Metric (held K = 25 / re-picked every step)</th>
+<th>UMaze: Director</th>
+<th>UMaze: HWM</th>
+<th>Medium: Director</th>
+<th>Medium: HWM</th>
+<th>Large: Director</th>
+<th>Large: HWM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Success rate</strong></td>
+<td>82 / 88%</td>
+<td>83 / 85%</td>
+<td>74 / 72%</td>
+<td>66 / 73%</td>
+<td>77 / 70%</td>
+<td>66 / 69%</td>
+</tr>
+<tr>
+<td><strong>Path efficiency</strong> (median path ÷ geodesic shortest path)</td>
+<td>1.49 / 1.40</td>
+<td>1.51 / 1.41</td>
+<td>1.68 / 1.34</td>
+<td>1.76 / 1.36</td>
+<td>1.53 / 1.33</td>
+<td>1.60 / 1.37</td>
+</tr>
+<tr>
+<td><strong>Subgoal validity</strong> (within 0.5 m of a K-step data future from within 1 m, G_D(h))</td>
+<td>100%</td>
+<td>100%</td>
+<td>98%</td>
+<td>96%</td>
+<td>86%</td>
+<td>81%</td>
+</tr>
+<tr>
+<td><strong>Subgoal reachability:</strong> shared worker within 0.5 m of held-out K-step targets, within K / 2K</td>
+<td>79 / 91%</td>
+<td>(shared)</td>
+<td>73 / 88%</td>
+<td>(shared)</td>
+<td>66 / 80%</td>
+<td>(shared)</td>
+</tr>
+<tr>
+<td><strong>Long-horizon prediction error</strong>, median, 8 high steps (200 env steps)</td>
+<td>0.60 m</td>
+<td><strong>0.49 m</strong></td>
+<td>1.62 m</td>
+<td><strong>0.93 m</strong></td>
+<td>3.25 m</td>
+<td><strong>1.68 m</strong></td>
+</tr>
+<tr>
+<td><strong>OOD sensitivity:</strong> success from low / high data-coverage starts (held K)</td>
+<td>89 / 89%</td>
+<td>89 / 100%</td>
+<td>64 / 47%</td>
+<td>58 / 56%</td>
+<td>46 / 56%</td>
+<td>40 / 57%</td>
+</tr>
+<tr>
+<td><strong>Compute:</strong> high-level parameters; ms per decision</td>
+<td>0.55M; ~0.5</td>
+<td>1.76M; ~1.3</td>
+<td>same</td>
+<td>same</td>
+<td>same</td>
+<td>same</td>
+</tr>
+</tbody>
+</table>
+<h3>6.2 Long-horizon prediction</h3>
+<p><img alt="Prediction error" src="fig/prediction_error.png" />
+<em>Figure 3. Median error of predicting h_{τ+m} on held-out episodes.</em></p>
+<ul>
+<li><strong>Director:</strong> the implicit (f_L, π_L)^K rollout, conditioned on the hindsight subgoal.</li>
+<li><strong>HWM:</strong> explicit f_H,φ chained with commands encoded from the recorded actions.</li>
+<li>Both are <em>conditional</em> forecasts: given the right command, where does the model say the agent ends up?</li>
+<li>Director's UMaze curve bends down because the small maze bounds the possible error.</li>
+</ul>
+<h3>6.3 Learning curves</h3>
+<p><img alt="Learning curves" src="fig/learning_curves.png" />
+<em>Figure 4. Success during Stage-2 training (training-time evaluation, subgoal held for K steps).</em></p>
+<ul>
+<li>The UMaze and Medium curves (and Large up to 300k) were recorded <strong>before</strong> the 2 m handoff was added (§7.4). That's
+    why Medium sits near 50% here versus 74% in the final evaluation.</li>
+<li>Large was extended to 700k because HWM was still improving at 300k. Neither method improved further, so all mazes
+    are reported at 300k.</li>
+</ul>
+<h3>6.4 Validation against original code</h3>
+<p>Your earlier suggestion to check against original code is the reason the official HIQL implementation (OGBench,
+commit a977253) was run unmodified through our data loader and evaluation. It reproduces its paper: 80% on Medium vs
+86.8% reported, and 89% on Large vs 88.2%. This validates the pipeline. HIQL is Director-like: a learned manager outputs
+latent subgoals for a goal-conditioned worker. Our Director reaches 74% / 77% with 300k rather than 1M steps.</p>
+<hr />
+<h2>7. Diagnostics and fixes (what went wrong, how I found it, what changed)</h2>
+<h3>7.1 Dataset choice (Minari → original D4RL)</h3>
+<ul>
+<li><strong>Problem:</strong> the project started on Minari's regenerated AntMaze. There, even the <strong>official HIQL code reached only
+    54–64%</strong> on Medium.</li>
+<li><strong>Diagnosis:</strong> Minari's UMaze <code>eval_env_spec</code> uses a different wall layout from its data (5.8% of data positions fall
+    inside its walls), and its expert hovers at the goal for about 60% of transitions.</li>
+<li><strong>Fix:</strong> switched to original D4RL, where official HIQL reproduces its paper. The Minari results are in Appendix A.</li>
+</ul>
+<h3>7.2 Value horizon on long mazes</h3>
+<ul>
+<li><strong>Problem:</strong> with γ = 0.99, most failures on long routes were stuck, with V(s, g*) ≈ −98 ("unreachable").</li>
+<li><strong>Why:</strong> a 600–1000-step route exceeds the ~100-step effective horizon, so every candidate subgoal looked equally bad
+    and the high-level advantages were noise.</li>
+<li><strong>Fix:</strong> γ = 0.995 on Medium and Large gave consistent gains for both methods, and the shared worker improved too
+    (found on Minari; kept for D4RL).</li>
+</ul>
+<h3>7.3 High-level goal sampling</h3>
+<ul>
+<li><strong>Problem:</strong> my original high-level goals reused the value's mix (20% current state, 30% random states).</li>
+<li><strong>Fix:</strong> official HIQL samples a future state of the same trajectory <strong>uniformly to its end</strong>, so the high level
+    practises long-range goals. Matching it roughly doubled Director on the long mazes at that stage (found on Minari;
+  kept for D4RL).</li>
+</ul>
+<h3>7.4 Near-goal handoff</h3>
+<ul>
+<li><strong>Problem:</strong> on D4RL Medium, 15 of 18 failures ended within 2–4 m of the goal. V there was about −39, below the
+    "within K steps" threshold, so the high level kept circling.</li>
+<li><strong>Fix:</strong> hand the worker φ(g*) within 2 m. This added about 20 points on Medium for <strong>both</strong> methods (single-seed check:
+    52→72% Director, 50→70% HWM), and changed nothing material on Large.</li>
+<li><strong>Check:</strong> a worker-only control (always φ(g*), no hierarchy) scores 10% on Medium and 0% on Large, so the hierarchy
+    is doing the navigation. The handoff covers 5–20% of steps.</li>
+</ul>
+<h3>7.5 HWM's high-level actor (the most important fix)</h3>
+<p><img alt="HWM fix" src="fig/hwm_fix.png" />
+<em>Figure 5. HWM success on D4RL Large under three actor objectives (training-time evaluation at 300k, 3 seeds, held K). Dashed: Director in the same runs.</em></p>
+<ul>
+<li><strong>Problem:</strong> initially the HWM actor was trained by AWR to <strong>imitate</strong> the dataset's macro-action codes, i.e. to
+    regress u = q(a_{t:t+K}). On diverse data that fails: 3–6% on Large, 16% on Medium.</li>
+<li><strong>Why:</strong> from a given state, the advantage-weighted codes point in many different directions, and a unimodal
+    regression averages them toward zero.</li>
+<li><strong>Evidence:</strong><ul>
+<li>Actor command norm 2.3 vs 4.0 for real commands.</li>
+<li>Subgoals only 1.5 m away vs Director's 3.0 m.</li>
+<li>Only 63% of subgoals in the data support.</li>
+</ul>
+</li>
+<li><strong>Attempt 1:</strong> a mixture-of-Gaussians actor, applied to both methods, helped only modestly (4→14%).</li>
+<li><strong>Fix:</strong> train the actor in <strong>outcome space through the frozen f_H</strong> (objective (7)), so that the explicit model's
+    predicted outcome matches the advantage-weighted data outcome.</li>
+<li><strong>What stays the same:</strong> f_H is still trained only on prediction, and subgoals still come only from f_H. Director's
+    manager is trained toward exactly the same target with the same weights.</li>
+<li><strong>Result</strong> (final evaluations, held K / re-picked): Large 6 / 3% → 66 / 69%, Medium 16 / 16% → 66 / 73%.</li>
+</ul>
+<h3>7.6 Tried and rejected</h3>
+<ul>
+<li>*<em>Maximizing V(f_H(h, u), g<em>) through each method's own f_H</em></em> as an actor objective: Director collapsed (0% on
+    Minari Medium) by exploiting model errors, exactly the risk your §6 notes.</li>
+<li><strong>A strong KL on HWM's command space:</strong> commands collapsed and HWM fell to 1%.</li>
+<li><strong>Latent-displacement commands, u = q(s_t, s_{t+K}):</strong> no better than action-sequence commands.</li>
+<li><strong>Longer training:</strong> Stage 1 at 1M was worse than at 300k, and the Stage-2 extension to 700k didn't help.</li>
+</ul>
+<hr />
+<h2>8. Fidelity to your document</h2>
+<table>
+<thead>
+<tr>
+<th>Document</th>
+<th>Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Steps 1–3</td>
+<td>Done</td>
+<td>The shared worker is literally the same network for both methods, which is stricter than §9.4's "same architecture"</td>
+</tr>
+<tr>
+<td>Step 4</td>
+<td>Done</td>
+<td>State input. Top-view images not yet</td>
+</tr>
+<tr>
+<td>§9.2 Director: offline RL / behavior-regularized actor-critic</td>
+<td>Done</td>
+<td>AWR. Not Director's original imagined actor-critic (Question 4)</td>
+</tr>
+<tr>
+<td>§9.2 Eq. 53 explicit OOD regularizer</td>
+<td><strong>Not added</strong></td>
+<td>Your text says "one can add". AWR keeps subgoals in support implicitly (81–100% valid)</td>
+</tr>
+<tr>
+<td>§9.3 HWM with learned actor, no MPC</td>
+<td>Done</td>
+<td>The actor objective is my choice (Question 1)</td>
+</tr>
+<tr>
+<td>§9.4 all controlled variables</td>
+<td>Done</td>
+<td>Same data, encoder, latent size, K, worker, steps, batch, regularizer, test compute, episodes</td>
+</tr>
+<tr>
+<td>Eq. 9–10 subgoal held K steps</td>
+<td>Primary protocol</td>
+<td>Re-picking every step reported as a supplement</td>
+</tr>
+<tr>
+<td>§9.5 metrics</td>
+<td>All six</td>
+<td>Definitions in §6.1</td>
+</tr>
+<tr>
+<td>§9.1 random / medium / expert / mixed datasets</td>
+<td><strong>Not done</strong></td>
+<td>D4RL "diverse" only</td>
+</tr>
+<tr>
+<td>Additions not in the document</td>
+<td>—</td>
+<td>Near-goal handoff (both); HIQL goal sampling (both); γ = 0.995 on long mazes (both); HWM outcome-space actor (HWM only)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>9. Interpretation</h2>
+<ul>
+<li><strong>The two methods do comparably overall.</strong> Director is better at holding a subgoal for K steps on long mazes. The
+    methods are tied when subgoals are re-picked, and HWM is slightly better on UMaze.</li>
+<li><strong>HWM's advantage is in prediction, not control.</strong> Its explicit f_H halves long-horizon prediction error, but success
+    doesn't improve.</li>
+<li><strong>One reading:</strong> with learned policies and a strong shared worker, the bottleneck is choosing good subgoals inside the
+    data support, not predicting where commands lead. Explicit prediction helps only if the high-level policy can exploit
+  it without drifting out of support. HWM's subgoals are indeed slightly less often in support on Large (81% vs 86%),
+  and from low-coverage starts it is about 6 points below Director on Medium and Large, while equal or better from
+  high-coverage starts. These OOD numbers are coarse (3 starts per cell).</li>
+<li>This matches your Table 1 entry for HWM's offline risk ("OOD macro-actions / optimistic high-level model errors").
+    It also suggests the distilled or residual variants of your Section 8 (Eq. 48–49) as a natural next experiment.</li>
+</ul>
+<hr />
+<h2>10. Questions where your input would help most</h2>
+<ol>
+<li><strong>HWM's actor objective (§3 (7), §7.5).</strong> Eq. 54 specifies u ~ π_high-actor(u | h, g*), g = f_H,φ(h, u), but not how
+   to train it. Imitating macro-action codes failed on diverse data. I train the actor so that φ(G(f_H(h, u))) matches
+   the advantage-weighted data outcome, through a frozen f_H. Is that a faithful "HWM with a learned high-level actor"?
+   Or would you prefer, for example, actor-critic in f_H's imagination, or distilling f_H-based planning (Eq. 43)?</li>
+<li><strong>Definition of the macro-action u.</strong> u is a 16-D VAE code of the next 25 actions ("compressed action sequence",
+   §6). Is that the intended HWM command? Alternatives would be a discrete skill id or a continuous direction.</li>
+<li><strong>The near-goal handoff.</strong> Is a shared execution rule like this acceptable, given the worker-only control scores
+   0–10%? Or would you rather it be removed, with near-goal precision treated as part of what each method must learn?</li>
+<li><strong>Director's high-level objective.</strong> I use offline AWR (as your §9.2 allows) rather than Director's original imagined
+   actor-critic with its exploration bonus, which needs online data. Is that the right "Director" for the offline
+   comparison?</li>
+<li><strong>Primary protocol.</strong> Hold the subgoal for K steps (your Eq. 9–10) or re-pick every step (HIQL)? The conclusion about
+   HWM vs Director differs slightly between them on Medium and Large.</li>
+<li><strong>Goal space.</strong> φ is learned on (x, y) only. Should the latent goal include the full state, or wait for the top-view
+   image setting?</li>
+<li><strong>Priorities.</strong> Eq. 53, the §9.1 dataset variants, top-view images (which would also allow a direct comparison on HWM's
+   own Diverse Maze benchmark), or the Section 8 variants?</li>
+</ol>
+<h2>11. Known limitations and possible sources of error</h2>
+<ul>
+<li><strong>One Stage-1 seed per maze:</strong> all three Stage-2 seeds share the same frozen low level, so the seed std reflects
+    high-level variance only and probably understates the total.</li>
+<li><strong>Evaluation noise</strong> is about ±5 points per 100 episodes.</li>
+<li><strong>The training-time curves (Figure 4)</strong> partly predate the handoff fix (see caption).</li>
+<li><strong>Subgoal reachability within episodes</strong> is measured with a small (x, y) decoder probe on φ. Under per-step re-picking
+    it isn't comparable to the held-K value, which is why the worker test on held-out data is reported instead.</li>
+<li><strong>Path efficiency</strong> uses a fine-grid geodesic with walls inflated by 0.4 m.</li>
+<li><strong>OOD sensitivity</strong> uses 3 starts per open cell, grouped into coverage terciles, so it is coarse.</li>
+<li><strong>Remaining gap to official HIQL</strong> (6–12 points on Medium/Large). Plausible causes: 300k vs 1M steps, an (x, y)-only
+    goal space, and worker goals drawn from 1…K steps ahead rather than exactly K.</li>
+</ul>
+<h2>12. Reproducibility</h2>
+<ul>
+<li><strong>Code:</strong> <code>unified/</code> (git commit 9769a34 and later).<ul>
+<li><code>hwm_unified/model.py</code>: the M_hier classes. <code>losses.py</code>: §3. <code>data.py</code> and <code>d4rl_support.py</code>: data.</li>
+<li><code>evaluate.py</code>, <code>metrics.py</code>, <code>full_eval.py</code>: §6.</li>
+<li>14 unit tests in <code>tests/</code>.</li>
+</ul>
+</li>
+<li><strong>Compute:</strong> Modal L40S GPUs. Each Stage-1 or Stage-2 run takes about 30–60 minutes. This project cost $172 in total,
+    all experiments included. All runs, logs and checkpoints are mirrored to S3.</li>
+<li><strong>Commands:</strong> the README covers training (<code>--stage low</code>, then <code>--stage high --low-checkpoint …</code>) and evaluation
+    (<code>python -m hwm_unified.full_eval &lt;ckpt&gt; --replan-every {1|25}</code>).</li>
+</ul>
+<hr />
+<h2>Appendix A: Earlier results on Minari (superseded)</h2>
+<p>On Minari's regenerated datasets every method scored lower, the official HIQL code included (54–64% on Medium). The
+pipeline and the fixes in §7.2–7.4 were developed there first. A Minari-specific fix: its UMaze expert hovers at its goal
+for 60% of transitions, which made V treat near-goal states as dead ends. Trimming each episode 25 steps after first
+reaching its goal fixed that (UMaze HWM 34→64%). D4RL doesn't have this artifact: its recorded goal is a moving
+waypoint, and no trimming is used. Full Minari tables: <code>docs/FINAL_TABLE_MINARI.md</code>, <code>docs/RESULTS_2026-10-21.md</code>.</p>
+<h2>Appendix B: Software</h2>
+<p>D4RL runs: Python 3.10, gym 0.23.1, mujoco-py 2.1.2.14 with MuJoCo 2.1, D4RL (Farama master), PyTorch 2.2.2, NumPy 1.23.5.
+Official HIQL: OGBench <code>impls</code> at commit a977253 (JAX 0.4.26, Flax 0.8.4), with NumPy 1.24.4 in its image.</p>
+<h2>Appendix C: Full §9.5 tables (D4RL, 300k, 3 seeds × 100 episodes, mean ± std over seeds)</h2>
+<h3>umaze — replan every 1 step(s) — 3 seeds × 25-step subgoals, layout eval</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Director</th>
+<th>HWM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Success rate</td>
+<td>88±2%</td>
+<td>85±2%</td>
+</tr>
+<tr>
+<td>Path efficiency (median)</td>
+<td>1.40±0.01</td>
+<td>1.41±0.02</td>
+</tr>
+<tr>
+<td>Subgoal validity (in data support)</td>
+<td>100±0%</td>
+<td>100±0%</td>
+</tr>
+<tr>
+<td>Subgoal reached within K</td>
+<td>5±0%</td>
+<td>14±1%</td>
+</tr>
+<tr>
+<td>Near-goal handoff share</td>
+<td>13±0%</td>
+<td>13±0%</td>
+</tr>
+<tr>
+<td>ms per high-level decision</td>
+<td>0.33±0.06</td>
+<td>0.85±0.14</td>
+</tr>
+<tr>
+<td>OOD success, low-coverage starts</td>
+<td>83±0%</td>
+<td>83±14%</td>
+</tr>
+<tr>
+<td>OOD success, mid-coverage starts</td>
+<td>100±0%</td>
+<td>93±5%</td>
+</tr>
+<tr>
+<td>OOD success, high-coverage starts</td>
+<td>100±0%</td>
+<td>100±0%</td>
+</tr>
+<tr>
+<td>Prediction error, median, 1 high steps ahead (m)</td>
+<td>0.40±0.00</td>
+<td>0.30±0.00</td>
+</tr>
+<tr>
+<td>Prediction error, median, 4 high steps ahead (m)</td>
+<td>0.75±0.02</td>
+<td>0.45±0.01</td>
+</tr>
+<tr>
+<td>Prediction error, median, 8 high steps ahead (m)</td>
+<td>0.60±0.02</td>
+<td>0.49±0.02</td>
+</tr>
+<tr>
+<td>High-level parameters</td>
+<td>0.55M</td>
+<td>1.76M</td>
+</tr>
+<tr>
+<td>Shared worker reach (held-out, exact K / any time ≤K / ≤2K)</td>
+<td>51±0% / 79±0% / 91±0%</td>
+<td>(shared)</td>
+</tr>
+</tbody>
+</table>
+<h3>umaze — replan every 25 step(s) — 3 seeds × 25-step subgoals, layout eval</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Director</th>
+<th>HWM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Success rate</td>
+<td>82±4%</td>
+<td>83±0%</td>
+</tr>
+<tr>
+<td>Path efficiency (median)</td>
+<td>1.49±0.01</td>
+<td>1.51±0.02</td>
+</tr>
+<tr>
+<td>Subgoal validity (in data support)</td>
+<td>100±0%</td>
+<td>100±0%</td>
+</tr>
+<tr>
+<td>Subgoal reached within K</td>
+<td>33±3%</td>
+<td>41±2%</td>
+</tr>
+<tr>
+<td>Near-goal handoff share</td>
+<td>12±1%</td>
+<td>13±1%</td>
+</tr>
+<tr>
+<td>ms per high-level decision</td>
+<td>0.41±0.10</td>
+<td>1.15±0.41</td>
+</tr>
+<tr>
+<td>OOD success, low-coverage starts</td>
+<td>89±8%</td>
+<td>89±8%</td>
+</tr>
+<tr>
+<td>OOD success, mid-coverage starts</td>
+<td>93±10%</td>
+<td>85±10%</td>
+</tr>
+<tr>
+<td>OOD success, high-coverage starts</td>
+<td>89±16%</td>
+<td>100±0%</td>
+</tr>
+<tr>
+<td>Prediction error, median, 1 high steps ahead (m)</td>
+<td>0.40±0.00</td>
+<td>0.30±0.00</td>
+</tr>
+<tr>
+<td>Prediction error, median, 4 high steps ahead (m)</td>
+<td>0.75±0.02</td>
+<td>0.45±0.01</td>
+</tr>
+<tr>
+<td>Prediction error, median, 8 high steps ahead (m)</td>
+<td>0.60±0.02</td>
+<td>0.49±0.02</td>
+</tr>
+<tr>
+<td>High-level parameters</td>
+<td>0.55M</td>
+<td>1.76M</td>
+</tr>
+<tr>
+<td>Shared worker reach (held-out, exact K / any time ≤K / ≤2K)</td>
+<td>51±0% / 79±0% / 91±0%</td>
+<td>(shared)</td>
+</tr>
+</tbody>
+</table>
+<h3>medium — replan every 1 step(s) — 3 seeds × 25-step subgoals, layout eval</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Director</th>
+<th>HWM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Success rate</td>
+<td>72±5%</td>
+<td>73±1%</td>
+</tr>
+<tr>
+<td>Path efficiency (median)</td>
+<td>1.34±0.01</td>
+<td>1.36±0.02</td>
+</tr>
+<tr>
+<td>Subgoal validity (in data support)</td>
+<td>99±1%</td>
+<td>97±0%</td>
+</tr>
+<tr>
+<td>Subgoal reached within K</td>
+<td>14±1%</td>
+<td>24±2%</td>
+</tr>
+<tr>
+<td>Near-goal handoff share</td>
+<td>21±2%</td>
+<td>21±1%</td>
+</tr>
+<tr>
+<td>ms per high-level decision</td>
+<td>0.26±0.01</td>
+<td>0.66±0.03</td>
+</tr>
+<tr>
+<td>OOD success, low-coverage starts</td>
+<td>68±10%</td>
+<td>58±7%</td>
+</tr>
+<tr>
+<td>OOD success, mid-coverage starts</td>
+<td>62±3%</td>
+<td>67±7%</td>
+</tr>
+<tr>
+<td>OOD success, high-coverage starts</td>
+<td>56±2%</td>
+<td>50±3%</td>
+</tr>
+<tr>
+<td>Prediction error, median, 1 high steps ahead (m)</td>
+<td>0.49±0.00</td>
+<td>0.35±0.03</td>
+</tr>
+<tr>
+<td>Prediction error, median, 4 high steps ahead (m)</td>
+<td>1.16±0.00</td>
+<td>0.59±0.06</td>
+</tr>
+<tr>
+<td>Prediction error, median, 8 high steps ahead (m)</td>
+<td>1.71±0.00</td>
+<td>0.93±0.06</td>
+</tr>
+<tr>
+<td>High-level parameters</td>
+<td>0.55M</td>
+<td>1.76M</td>
+</tr>
+<tr>
+<td>Shared worker reach (held-out, exact K / any time ≤K / ≤2K)</td>
+<td>38±0% / 73±0% / 88±0%</td>
+<td>(shared)</td>
+</tr>
+</tbody>
+</table>
+<h3>medium — replan every 25 step(s) — 3 seeds × 25-step subgoals, layout eval</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Director</th>
+<th>HWM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Success rate</td>
+<td>74±6%</td>
+<td>66±4%</td>
+</tr>
+<tr>
+<td>Path efficiency (median)</td>
+<td>1.68±0.06</td>
+<td>1.76±0.08</td>
+</tr>
+<tr>
+<td>Subgoal validity (in data support)</td>
+<td>98±1%</td>
+<td>96±1%</td>
+</tr>
+<tr>
+<td>Subgoal reached within K</td>
+<td>28±1%</td>
+<td>35±2%</td>
+</tr>
+<tr>
+<td>Near-goal handoff share</td>
+<td>16±2%</td>
+<td>18±2%</td>
+</tr>
+<tr>
+<td>ms per high-level decision</td>
+<td>0.48±0.07</td>
+<td>1.30±0.33</td>
+</tr>
+<tr>
+<td>OOD success, low-coverage starts</td>
+<td>64±6%</td>
+<td>58±6%</td>
+</tr>
+<tr>
+<td>OOD success, mid-coverage starts</td>
+<td>64±2%</td>
+<td>71±3%</td>
+</tr>
+<tr>
+<td>OOD success, high-coverage starts</td>
+<td>47±7%</td>
+<td>56±7%</td>
+</tr>
+<tr>
+<td>Prediction error, median, 1 high steps ahead (m)</td>
+<td>0.49±0.00</td>
+<td>0.35±0.03</td>
+</tr>
+<tr>
+<td>Prediction error, median, 4 high steps ahead (m)</td>
+<td>1.19±0.03</td>
+<td>0.59±0.06</td>
+</tr>
+<tr>
+<td>Prediction error, median, 8 high steps ahead (m)</td>
+<td>1.62±0.06</td>
+<td>0.93±0.06</td>
+</tr>
+<tr>
+<td>High-level parameters</td>
+<td>0.55M</td>
+<td>1.76M</td>
+</tr>
+<tr>
+<td>Shared worker reach (held-out, exact K / any time ≤K / ≤2K)</td>
+<td>38±0% / 73±0% / 87±0%</td>
+<td>(shared)</td>
+</tr>
+</tbody>
+</table>
+<h3>large — replan every 1 step(s) — 3 seeds × 25-step subgoals, layout eval</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Director</th>
+<th>HWM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Success rate</td>
+<td>70±3%</td>
+<td>69±4%</td>
+</tr>
+<tr>
+<td>Path efficiency (median)</td>
+<td>1.33±0.01</td>
+<td>1.37±0.02</td>
+</tr>
+<tr>
+<td>Subgoal validity (in data support)</td>
+<td>86±3%</td>
+<td>86±1%</td>
+</tr>
+<tr>
+<td>Subgoal reached within K</td>
+<td>2±1%</td>
+<td>4±0%</td>
+</tr>
+<tr>
+<td>Near-goal handoff share</td>
+<td>8±1%</td>
+<td>7±0%</td>
+</tr>
+<tr>
+<td>ms per high-level decision</td>
+<td>0.26±0.01</td>
+<td>0.68±0.02</td>
+</tr>
+<tr>
+<td>OOD success, low-coverage starts</td>
+<td>35±3%</td>
+<td>39±3%</td>
+</tr>
+<tr>
+<td>OOD success, mid-coverage starts</td>
+<td>62±4%</td>
+<td>65±3%</td>
+</tr>
+<tr>
+<td>OOD success, high-coverage starts</td>
+<td>65±5%</td>
+<td>52±6%</td>
+</tr>
+<tr>
+<td>Prediction error, median, 1 high steps ahead (m)</td>
+<td>1.06±0.00</td>
+<td>0.60±0.02</td>
+</tr>
+<tr>
+<td>Prediction error, median, 4 high steps ahead (m)</td>
+<td>2.32±0.00</td>
+<td>1.17±0.02</td>
+</tr>
+<tr>
+<td>Prediction error, median, 8 high steps ahead (m)</td>
+<td>3.17±0.00</td>
+<td>1.68±0.10</td>
+</tr>
+<tr>
+<td>High-level parameters</td>
+<td>0.55M</td>
+<td>1.76M</td>
+</tr>
+<tr>
+<td>Shared worker reach (held-out, exact K / any time ≤K / ≤2K)</td>
+<td>38±0% / 66±0% / 80±0%</td>
+<td>(shared)</td>
+</tr>
+</tbody>
+</table>
+<h3>large — replan every 25 step(s) — 3 seeds × 25-step subgoals, layout eval</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Director</th>
+<th>HWM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Success rate</td>
+<td>77±4%</td>
+<td>66±5%</td>
+</tr>
+<tr>
+<td>Path efficiency (median)</td>
+<td>1.53±0.01</td>
+<td>1.60±0.04</td>
+</tr>
+<tr>
+<td>Subgoal validity (in data support)</td>
+<td>86±1%</td>
+<td>81±4%</td>
+</tr>
+<tr>
+<td>Subgoal reached within K</td>
+<td>10±1%</td>
+<td>11±1%</td>
+</tr>
+<tr>
+<td>Near-goal handoff share</td>
+<td>5±0%</td>
+<td>5±1%</td>
+</tr>
+<tr>
+<td>ms per high-level decision</td>
+<td>0.55±0.03</td>
+<td>1.35±0.16</td>
+</tr>
+<tr>
+<td>OOD success, low-coverage starts</td>
+<td>46±1%</td>
+<td>40±3%</td>
+</tr>
+<tr>
+<td>OOD success, mid-coverage starts</td>
+<td>56±9%</td>
+<td>65±2%</td>
+</tr>
+<tr>
+<td>OOD success, high-coverage starts</td>
+<td>56±3%</td>
+<td>57±2%</td>
+</tr>
+<tr>
+<td>Prediction error, median, 1 high steps ahead (m)</td>
+<td>1.06±0.00</td>
+<td>0.60±0.02</td>
+</tr>
+<tr>
+<td>Prediction error, median, 4 high steps ahead (m)</td>
+<td>2.29±0.00</td>
+<td>1.17±0.02</td>
+</tr>
+<tr>
+<td>Prediction error, median, 8 high steps ahead (m)</td>
+<td>3.25±0.00</td>
+<td>1.68±0.10</td>
+</tr>
+<tr>
+<td>High-level parameters</td>
+<td>0.55M</td>
+<td>1.76M</td>
+</tr>
+<tr>
+<td>Shared worker reach (held-out, exact K / any time ≤K / ≤2K)</td>
+<td>38±0% / 66±0% / 79±0%</td>
+<td>(shared)</td>
+</tr>
+</tbody>
+</table></body></html>
