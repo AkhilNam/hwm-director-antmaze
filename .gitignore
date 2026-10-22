@@ -6,3 +6,4 @@ runs/
 .minari/
 scripts/aws/.instance
 scripts/modal/__pycache__/
+docs/EMAIL_*

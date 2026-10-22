@@ -6699,10 +6699,16 @@
         "/vol/runs/d4rl_large_out_high_s0/final_r1.json"
       ],
       "hours": 1.5,
-      "reserved_usd": 3.9,
+      "reserved_usd": 0.0756,
       "call_id": "fc-01M5FZXYPTQJRWJZRGQV78SPVZ",
-      "state": "submitted",
-      "submitted_utc": "2026-10-21T19:45:08+00:00"
+      "state": "finished",
+      "submitted_utc": "2026-10-21T19:45:08+00:00",
+      "result": {
+        "exit": 0,
+        "seconds": 104.66051270771028,
+        "wall_seconds": 857.8730731010437,
+        "tail": "466)\nTarget Goal:  (32.62448553195191, 25.062031053159732)\nhwm {\"success_rate\": 0.7, \"path_efficiency_mean\": 1.3833818865903234, \"path_efficiency_median\": 1.3648085330679116, \"subgoal_validity\": 0.8447351602179445, \"subgoal_support_dist_median_m\": 0.11934038996696472, \"subgoal_reached_in_episode\": 0.0398359165696096, \"subgoal_stride_m\": 2.9662279317548523, \"handoff_frac\": 0.06943203419575221, \"ood_success_by_coverage\": {\"low\": 0.4, \"mid\": 0.6041666666666666, \"high\": 0.5476190476190477}, \"ood_episodes\": {\"low\": 45, \"mid\": 48, \"high\": 42}, \"ms_per_decision\": 0.6982094515991019, \"ms_per_step_low\": 0.20644757135573044}\nwrote /vol/runs/d4rl_large_out_high_s0/final_r1.json\nGym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.\nPlease upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.\nSee the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.\nWarning: All of online environments libraries in D4RL have been moved \u001b]8;;https://github.com/Farama-Foundation/Gymnasium\u001b\\Gymnasium\u001b]8;;\u001b\\, \u001b]8;;https://github.com/Farama-Foundation/MiniGrid\u001b\\MiniGrid\u001b]8;;\u001b\\ and \u001b]8;;https://github.com/Farama-Foundation/Gymnasium-Robotics\u001b\\Gymnasium-Robotics\u001b]8;;\u001b\\, and all offline datasets in D4RL have been moved to \u001b]8;;https://github.com/Farama-Foundation/Minari\u001b\\Minari\u001b]8;;\u001b\\.\nThese new versions include large bug fixes, new versions of Python, and are where all new development will continue. Please upgrade these libraries as soon as you're able to do so.\nIf you'd like to read more about the story behind this switch, please check out \u001b]8;;https://farama.org/Announcing-Minari\u001b\\this blog post\u001b]8;;\u001b\\.\n<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead\n/usr/local/lib/python3.10/site-packages/gym/spaces/box.py:84: UserWarning: \u001b[33mWARN: Box bound precision lowered by casting to float32\u001b[0m\n  logger.warn(f\"Box bound precision lowered by casting to {self.dtype}\")\n\nload datafile:   0%|          | 0/8 [00:00<?, ?it/s]\nload datafile:  12%|\u2588\u258e        | 1/8 [00:00<00:01,  4.80it/s]\nload datafile:  38%|\u2588\u2588\u2588\u258a      | 3/8 [00:00<00:00,  5.04it/s]\nload datafile:  50%|\u2588\u2588\u2588\u2588\u2588     | 4/8 [00:00<00:00,  4.28it/s]\nload datafile:  62%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 5/8 [00:01<00:01,  2.51it/s]\nload datafile: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 8/8 [00:01<00:00,  4.82it/s]\n/usr/local/lib/python3.10/site-packages/gym/core.py:172: DeprecationWarning: \u001b[33mWARN: Function `env.seed(seed)` is marked as deprecated and will be removed in the future. Please use `env.reset(seed=seed) instead.\u001b[0m\n  deprecation(\n/usr/local/lib/python3.10/site-packages/gym/utils/seeding.py:38: DeprecationWarning: \u001b[33mWARN: Function `rng.randn(*size)` is marked as deprecated and will be removed in the future. Please use `rng.standard_normal(size)` instead.\u001b[0m\n  deprecation(\n"
+      }
     },
     {
       "kind": "module_d4rl",
@@ -6717,10 +6723,16 @@
         "/vol/runs/d4rl_large_out_high_s0/final_r25.json"
       ],
       "hours": 1.5,
-      "reserved_usd": 3.9,
+      "reserved_usd": 0.0632,
       "call_id": "fc-01M5FZXZAGE8T26NA0BSP4JVFR",
-      "state": "submitted",
-      "submitted_utc": "2026-10-21T19:45:08+00:00"
+      "state": "finished",
+      "submitted_utc": "2026-10-21T19:45:08+00:00",
+      "result": {
+        "exit": 0,
+        "seconds": 87.48081140565873,
+        "wall_seconds": 717.0558342933655,
+        "tail": "\nTarget Goal:  (32.379556755255464, 25.022902364840693)\nhwm {\"success_rate\": 0.65, \"path_efficiency_mean\": 1.6825913426368957, \"path_efficiency_median\": 1.658479671718683, \"subgoal_validity\": 0.7774279754779991, \"subgoal_support_dist_median_m\": 0.14986494183540344, \"subgoal_reached_in_episode\": 0.11389436716706229, \"subgoal_stride_m\": 2.6780659959141873, \"handoff_frac\": 0.05062803129395982, \"ood_success_by_coverage\": {\"low\": 0.4222222222222222, \"mid\": 0.625, \"high\": 0.5476190476190477}, \"ood_episodes\": {\"low\": 45, \"mid\": 48, \"high\": 42}, \"ms_per_decision\": 1.2963817677477727, \"ms_per_step_low\": 0.2876888400737436}\nwrote /vol/runs/d4rl_large_out_high_s0/final_r25.json\nGym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.\nPlease upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.\nSee the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.\nWarning: All of online environments libraries in D4RL have been moved \u001b]8;;https://github.com/Farama-Foundation/Gymnasium\u001b\\Gymnasium\u001b]8;;\u001b\\, \u001b]8;;https://github.com/Farama-Foundation/MiniGrid\u001b\\MiniGrid\u001b]8;;\u001b\\ and \u001b]8;;https://github.com/Farama-Foundation/Gymnasium-Robotics\u001b\\Gymnasium-Robotics\u001b]8;;\u001b\\, and all offline datasets in D4RL have been moved to \u001b]8;;https://github.com/Farama-Foundation/Minari\u001b\\Minari\u001b]8;;\u001b\\.\nThese new versions include large bug fixes, new versions of Python, and are where all new development will continue. Please upgrade these libraries as soon as you're able to do so.\nIf you'd like to read more about the story behind this switch, please check out \u001b]8;;https://farama.org/Announcing-Minari\u001b\\this blog post\u001b]8;;\u001b\\.\n<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead\n/usr/local/lib/python3.10/site-packages/gym/spaces/box.py:84: UserWarning: \u001b[33mWARN: Box bound precision lowered by casting to float32\u001b[0m\n  logger.warn(f\"Box bound precision lowered by casting to {self.dtype}\")\n\nload datafile:   0%|          | 0/8 [00:00<?, ?it/s]\nload datafile:  12%|\u2588\u258e        | 1/8 [00:00<00:01,  4.32it/s]\nload datafile:  38%|\u2588\u2588\u2588\u258a      | 3/8 [00:00<00:01,  4.39it/s]\nload datafile:  50%|\u2588\u2588\u2588\u2588\u2588     | 4/8 [00:01<00:01,  3.72it/s]\nload datafile:  62%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 5/8 [00:01<00:01,  2.35it/s]\nload datafile: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 8/8 [00:01<00:00,  4.40it/s]\n/usr/local/lib/python3.10/site-packages/gym/core.py:172: DeprecationWarning: \u001b[33mWARN: Function `env.seed(seed)` is marked as deprecated and will be removed in the future. Please use `env.reset(seed=seed) instead.\u001b[0m\n  deprecation(\n/usr/local/lib/python3.10/site-packages/gym/utils/seeding.py:38: DeprecationWarning: \u001b[33mWARN: Function `rng.randn(*size)` is marked as deprecated and will be removed in the future. Please use `rng.standard_normal(size)` instead.\u001b[0m\n  deprecation(\n"
+      }
     },
     {
       "kind": "module_d4rl",
@@ -6735,10 +6747,16 @@
         "/vol/runs/d4rl_large_out_high_s1/final_r1.json"
       ],
       "hours": 1.5,
-      "reserved_usd": 3.9,
+      "reserved_usd": 0.0742,
       "call_id": "fc-01M5FZY00Z4H88YE021ASNDCA4",
-      "state": "submitted",
-      "submitted_utc": "2026-10-21T19:45:09+00:00"
+      "state": "finished",
+      "submitted_utc": "2026-10-21T19:45:09+00:00",
+      "result": {
+        "exit": 0,
+        "seconds": 102.75155284023286,
+        "wall_seconds": 842.2258434295654,
+        "tail": ":  (33.26284074584019, 25.097725746937975)\nhwm {\"success_rate\": 0.74, \"path_efficiency_mean\": 1.4046463405304628, \"path_efficiency_median\": 1.4029448354625988, \"subgoal_validity\": 0.848199232192925, \"subgoal_support_dist_median_m\": 0.11918766796588898, \"subgoal_reached_in_episode\": 0.04437297523005497, \"subgoal_stride_m\": 2.968733232414173, \"handoff_frac\": 0.08081835915670338, \"ood_success_by_coverage\": {\"low\": 0.4222222222222222, \"mid\": 0.6666666666666666, \"high\": 0.42857142857142855}, \"ood_episodes\": {\"low\": 45, \"mid\": 48, \"high\": 42}, \"ms_per_decision\": 0.6869324841313332, \"ms_per_step_low\": 0.20420690983062037}\nwrote /vol/runs/d4rl_large_out_high_s1/final_r1.json\nGym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.\nPlease upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.\nSee the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.\nWarning: All of online environments libraries in D4RL have been moved \u001b]8;;https://github.com/Farama-Foundation/Gymnasium\u001b\\Gymnasium\u001b]8;;\u001b\\, \u001b]8;;https://github.com/Farama-Foundation/MiniGrid\u001b\\MiniGrid\u001b]8;;\u001b\\ and \u001b]8;;https://github.com/Farama-Foundation/Gymnasium-Robotics\u001b\\Gymnasium-Robotics\u001b]8;;\u001b\\, and all offline datasets in D4RL have been moved to \u001b]8;;https://github.com/Farama-Foundation/Minari\u001b\\Minari\u001b]8;;\u001b\\.\nThese new versions include large bug fixes, new versions of Python, and are where all new development will continue. Please upgrade these libraries as soon as you're able to do so.\nIf you'd like to read more about the story behind this switch, please check out \u001b]8;;https://farama.org/Announcing-Minari\u001b\\this blog post\u001b]8;;\u001b\\.\n<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead\n/usr/local/lib/python3.10/site-packages/gym/spaces/box.py:84: UserWarning: \u001b[33mWARN: Box bound precision lowered by casting to float32\u001b[0m\n  logger.warn(f\"Box bound precision lowered by casting to {self.dtype}\")\n\nload datafile:   0%|          | 0/8 [00:00<?, ?it/s]\nload datafile:  12%|\u2588\u258e        | 1/8 [00:00<00:01,  5.06it/s]\nload datafile:  38%|\u2588\u2588\u2588\u258a      | 3/8 [00:00<00:00,  5.28it/s]\nload datafile:  50%|\u2588\u2588\u2588\u2588\u2588     | 4/8 [00:00<00:00,  4.37it/s]\nload datafile:  62%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 5/8 [00:01<00:01,  2.65it/s]\nload datafile: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 8/8 [00:01<00:00,  5.04it/s]\n/usr/local/lib/python3.10/site-packages/gym/core.py:172: DeprecationWarning: \u001b[33mWARN: Function `env.seed(seed)` is marked as deprecated and will be removed in the future. Please use `env.reset(seed=seed) instead.\u001b[0m\n  deprecation(\n/usr/local/lib/python3.10/site-packages/gym/utils/seeding.py:38: DeprecationWarning: \u001b[33mWARN: Function `rng.randn(*size)` is marked as deprecated and will be removed in the future. Please use `rng.standard_normal(size)` instead.\u001b[0m\n  deprecation(\n"
+      }
     },
     {
       "kind": "module_d4rl",
@@ -6753,10 +6771,16 @@
         "/vol/runs/d4rl_large_out_high_s1/final_r25.json"
       ],
       "hours": 1.5,
-      "reserved_usd": 3.9,
+      "reserved_usd": 0.0631,
       "call_id": "fc-01M5FZY0T8Y1SXTNC2QVDCPX52",
-      "state": "submitted",
-      "submitted_utc": "2026-10-21T19:45:10+00:00"
+      "state": "finished",
+      "submitted_utc": "2026-10-21T19:45:10+00:00",
+      "result": {
+        "exit": 0,
+        "seconds": 87.38790961265565,
+        "wall_seconds": 716.2943460941315,
+        "tail": "al:  (33.02879628235075, 25.155624720272495)\nhwm {\"success_rate\": 0.72, \"path_efficiency_mean\": 1.6369834977465356, \"path_efficiency_median\": 1.596591452775205, \"subgoal_validity\": 0.8683908842705083, \"subgoal_support_dist_median_m\": 0.12695403397083282, \"subgoal_reached_in_episode\": 0.11903394030960873, \"subgoal_stride_m\": 2.678989572323679, \"handoff_frac\": 0.05881919078388523, \"ood_success_by_coverage\": {\"low\": 0.4222222222222222, \"mid\": 0.6666666666666666, \"high\": 0.5714285714285714}, \"ood_episodes\": {\"low\": 45, \"mid\": 48, \"high\": 42}, \"ms_per_decision\": 1.19219542594378, \"ms_per_step_low\": 0.29854882388817394}\nwrote /vol/runs/d4rl_large_out_high_s1/final_r25.json\nGym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.\nPlease upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.\nSee the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.\nWarning: All of online environments libraries in D4RL have been moved \u001b]8;;https://github.com/Farama-Foundation/Gymnasium\u001b\\Gymnasium\u001b]8;;\u001b\\, \u001b]8;;https://github.com/Farama-Foundation/MiniGrid\u001b\\MiniGrid\u001b]8;;\u001b\\ and \u001b]8;;https://github.com/Farama-Foundation/Gymnasium-Robotics\u001b\\Gymnasium-Robotics\u001b]8;;\u001b\\, and all offline datasets in D4RL have been moved to \u001b]8;;https://github.com/Farama-Foundation/Minari\u001b\\Minari\u001b]8;;\u001b\\.\nThese new versions include large bug fixes, new versions of Python, and are where all new development will continue. Please upgrade these libraries as soon as you're able to do so.\nIf you'd like to read more about the story behind this switch, please check out \u001b]8;;https://farama.org/Announcing-Minari\u001b\\this blog post\u001b]8;;\u001b\\.\n<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead\n/usr/local/lib/python3.10/site-packages/gym/spaces/box.py:84: UserWarning: \u001b[33mWARN: Box bound precision lowered by casting to float32\u001b[0m\n  logger.warn(f\"Box bound precision lowered by casting to {self.dtype}\")\n\nload datafile:   0%|          | 0/8 [00:00<?, ?it/s]\nload datafile:  12%|\u2588\u258e        | 1/8 [00:00<00:01,  3.82it/s]\nload datafile:  38%|\u2588\u2588\u2588\u258a      | 3/8 [00:00<00:01,  4.29it/s]\nload datafile:  50%|\u2588\u2588\u2588\u2588\u2588     | 4/8 [00:01<00:01,  3.65it/s]\nload datafile:  62%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 5/8 [00:01<00:01,  2.33it/s]\nload datafile: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 8/8 [00:01<00:00,  4.34it/s]\n/usr/local/lib/python3.10/site-packages/gym/core.py:172: DeprecationWarning: \u001b[33mWARN: Function `env.seed(seed)` is marked as deprecated and will be removed in the future. Please use `env.reset(seed=seed) instead.\u001b[0m\n  deprecation(\n/usr/local/lib/python3.10/site-packages/gym/utils/seeding.py:38: DeprecationWarning: \u001b[33mWARN: Function `rng.randn(*size)` is marked as deprecated and will be removed in the future. Please use `rng.standard_normal(size)` instead.\u001b[0m\n  deprecation(\n"
+      }
     },
     {
       "kind": "module_d4rl",
@@ -6771,10 +6795,16 @@
         "/vol/runs/d4rl_large_out_high_s2/final_r1.json"
       ],
       "hours": 1.5,
-      "reserved_usd": 3.9,
+      "reserved_usd": 0.0731,
       "call_id": "fc-01M5FZY1MZ0NX736CWVZM5G2EJ",
-      "state": "submitted",
-      "submitted_utc": "2026-10-21T19:45:11+00:00"
+      "state": "finished",
+      "submitted_utc": "2026-10-21T19:45:11+00:00",
+      "result": {
+        "exit": 0,
+        "seconds": 101.17604442882539,
+        "wall_seconds": 829.3118419647217,
+        "tail": "l:  (32.72054770158703, 24.652865572048825)\nhwm {\"success_rate\": 0.64, \"path_efficiency_mean\": 1.392799477624677, \"path_efficiency_median\": 1.3545856803046532, \"subgoal_validity\": 0.8757169203535305, \"subgoal_support_dist_median_m\": 0.1418135166168213, \"subgoal_reached_in_episode\": 0.0355084219877074, \"subgoal_stride_m\": 2.8175078276062266, \"handoff_frac\": 0.07247086597480688, \"ood_success_by_coverage\": {\"low\": 0.35555555555555557, \"mid\": 0.6666666666666666, \"high\": 0.5714285714285714}, \"ood_episodes\": {\"low\": 45, \"mid\": 48, \"high\": 42}, \"ms_per_decision\": 0.6507584002395654, \"ms_per_step_low\": 0.18872755927652712}\nwrote /vol/runs/d4rl_large_out_high_s2/final_r1.json\nGym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.\nPlease upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.\nSee the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.\nWarning: All of online environments libraries in D4RL have been moved \u001b]8;;https://github.com/Farama-Foundation/Gymnasium\u001b\\Gymnasium\u001b]8;;\u001b\\, \u001b]8;;https://github.com/Farama-Foundation/MiniGrid\u001b\\MiniGrid\u001b]8;;\u001b\\ and \u001b]8;;https://github.com/Farama-Foundation/Gymnasium-Robotics\u001b\\Gymnasium-Robotics\u001b]8;;\u001b\\, and all offline datasets in D4RL have been moved to \u001b]8;;https://github.com/Farama-Foundation/Minari\u001b\\Minari\u001b]8;;\u001b\\.\nThese new versions include large bug fixes, new versions of Python, and are where all new development will continue. Please upgrade these libraries as soon as you're able to do so.\nIf you'd like to read more about the story behind this switch, please check out \u001b]8;;https://farama.org/Announcing-Minari\u001b\\this blog post\u001b]8;;\u001b\\.\n<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead\n/usr/local/lib/python3.10/site-packages/gym/spaces/box.py:84: UserWarning: \u001b[33mWARN: Box bound precision lowered by casting to float32\u001b[0m\n  logger.warn(f\"Box bound precision lowered by casting to {self.dtype}\")\n\nload datafile:   0%|          | 0/8 [00:00<?, ?it/s]\nload datafile:  12%|\u2588\u258e        | 1/8 [00:00<00:01,  5.14it/s]\nload datafile:  38%|\u2588\u2588\u2588\u258a      | 3/8 [00:00<00:00,  5.35it/s]\nload datafile:  50%|\u2588\u2588\u2588\u2588\u2588     | 4/8 [00:00<00:00,  4.35it/s]\nload datafile:  62%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 5/8 [00:01<00:01,  2.70it/s]\nload datafile: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 8/8 [00:01<00:00,  5.11it/s]\n/usr/local/lib/python3.10/site-packages/gym/core.py:172: DeprecationWarning: \u001b[33mWARN: Function `env.seed(seed)` is marked as deprecated and will be removed in the future. Please use `env.reset(seed=seed) instead.\u001b[0m\n  deprecation(\n/usr/local/lib/python3.10/site-packages/gym/utils/seeding.py:38: DeprecationWarning: \u001b[33mWARN: Function `rng.randn(*size)` is marked as deprecated and will be removed in the future. Please use `rng.standard_normal(size)` instead.\u001b[0m\n  deprecation(\n"
+      }
     },
     {
       "kind": "module_d4rl",
@@ -6789,10 +6819,16 @@
         "/vol/runs/d4rl_large_out_high_s2/final_r25.json"
       ],
       "hours": 1.5,
-      "reserved_usd": 3.9,
+      "reserved_usd": 0.0643,
       "call_id": "fc-01M5FZY2H1EWCKTWNVQ5QZ5G8R",
-      "state": "submitted",
-      "submitted_utc": "2026-10-21T19:45:12+00:00"
+      "state": "finished",
+      "submitted_utc": "2026-10-21T19:45:12+00:00",
+      "result": {
+        "exit": 0,
+        "seconds": 89.08082482719422,
+        "wall_seconds": 730.1706962585449,
+        "tail": " (32.77715329548077, 24.821349305479565)\nhwm {\"success_rate\": 0.61, \"path_efficiency_mean\": 1.5900699613539853, \"path_efficiency_median\": 1.5531004120116796, \"subgoal_validity\": 0.7724614098014106, \"subgoal_support_dist_median_m\": 0.16355907917022705, \"subgoal_reached_in_episode\": 0.09147031337255795, \"subgoal_stride_m\": 2.6548120146943215, \"handoff_frac\": 0.04243782523181883, \"ood_success_by_coverage\": {\"low\": 0.35555555555555557, \"mid\": 0.6458333333333334, \"high\": 0.5952380952380952}, \"ood_episodes\": {\"low\": 45, \"mid\": 48, \"high\": 42}, \"ms_per_decision\": 1.5689707068986163, \"ms_per_step_low\": 0.3260087918193856}\nwrote /vol/runs/d4rl_large_out_high_s2/final_r25.json\nGym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.\nPlease upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.\nSee the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.\nWarning: All of online environments libraries in D4RL have been moved \u001b]8;;https://github.com/Farama-Foundation/Gymnasium\u001b\\Gymnasium\u001b]8;;\u001b\\, \u001b]8;;https://github.com/Farama-Foundation/MiniGrid\u001b\\MiniGrid\u001b]8;;\u001b\\ and \u001b]8;;https://github.com/Farama-Foundation/Gymnasium-Robotics\u001b\\Gymnasium-Robotics\u001b]8;;\u001b\\, and all offline datasets in D4RL have been moved to \u001b]8;;https://github.com/Farama-Foundation/Minari\u001b\\Minari\u001b]8;;\u001b\\.\nThese new versions include large bug fixes, new versions of Python, and are where all new development will continue. Please upgrade these libraries as soon as you're able to do so.\nIf you'd like to read more about the story behind this switch, please check out \u001b]8;;https://farama.org/Announcing-Minari\u001b\\this blog post\u001b]8;;\u001b\\.\n<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead\n/usr/local/lib/python3.10/site-packages/gym/spaces/box.py:84: UserWarning: \u001b[33mWARN: Box bound precision lowered by casting to float32\u001b[0m\n  logger.warn(f\"Box bound precision lowered by casting to {self.dtype}\")\n\nload datafile:   0%|          | 0/8 [00:00<?, ?it/s]\nload datafile:  12%|\u2588\u258e        | 1/8 [00:00<00:01,  4.43it/s]\nload datafile:  38%|\u2588\u2588\u2588\u258a      | 3/8 [00:00<00:01,  4.48it/s]\nload datafile:  50%|\u2588\u2588\u2588\u2588\u2588     | 4/8 [00:01<00:01,  3.68it/s]\nload datafile:  62%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 5/8 [00:01<00:01,  2.30it/s]\nload datafile: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 8/8 [00:01<00:00,  4.35it/s]\n/usr/local/lib/python3.10/site-packages/gym/core.py:172: DeprecationWarning: \u001b[33mWARN: Function `env.seed(seed)` is marked as deprecated and will be removed in the future. Please use `env.reset(seed=seed) instead.\u001b[0m\n  deprecation(\n/usr/local/lib/python3.10/site-packages/gym/utils/seeding.py:38: DeprecationWarning: \u001b[33mWARN: Function `rng.randn(*size)` is marked as deprecated and will be removed in the future. Please use `rng.standard_normal(size)` instead.\u001b[0m\n  deprecation(\n"
+      }
     },
     {
       "kind": "module",
