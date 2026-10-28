@@ -1,0 +1,583 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{fontspec}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\Lc}{\mathcal{L}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\verify}[1]{\textcolor{red!70!black}{[\textbf{VERIFY:} #1]}}
+\newcommand{\finding}[1]{\textcolor{blue!60!black}{\textbf{Audit finding.} #1}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\sg}{\operatorname{sg}}
+\newcommand{\nrm}{\operatorname{nrm}}
+
+\title{A Unified Component-Level Framework for Hierarchical World Models:\\
+Mathematical Specifications and Controlled Comparisons of Director, HWM, and HIQL}
+\author{Draft specification, prepared after the meeting with Prof.\ Anqi Wu on October 27, 2026}
+\date{Code audited: \code{github.com/AkhilNam/hwm-director-antmaze}, branch \code{main}, commit \code{60c412d}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document specifies, in one notation, exactly what the repository implements. It is written from the
+code, not from the original papers. It covers our offline Director, our offline HWM, and official HIQL
+(OGBench commit \code{a977253}), which we currently run only as an external reference. For every component
+it states (i) the equation, (ii) the code location, (iii) whether the component is on the
+\emph{test-time control path}, in the \emph{training signal} only, or used only as a \emph{diagnostic}, and
+(iv) how it differs from the original method. Section~\ref{sec:audit} lists every difference between the three
+methods found in the audit. Section~\ref{sec:spectrum} uses that list to define spectra of intermediate models
+in which neighbouring models differ in exactly one component. Statements marked \verify{\dots} could not be
+confirmed from this repository alone. They must be checked before they are presented as fact.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%======================================================================
+\section{Motivation and research questions}
+%======================================================================
+
+The current experiments compare two complete systems. On D4RL \code{antmaze-large-diverse-v2}, with the
+subgoal held for $K{=}25$ steps, our Director reaches $77\%$ success and our HWM $66\%$. HWM's median
+position error 8 high-level steps ahead is $1.68$\,m, against Director's $3.25$\,m. The two systems differ in
+several components at once, so this comparison cannot say \emph{which} modeling choice causes either
+difference. The purpose of the unified framework is to make components interchangeable, so that one
+component can be changed at a time.
+
+The audit in Section~\ref{sec:audit} changes how the existing numbers should be read. The most important
+point is this: in the current code, \textbf{Director's implicit high-level model
+$(f_L,\pi_L)^{(K)}$ is not on Director's control path at all}. It is computed only by the prediction-error metric
+(and by an optional planning term that is switched off). The ``Director prediction error'' is therefore a
+property of the \emph{shared} low level, not of the Director manager. This is visible in the results: it has
+zero variance across the three high-level seeds. The prediction-versus-control contrast
+is consequently not a contrast between two world models that are each used for control. See
+Section~\ref{sec:results}.
+
+\paragraph{Research questions.}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=*]
+\item \textbf{Subgoal parameterization.} Does it matter whether the high level emits a free latent goal, a
+point constrained to the goal manifold $\{\phi(x)\}$, or a command that a model maps to a predicted state?
+\item \textbf{Explicit coarse model.} Holding the subgoal parameterization fixed, does routing the subgoal
+through a prediction-trained $f_H$ change subgoal quality, reachability, or success?
+\item \textbf{Command semantics.} Does it matter whether the command $u$ encodes an action sequence or a
+state displacement?
+\item \textbf{High-level objective.} How much of any difference comes from the actor's loss (likelihood versus
+squared error in goal space) and not from the architecture?
+\item \textbf{Goal representation and execution protocol (HIQL axis).} How much of the gap to HIQL comes from
+HIQL's state-relative goal representation $\phi([s;g])$, its fixed-offset low-level goals, and per-step
+re-planning? These three are coupled (Section~\ref{sec:coupling}).
+\item \textbf{Memory.} Does a recurrent encoder $E(o_{\le t},a_{<t})$ help over the current feedforward
+$E(o_t)$? On state-based AntMaze the observation is close to Markov, so we predict a small effect. A larger
+effect is plausible with noisy top-view position estimates.
+\item \textbf{Prediction versus control.} When does lower long-horizon prediction error turn into better subgoals
+and higher success, and when does it not?
+\end{enumerate}
+
+%======================================================================
+\section{Common problem formulation}
+%======================================================================
+
+\paragraph{Environment and data.} D4RL AntMaze \code{antmaze-\{umaze,medium-diverse,large-diverse\}-v2}. The raw
+observation is
+\begin{equation}
+o_t = (x_t, y_t, q_t^{3:15}, \dot q_t) \in \R^{29},
+\end{equation}
+which is the ant's planar position, the remaining 13 joint positions, and 14 joint velocities. Primitive actions are
+$a_t\in[-1,1]^8$. The task goal $g^*\in\R^2$ is a target position. Success means coming within $0.5$\,m of $g^*$
+at any step before the time limit $T_{\max}$, where $T_{\max}$ is $700$ for UMaze and $1000$ for Medium/Large. The
+D4RL sparse reward is used only for this test.
+
+The offline dataset $\D$ is the D4RL dataset, about $10^6$ transitions per maze. It is split into episodes at
+\code{timeouts} $\lor$ \code{terminals} (\code{d4rl\_support.py:episodes\_from\_d4rl}). A fixed $5\%$ of episodes
+is held out (\code{split\_seed}$=0$) for diagnostics. There is \textbf{no simulator interaction during training}.
+The simulator is used only for evaluation and for the restored-state worker test. All episodes are concatenated.
+For a flat index $i$, $e(i)$ is the index of the last state of $i$'s episode, so relabeled goals never cross
+episode boundaries.
+
+\paragraph{Notation.}
+\begin{longtable}{@{}p{0.2\textwidth}p{0.74\textwidth}@{}}
+\toprule
+$o_t$ & raw 29-D observation \\
+$s_t=E(o_t)$ & state used by every network (Section~\ref{sec:E}) \\
+$G(\cdot)$ & goal-input selector: $G(o)=(x,y)$ (config \code{goal\_input='xy'}) \\
+$z=\phi(\cdot)\in\sqrt{10}\,\mathbb{S}^9$ & learned latent goal \\
+$z(s) := \phi(G(E^{-1}(s)))$ & latent goal of a normalized state \\
+$z^* = \phi(g^*)$ & latent task goal \\
+$K=25$ & high-level period and low-level subgoal horizon \\
+$\tau$, $t_\tau=\tau K$, $h_\tau=s_{t_\tau}$ & high-level index, decision time, high-level state (Anqi's Eq.~2) \\
+$u_\tau$ & high-level command \\
+$g_\tau=\Gamma(h_\tau,u_\tau)$ & latent subgoal passed to the worker \\
+$\gamma$ & discount: $0.99$ (UMaze), $0.995$ (Medium, Large; the reported runs) \\
+$\sg(\cdot)$ & stop-gradient. $\bar f$ is a module called with frozen parameters, so gradients reach its inputs but not its weights (\code{losses.frozen}) \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Assumptions.} (A1) The state is close to Markov, so $E$ ignores history. (A2) The goal is position only, and
+any state with the right $(x,y)$ satisfies the task. (A3) The relabeled reward treats ``goal reached'' as index
+equality, $i=j$, not as distance (Section~\ref{sec:V}). (A4) All learning is offline from $\D$.
+
+%======================================================================
+\section{General unified architecture}\label{sec:arch}
+%======================================================================
+
+Anqi's framework defines $\mathcal{M}_{\rm hier}=(\pi_H,f_H,\pi_L,f_L)$ (her Eq.~17) and the full algorithm
+$\mathcal{A}_{\rm hier}=(E,\rho,\pi_H,f_H,\pi_L,f_L,r_H,r_L,V_H,V_L,\Lc,\D)$ (her Eq.~18). Fully specifying what
+the code does takes two more explicit components: the goal encoder $\phi$ and the subgoal map $\Gamma$. It also
+needs an \textbf{execution protocol} $X$, because the evaluation rules (hold period, re-planning, near-goal handoff)
+measurably change success:
+\begin{equation}
+\mathcal{A}=\big(E,\ \rho,\ \phi,\ V_H,\ V_L,\ \pi_H,\ \pi_L,\ f_H,\ f_L,\ \Gamma,\ \Lc,\ \D,\ X\big).
+\end{equation}
+Rewards $r_H,r_L$ are absorbed into $V$ and $\Lc$, because all of our rewards are hindsight-relabeled goal-reaching rewards.
+
+\paragraph{Information flow at test time.}
+\begin{align}
+u_\tau &\sim \pi_H(\cdot\mid h_\tau, z^*), &
+g_\tau &= \Gamma(h_\tau,u_\tau), &
+a_t &= \pi_L(s_t,\tilde g_t), \quad t\in[t_\tau, t_\tau+P),
+\end{align}
+where $P$ is the re-planning period ($P{=}K$ is ``hold'', $P{=}1$ is ``re-pick every step''), and $\tilde g_t$ is either
+$g_\tau$ or $z^*$ under the handoff rule (Section~\ref{sec:X}).
+
+\paragraph{Role of each component.} The audit uses three roles:
+\begin{itemize}[leftmargin=*]
+\item \textbf{C (control path):} evaluated at test time to choose actions.
+\item \textbf{T (training signal):} shapes another component's training but is not evaluated at test time.
+\item \textbf{M (measurement):} used only by diagnostics.
+\end{itemize}
+A component that is only T or M \emph{cannot} affect success except through the components it trains. Keeping
+this distinction explicit is the main protection against attributing success to the wrong component.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+Component & Director (ours) & HWM (ours) & HIQL (official) & Code \\\midrule
+$E$ & C & C & C (identity) & \code{SharedLowLevel.encode} \\
+$\phi$ & C, T & C, T & C, T & \code{GoalEncoder} \\
+$V$ & T, C (handoff) & T, C (handoff) & T & \code{Value} \\
+$\pi_L$ & C & C & C & \code{SharedLowLevel.worker} \\
+$f_L$ & \textbf{M only} & unused & absent & \code{SharedLowLevel.low\_dynamics} \\
+$\pi_H$ & C & C & C & \code{Director.manager}, \code{HWM.actor} \\
+$f_H$ & \textbf{M only} ($(f_L,\pi_L)^K$) & C, T & absent & \code{Director/HWM.high\_transition} \\
+$q$ (command enc.) & --- & T & --- & \code{HWM.command\_encoder} \\
+$\Gamma$ & C (identity) & C ($\phi\!\circ\! G\!\circ\! E^{-1}\!\circ\! f_H$) & C (identity) & \code{subgoal()} \\
+xy probe & M & M & --- & \code{SharedLowLevel.xy\_probe} \\\bottomrule
+\end{tabular}
+\caption{Roles of the components with the reported configuration (\code{plan\_weight}$=0$).}\label{tab:roles}
+\end{table}
+
+%======================================================================
+\section{Shared low-level implementation}\label{sec:low}
+%======================================================================
+Director and HWM share one set of low-level weights. This is Stage 1 (\code{--stage low}), trained once per maze
+and then frozen. All three high-level seeds per maze load the \emph{same} Stage-1 checkpoint (step 300k).
+
+\subsection{State standardization $E$}\label{sec:E}
+\begin{equation}
+s_t = E(o_t) = (o_t-\mu_\D)\oslash\sigma_\D,\qquad \sigma_\D=\max(\mathrm{std}_\D(o),10^{-2}),
+\end{equation}
+with per-dimension mean and standard deviation over the training states (\code{OfflineData.\_\_init\_\_}). $E$ has no
+parameters to learn. It is stored as buffers and reused unchanged in Stage 2. $\rho$ is ``fixed state
+standardization'' (Anqi's Eq.~26, the state-estimator case). In \code{--obs topview} mode, $(x,y)$ is replaced by a CNN
+estimate from a $64\times64$ render. That mode is implemented but not used in any reported result.
+
+\subsection{Goal encoder $\phi$}\label{sec:phi}
+\begin{equation}
+\phi(x) = \sqrt{10}\,\frac{\psi(x)}{\|\psi(x)\|_2},\qquad \psi:\R^2\to\R^{10},
+\end{equation}
+where $\psi$ is a 3$\times$512 MLP with LayerNorm and GELU (\code{GoalEncoder}). $\phi$ takes \emph{only the goal's
+position}. It does not depend on the current state. $\phi$ is trained only through the value loss
+(Section~\ref{sec:V}). Every other use applies \code{no\_grad} or frozen parameters.
+
+\subsection{Goal-conditioned value $V$ (action-free IQL, HIQL's GCIVL)}\label{sec:V}
+Two heads, $V_k(s,z)$ for $k\in\{1,2\}$, are 3$\times$512 MLPs with LayerNorm on $[s;z]$. The prediction is
+$V=\tfrac12(V_1+V_2)$. The target network $\bar V_k$ is a Polyak average with $\tau=0.005$, updated every step. The
+target network has \emph{no separate copy of $\phi$}: targets use $\sg(\phi(\cdot))$ from the online encoder.
+
+\paragraph{Value goal relabeling} (\code{OfflineData.\_value\_goals}). For a sampled transition index $i$:
+\begin{equation}
+j=\begin{cases} i & \text{w.p. } 0.2,\\ \min(i+\Delta,\,e(i)),\ \ \Delta\sim\mathrm{Geom}(1-\gamma) & \text{w.p. } 0.5,\\ j\sim\mathrm{Unif}\{0,\dots,N-1\} & \text{w.p. } 0.3,\end{cases}
+\qquad r=\mathbb{1}[i=j]-1,\quad m=1-\mathbb{1}[i=j].
+\end{equation}
+\paragraph{Loss} (\code{losses.value\_loss}). With $z_j=\phi(G(o_j))$ and $\bar z_j=\sg(z_j)$:
+\begin{align}
+A &= r+\gamma m\min_k \bar V_k(s_{i+1},\bar z_j) - \tfrac12\textstyle\sum_k \bar V_k(s_i,\bar z_j),\\
+\Lc_V &= \textstyle\sum_{k=1}^2 \E\big[\,|\kappa-\mathbb{1}[A<0]|\,\big(r+\gamma m\bar V_k(s_{i+1},\bar z_j)-V_k(s_i,z_j)\big)^2\big],\quad \kappa=0.7.
+\end{align}
+The expectile side is chosen by the shared advantage $A$, not by each head's residual (HIQL's convention).
+
+\subsection{Worker $\pi_L$ (AWR)}\label{sec:worker}
+The worker is a Gaussian with mean $\mu_L(s,g)$ (3$\times$512 MLP, no LayerNorm) and a learned, state-independent log-std
+$\theta_L\in\R^8$, clamped to $[-5,2]$. The low-level goal is a future state at a \emph{uniform} offset:
+\begin{equation}
+\ell=\min(i+k,\,e(i)),\quad k\sim\mathrm{Unif}\{1,\dots,K\},\qquad g=\sg(\phi(G(o_\ell))).
+\end{equation}
+\begin{equation}
+A_L=V(s_{i+1},g)-V(s_i,g),\qquad w_L=\min(e^{\beta_L A_L},100),\ \beta_L=3,\qquad
+\Lc_{\pi_L}=-\E\big[w_L\log\mathcal{N}(a_i;\mu_L(s_i,g),\mathrm{diag}\,e^{2\theta_L})\big].
+\end{equation}
+$A_L$ uses the online $V$ under \code{no\_grad}. Actions at test time are $a=\clip(\mu_L(s,g),-1,1)$.
+The uniform offset is a deliberate departure from HIQL's fixed offset $k{=}K$: under hold execution the worker sees
+goals between $K$ and $1$ steps away.
+
+\subsection{One-step dynamics $f_L$}
+\begin{equation}
+f_L(s,a)=s+\mathrm{MLP}([s;a]),\qquad \Lc_{f_L}=\E\,\tfrac{1}{29}\|f_L(s_i,a_i)-s_{i+1}\|_2^2.
+\end{equation}
+\finding{$f_L$ is trained but used only by Director's implicit $f_H$ (Section~\ref{sec:director}). That model is evaluated
+only by the prediction metric and by the planning term, which is off. $f_L$ never influences an action in any reported result.}
+
+\subsection{Diagnostic probe}
+$\hat x=\mathrm{MLP}_{2\text{-layer}}(\sg(z))$ is trained to regress normalized $(x,y)$ from $z=\phi(G(o_\ell))$
+(\code{probe\_loss}). It is used only to turn latent subgoals into metres for the stride, miss, and subgoal-validity metrics.
+For subgoals off the manifold $\{\phi(x)\}$ the probe extrapolates (see Section~\ref{sec:results}).
+
+\subsection{Stage-1 procedure}
+\begin{equation}
+\Lc_{\rm low}=\Lc_V+\Lc_{\pi_L}+\Lc_{f_L}+\Lc_{\rm probe},
+\end{equation}
+optimized with one Adam ($3\!\times\!10^{-4}$), batch 1024 for every term, 300k steps. The value, worker, and $f_L$ terms share the transition indices $i$. Only their goals differ. In Stage 2, \code{agent.low.requires\_grad\_(False)} freezes all of these weights, and the
+target network is no longer updated.
+
+%======================================================================
+\section{High-level training data (shared by every high level)}\label{sec:highdata}
+%======================================================================
+In Stage 2, every high level consumes the \emph{same} batch and the \emph{same} weights in the same optimizer step.
+\begin{align}
+t&\sim\mathrm{Unif}\{t: t+K\le e(t)\},\\
+j^* &= \mathrm{round}\big((t+1)(1-U)+e(t)\,U\big),\ U\sim\mathrm{Unif}[0,1]\quad(\code{high\_goal\_sampling='traj\_uniform'}),\\
+z^*&=\phi(G(o_{j^*})),\qquad y=\phi(G(o_{t+K})),\\
+A_H&=V(s_{t+K},z^*)-V(s_t,z^*),\qquad w_H=\min(e^{\beta_H A_H},100),\ \beta_H=3.
+\end{align}
+The manager and the HWM actor both use $(s_t,z^*,y,w_H)$. Their parameters are disjoint. They are optimized by one Adam
+over the union, which is equivalent to separate optimizers because Adam is per-parameter.
+
+%======================================================================
+\section{Director configuration (ours)}\label{sec:director}
+%======================================================================
+\paragraph{Manager.} A Gaussian with mean $\mu_M(s,z^*)\in\R^{10}$ (3$\times$512) and a learned state-independent
+log-std $\theta_M\in\R^{10}$:
+\begin{equation}
+\Lc_{\rm Dir}=-\E\big[w_H\log\mathcal{N}(y;\mu_M(s_t,z^*),\mathrm{diag}\,e^{2\theta_M})\big]
+=\E\Big[w_H\textstyle\sum_d\Big(\frac{(y_d-\mu_{M,d})^2}{2e^{2\theta_{M,d}}}+\theta_{M,d}\Big)\Big]+\text{const}.
+\end{equation}
+\paragraph{Command and subgoal} (\code{Director.command}, \code{subgoal}):
+\begin{equation}
+u_\tau=\nrm(\mu_M(h_\tau,z^*)):=\sqrt{10}\,\frac{\mu_M}{\|\mu_M\|},\qquad g_\tau=\Gamma(h_\tau,u_\tau)=u_\tau.
+\end{equation}
+The normalization is applied at inference only, not inside $\Lc_{\rm Dir}$.
+\paragraph{Implicit high-level model} (\code{Director.high\_transition}, Anqi's Eq.~30):
+\begin{equation}
+f_H^{\rm Dir}(h,g)=s_K,\quad s_0=h,\quad s_{k+1}=f_L(s_k,\clip(\mu_L(s_k,g),-1,1)).
+\end{equation}
+\finding{With \code{plan\_weight}$=0$, $f_H^{\rm Dir}$ appears in no loss and in no test-time computation. Director's
+behaviour is fully determined by $(E,\phi,V_{\rm handoff},\pi_L,\mu_M,X)$. Its ``world model'' is only measured.}
+
+\paragraph{Optimal-solution view.} For fixed $\theta_M$, the minimizer of $\Lc_{\rm Dir}$ is the advantage-weighted
+conditional mean $\mu_M^\star(h,z^*)=\E_w[y\mid h,z^*]$, taken in $\R^{10}$. When the futures $y$ are multimodal, this mean lies
+strictly inside the sphere and possibly off the 2-D goal manifold $\mathcal{Z}=\{\phi(x):x\in\R^2\}$. Normalization projects
+it onto the sphere but not onto $\mathcal{Z}$, and the worker was trained only on goals in $\mathcal{Z}$.
+
+\paragraph{Differences from the original Director.} The original method (Hafner et al., 2022) uses an RSSM world model trained
+online from replay. It uses a discrete goal autoencoder: the manager selects categorical codes that are decoded to a target
+latent state. The worker's intrinsic reward is a similarity between the goal and the latent state, and the manager is rewarded
+with task return plus an exploration bonus. Both are trained by actor-critic in imagination. \verify{goal-code structure
+($8\times 8$ categoricals), $K{=}8$, the cosine-max worker reward, and the egocentric ant-maze setup, against the paper.}
+Ours keeps only the manager--worker interface. The latent is standardized state, not an RSSM. The goal space is $\phi(x,y)$
+trained by value learning, not an autoencoder. Training is offline AWR, not imagined actor-critic. The manager is trained
+by hindsight future-state regression, not task return. The world model is not used for learning. Our Director is best described
+as \textbf{an offline, HIQL-like instantiation of the Director interface}.
+
+%======================================================================
+\section{HWM configuration (ours)}\label{sec:hwm}
+%======================================================================
+\paragraph{Command encoder $q_\omega$} (\code{command\_type='actions'}). A 3$\times$512 MLP maps the flattened action window
+$a_{t:t+K-1}\in\R^{200}$ to $(m,\log\sigma)\in\R^{16}\times\R^{16}$, with $\log\sigma$ clamped to $[-5,2]$:
+\begin{equation}
+u=m+\sigma\odot\epsilon,\ \epsilon\sim\mathcal{N}(0,I).
+\end{equation}
+\paragraph{Explicit coarse model} (Anqi's Eq.~36):
+\begin{equation}
+f_H(h,u)=h+\mathrm{MLP}([h;u]),\qquad
+\Lc_{f_H}=\E\,\tfrac1{29}\|f_H(s_t,u)-s_{t+K}\|^2+\lambda\,\mathrm{KL}\big(\mathcal{N}(m,\sigma^2)\,\|\,\mathcal{N}(0,I)\big),\ \lambda=10^{-3}.
+\end{equation}
+$q_\omega$ and $f_H$ are trained jointly by this loss only (a conditional VAE whose decoder is $f_H$).
+\paragraph{Subgoal map} (Anqi's Eq.~37, with an explicit goal-encoding step):
+\begin{equation}
+\Gamma(h,u)=\phi\big(G(E^{-1}(f_H(h,u)))\big).
+\end{equation}
+\paragraph{High-level actor} (\code{hwm\_actor\_target='outcome'}). A Gaussian-policy network with mean
+$\mu_A(s,z^*)\in\R^{16}$. Only the mean is used. Its log-std is never trained in this mode.
+\begin{equation}
+\Lc_A=\E\Big[w_H\,\big\|\bar\phi\big(G(E^{-1}(\bar f_H(s_t,\mu_A(s_t,z^*))))\big)-y\big\|_2^2\Big],
+\end{equation}
+where $\bar f_H$ and $\bar\phi$ have frozen parameters, so $\Lc_A$ trains only $\mu_A$, and $f_H$ is trained only by $\Lc_{f_H}$.
+At test time $u_\tau=\mu_A(h_\tau,z^*)$ and $g_\tau=\Gamma(h_\tau,u_\tau)$.
+
+\paragraph{Optimal-solution view.} The minimizer of $\Lc_A$ is a weighted projection onto the manifold of predictable
+subgoals $\mathcal{Z}_H(h)=\{\Gamma(h,u):u\in\R^{16}\}\subseteq\mathcal{Z}$:
+\begin{equation}
+\Gamma(h,\mu_A^\star)=\arg\min_{z\in\mathcal{Z}_H(h)}\E_w\big[\|z-y\|^2\mid h,z^*\big].
+\end{equation}
+So the HWM subgoal \emph{always lies on the goal manifold} $\mathcal{Z}$, because it is $\phi$ of a predicted position. Director's does not.
+\finding{The two high levels regress onto the \emph{same target} $y$ with the \emph{same weights} $w_H$ and almost the same loss
+(a squared error in $\phi$-space; Director's is rescaled per dimension by $e^{-2\theta_M}$). They differ in (i) the output
+parameterization ($\R^{10}$ normalized vs.\ $\R^{16}$ through $\phi\circ G\circ E^{-1}\circ f_H$), (ii) whether the subgoal is
+constrained to $\mathcal{Z}$, (iii) whether a prediction-trained model sits in the path, (iv) command semantics, and
+(v) capacity: 0.55M vs.\ 1.76M high-level parameters. They are \textbf{not} a one-component difference.}
+
+\paragraph{Risk specific to the outcome objective.} Nothing ties $\mu_A$ to the posterior support of $q_\omega$, so the actor
+can choose commands for which $f_H$ was never trained. The only coverage outside the data comes from the weak KL prior
+($\lambda=10^{-3}$).
+
+\paragraph{History of the actor objective.} The first actor imitated $m$ (\code{hwm\_actor\_target='command'}):
+$\Lc=-\E[w_H\log\pi_A(\sg(m)\mid s_t,z^*)]$. On diverse data this averaged multimodal commands into short subgoals,
+giving about 4\% success on Large. The outcome objective raised this to 66--70\%. Because this change moved HWM's objective
+toward Director's, any statement about ``the effect of $f_H$'' is conditional on it.
+
+\paragraph{Differences from the original HWM.} In Anqi's framework (§6), HWM uses high-level MPC over macro-actions with
+$f_H$, and often low-level MPC with $f_L$. Ours replaces both with learned policies (her Eq.~43/54), shares Director's worker,
+and adds the outcome-space actor objective. The original method's training data, representation, and command definition
+should be documented separately and are not claimed here. \verify{which HWM paper, representation (JEPA-style?), and
+command definition the comparison should cite.}
+
+%======================================================================
+\section{HIQL (official OGBench implementation) in the same notation}\label{sec:hiql}
+%======================================================================
+The run used OGBench \code{impls/agents/hiql.py} at commit \code{a977253} with its default config, dumped in
+\code{runs/hiql\_d4rl\_*/meta.json}. Our driver is \code{scripts/hiql\_official/run.py}. It feeds the same D4RL episodes as raw
+29-D observations, with no standardization, no train/validation split, and \code{terminals} at episode ends.
+
+\paragraph{State-relative goal representation.} $\phi^{\rm HIQL}:\R^{58}\to\sqrt{10}\,\mathbb{S}^9$ is applied to
+$[o;o_g]$, the \emph{current} observation concatenated with the \emph{full} 29-D goal observation (3$\times$512 MLP, LayerNorm,
+length normalization). \verify{that the goal representation's input is $[o;o_g]$ (\code{GCEncoder(concat\_encoder=...)}), and that the target value network keeps its own copy of the representation.}
+\begin{equation}
+V^{\rm HIQL}(o,g)=V_\xi\big([o;\phi^{\rm HIQL}([o;o_g])]\big).
+\end{equation}
+\paragraph{Losses.} Value goal sampling, the reward, $\kappa$, ensemble, $\tau$, and $\Lc_V$ are as in Section~\ref{sec:V},
+with $\gamma=0.99$ and value hidden sizes 3$\times$512. The low-level goal is at a \emph{fixed} offset,
+$w=o_{\min(t+25,e(t))}$, and the low actor conditions on $\phi^{\rm HIQL}([o_t;w])$. The high actor $\pi_H(\cdot\mid[o_t;o_{g^*}])$
+regresses $\sg(\phi^{\rm HIQL}([o_t;o_{\min(t+K,e(t))}]))$ with the same $A_H$, $\beta=3$, and clip 100. Both actors use
+\code{const\_std=True}, a fixed unit std, so their log-likelihood is a plain weighted squared error.
+The representation is trained by the value loss only (\code{low\_actor\_rep\_grad=False}). All components are trained
+\emph{jointly} for $10^6$ steps (batch 1024, lr $3\!\times\!10^{-4}$).
+\paragraph{Execution.} At \emph{every} step, $g_t=\nrm(\mu_H([o_t;o_{g^*}]))$ and $a_t=\clip(\mu_L(o_t,g_t),-1,1)$. There is no hold
+and no handoff. The evaluation goal observation is $o_{g^*}=(g^*,\ q^{3:15}_{\rm init},\ \bm 0)$: the standing pose placed at the target.
+
+\paragraph{Results with the official code in our pipeline.} Medium: 82\%, 78\% (mean 80\%). Large: 88\%, 90\% (mean 89\%). Each
+is 2 seeds $\times$ 50 episodes at $10^6$ steps. The paper reports 86.8\% and 88.2\%.
+
+%======================================================================
+\section{Execution protocol $X$ and evaluation}\label{sec:X}
+%======================================================================
+\code{evaluate.run\_episode}. The same seeds (10000+$i$) are used for every method, with the fixed D4RL start-to-goal layout.
+\begin{itemize}[leftmargin=*]
+\item \textbf{Re-planning period} $P$: $P=K$ (``hold 25'', primary) or $P=1$ (``re-pick every step'', which is HIQL's protocol).
+\item \textbf{Near-goal handoff} (\code{handoff=1}): the worker receives $z^*$ instead of $g_\tau$ whenever
+\begin{equation}
+\|(x_t,y_t)-g^*\|<2.0\,\text{m}\quad\text{or}\quad V(s_t,z^*)>-\tfrac{1-\gamma^K}{1-\gamma}.
+\end{equation}
+This is identical for Director and HWM and absent in HIQL. It is a component of $X$, and it accounts for 12--21\% of steps
+(\code{handoff\_frac}). \verify{that the reported \code{full\_eval} runs used \code{handoff\_radius}$=2.0$ on UMaze and Medium:
+those training configs predate the field, so the radius was taken from the dataclass default at load time.}
+\item \textbf{Flat control} (\code{handoff=2}): the worker always gets $z^*$.
+\end{itemize}
+
+%======================================================================
+\section{Component audit: every difference found}\label{sec:audit}
+%======================================================================
+\begin{longtable}{@{}p{0.04\textwidth}p{0.2\textwidth}p{0.2\textwidth}p{0.2\textwidth}p{0.26\textwidth}@{}}
+\toprule
+\# & Axis & Director (ours) & HWM (ours) & HIQL (official) \\\midrule\endhead
+\multicolumn{5}{@{}l}{\emph{High level: Director vs.\ HWM (all else shared)}}\\
+D1 & Actor output space & $\R^{10}$, normalized at inference & $\R^{16}$ command & $\R^{10}$, normalized at inference \\
+D2 & Subgoal on goal manifold $\mathcal{Z}$ & no (sphere only) & yes ($\phi$ of a predicted state) & no (sphere only) \\
+D3 & Prediction-trained model in subgoal path & no & yes, $f_H$ & no \\
+D4 & Command semantics & $u=g$ & $u\approx q(a_{t:t+K})$ & $u=g$ \\
+D5 & Actor loss & Gaussian NLL, learned $\theta_M$ & unscaled weighted SE through frozen $f_H,\phi$ & Gaussian NLL, fixed std (= weighted SE) \\
+D6 & High-level parameters & 0.55M & 1.76M (actor + $q$ + $f_H$) & --- \\
+D7 & ms / decision (UMaze) & 0.33 & 0.85 & --- \\
+D8 & Uses own world model for control & no & yes (through $\Gamma$) & no world model \\
+\multicolumn{5}{@{}l}{\emph{Representation, low level, training: ours (shared) vs.\ HIQL}}\\
+H1 & Goal representation & $\phi(x,y)$, absolute & same & $\phi([o;o_g])$, state-relative, full goal \\
+H2 & High-actor goal input & $z^*=\phi(g^*)$ & same & raw $o_{g^*}$ (29-D) \\
+H3 & Low-level goal offset & $\mathrm{Unif}\{1..K\}$ & same & fixed $K$ \\
+H4 & Policy std & learned, state-independent & same & fixed 1 \\
+H5 & Observation normalization & standardized & same & raw \\
+H6 & Training schedule & Stage 1 300k, frozen, then Stage 2 300k (1M on Large) & same & joint 1M \\
+H7 & Discount & 0.99 / 0.995 / 0.995 (U/M/L) & same & 0.99 \\
+H8 & Target net's $\phi$ & online $\phi$, stop-grad & same & separate target copy \verify{} \\
+H9 & High samples near episode end & excluded ($t+K\le e$) & same & included, clipped \\
+H10 & Data & 95\% of episodes & same & 100\% \\
+H11 & $f_L$ & trained, measurement only & unused & none \\
+\multicolumn{5}{@{}l}{\emph{Execution protocol}}\\
+X1 & Re-planning & hold 25 (or every step) & same & every step \\
+X2 & Handoff & $V$ + 2\,m radius & same & none \\
+X3 & Eval goal input & $g^*$ (x,y) & same & standing pose at $g^*$ \\
+X4 & Eval budget & 3 high seeds $\times$ 100 ep., one low level & same & 2 seeds $\times$ 50 ep. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Coupled components}\label{sec:coupling}
+Some differences cannot be varied independently without breaking a method:
+\begin{itemize}[leftmargin=*]
+\item \textbf{H1 $\times$ X1.} HIQL's subgoal $\phi([o_t;w])$ is defined relative to the state at which it was computed. Holding
+it for 25 steps hands the worker a representation of a goal relative to a stale state. A state-relative representation therefore
+\emph{requires} per-step re-planning. Our absolute $\phi(x,y)$ is what makes holding meaningful.
+\item \textbf{H3 $\times$ X1.} Fixed-offset worker training matches per-step re-planning, where the goal is always about $K$ ahead.
+Uniform $1..K$ matches holding, where the goal comes closer.
+\item \textbf{D2 $\times$ D3.} Routing through $f_H$ \emph{implies} on-manifold subgoals, but on-manifold subgoals do not require
+$f_H$. This is why the spectrum below separates them.
+\end{itemize}
+
+%======================================================================
+\section{Reading the existing results under the audit}\label{sec:results}
+%======================================================================
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lcccc|cc@{}}\toprule
+& \multicolumn{2}{c}{Hold 25} & \multicolumn{2}{c|}{Re-pick each step} & \multicolumn{2}{c}{Median error, 8 high steps} \\
+Dataset & Director & HWM & Director & HWM & Director & HWM \\\midrule
+UMaze & 82\% & 83\% & 88\% & 85\% & 0.60\,m & 0.49\,m\\
+Medium & 74\% & 66\% & 72\% & 73\% & 1.62\,m & 0.93\,m\\
+Large & 77\% & 66\% & 70\% & 69\% & 3.25\,m & 1.68\,m\\\bottomrule
+\end{tabular}
+\caption{From \code{docs/FINAL\_TABLE\_D4RL.md}: 3 high-level seeds $\times$ 100 episodes, one shared low level per maze.}
+\end{table}
+
+\paragraph{1. The two prediction metrics measure different things.} \code{evaluate.prediction\_error} computes
+\begin{align}
+\text{Director:}\quad &\hat s_{m}=f_H^{\rm Dir}\big(\hat s_{m-1},\ \phi(G(o_{t+mK}))\big)\quad\text{(hindsight goal, } 25m \text{ compositions of } f_L\circ\pi_L),\\
+\text{HWM:}\quad &\hat s_{m}=f_H\big(\hat s_{m-1},\ m_\omega(a_{t+(m-1)K:t+mK})\big)\quad\text{(posterior command from recorded actions, } m \text{ compositions)},
+\end{align}
+with error $\|G(E^{-1}(\hat s_m))-G(o_{t+mK})\|$. Director's number depends only on $(f_L,\pi_L,\phi)$, which are shared and frozen.
+That is why it has zero variance across the three high-level seeds. It answers ``does the worker, run inside $f_L$, reach a goal
+it is given?''. HWM's number answers ``given the true future actions, where does the agent end up?''. HWM's model sees the
+actual actions; Director's sees only the destination. Neither metric uses the commands that the high-level actor
+\emph{chooses} at test time. So ``HWM predicts better but controls no better'' does not yet compare two models that are both used
+for control. Director never uses its model. Note also that the Director number is not bit-reproducible: on the same checkpoint,
+the two evaluation runs gave 1.71 vs.\ 1.62\,m on Medium and 3.17 vs.\ 3.25\,m on Large. \verify{the source of this
+nondeterminism (GPU kernels or device).}
+
+\paragraph{2. Subgoal validity uses the probe.} Subgoal positions come from the diagnostic decoder $\hat x(g)$, for HWM as well,
+although HWM's predicted position $G(E^{-1}(f_H))$ is available exactly. For Director's off-manifold subgoals the decoded position is
+an extrapolation.
+
+\paragraph{3. Success comparisons share confounds.} All high-level seeds share one low level, so low-level variance is not
+measured. On Medium/Large our methods use $\gamma=0.995$, while HIQL uses 0.99. The Large high level trains for 1M steps, against 300k
+on the other mazes. HIQL has no handoff. With 300 episodes per cell the binomial standard error is about 2.5 points, but
+the seed-level spread is larger (e.g.\ $\pm 4$--6).
+
+\paragraph{4. Defensible current claims.} (a) In this configuration, HWM's explicit $f_H$, given the true future actions, predicts
+200-step positions with about half the error of the shared worker run inside $f_L$. (b) Under hold-25 on Medium/Large, our
+Director outperforms our HWM. Under per-step re-planning they are tied. (c) Official HIQL beats both by 6--23 points on
+Medium/Large. None of these attributes the effect to a component.
+
+%======================================================================
+\section{Spectra of intermediate models}\label{sec:spectrum}
+%======================================================================
+\subsection{Director $\to$ HWM}
+Each model changes exactly one audit axis relative to the previous one. Everything in Sections~\ref{sec:low}--\ref{sec:highdata} and
+$X$ stays fixed, and every model trains on the same batches and weights.
+
+\begin{longtable}{@{}p{0.07\textwidth}p{0.25\textwidth}p{0.38\textwidth}p{0.22\textwidth}@{}}
+\toprule
+Model & Changed axis & Subgoal and loss & Code status \\\midrule
+$M_0$ & --- (Director) & $g=\nrm(\mu_M)$; $\Lc=-w_H\log\mathcal{N}(y;\mu_M,e^{2\theta_M})$ & exists \\
+$M_1$ & D5: objective & $g=\nrm(\mu_M)$; $\Lc=w_H\|\nrm(\mu_M)-y\|^2$ & new (small) \\
+$M_2$ & D2: on-manifold subgoal & $\hat s=h+\mathrm{MLP}(h,z^*)$; $g=\phi(G(E^{-1}(\hat s)))$; $\Lc=w_H\|g-y\|^2$ & new (small) \\
+$M_3$ & D3: separately prediction-trained $f_H$ & $u=\mu_A(h,z^*)$; $g=\Gamma(h,u)$; $f_H$ trained by $\Lc_{f_H}$ with $q(s_t,s_{t+K})$ & exists (\code{command\_type=displacement}) \\
+$M_4$ & D4: action-sequence command & as $M_3$ with $q(a_{t:t+K})$ (= HWM) & exists \\
+\bottomrule
+\end{longtable}
+\noindent\textbf{Capacity control.} D6 is a confound at every step that adds a network. For $M_2$ and $M_3$, add a width-matched
+variant with the same number of high-level parameters as $M_4$.
+
+\noindent\textbf{What each step isolates.} $M_0{\to}M_1$: the loss alone. $M_1{\to}M_2$: constraining subgoals to the goal manifold,
+the hypothesized mechanism for worker-executable subgoals. $M_2{\to}M_3$: whether the predicted state comes from a separately
+prediction-trained model, not from a network trained only for control. $M_3{\to}M_4$: what the command encodes.
+$M_3$ with the outcome objective has not been run. The earlier displacement-command result (about 25\% on Medium) used the
+command-imitation objective.
+
+\noindent\textbf{Order dependence.} A sequential path measures each effect conditional on the earlier changes. After the path, run
+the reverse path ($M_4\to M_0$, removing in reverse order) and a $2^2$ factorial on the two axes with the largest effects, to
+estimate interactions.
+
+\subsection{HIQL $\to$ our Director}
+\textbf{Precondition.} Re-implement HIQL inside the framework (\code{method=hiql}) and show that it matches the official code
+within noise ($\approx$80\%/89\%, $\ge$3 seeds). Only then can this path be attributed. Start from the configuration that works
+and move toward ours:
+\begin{longtable}{@{}p{0.07\textwidth}p{0.4\textwidth}p{0.45\textwidth}@{}}
+\toprule
+Model & Change & Notes \\\midrule
+$H_0$ & HIQL-internal & must reproduce the official code \\
+$H_1$ & H5 + H4 + H8 + H9 + H10: implementation details & expected small; grouped as one ``implementation details'' step, split up only if it moves success \\
+$H_2$ & H7: $\gamma=0.995$ (Medium/Large) & \\
+$H_3$ & H6: staged and frozen training, 300k/300k & tests whether joint training of the representation helps \\
+$H_4$ & H1 + H2: absolute $\phi(x,y)$ goal space & keeps per-step execution (coupling, Section~\ref{sec:coupling}) \\
+$H_5$ & H3: uniform $1..K$ low-level goals & \\
+$H_6$ & X1: hold 25 & meaningful only after $H_4$ \\
+$H_7$ & X2: handoff & $H_7$ = our Director, hold-25 \\
+\bottomrule
+\end{longtable}
+
+\subsection{Orthogonal axes (after the two spectra)}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Memory (Q6):} $E(o_t)$ vs.\ a GRU over $(o_{\le t},a_{<t})$, applied to the best spectrum endpoint. Control for capacity
+by also giving the feedforward model a window of the last $n$ observations. This separates ``memory'' from ``more inputs''.
+\item \textbf{Using $f_H$ for decisions:} \code{plan\_weight}$>0$ for both, including Director's $f_H^{\rm Dir}$. This is the only
+configuration in which Director's world model affects control.
+\item \textbf{Observation:} state vs.\ top-view ($\rho$ = state estimator), where memory is more likely to matter.
+\end{itemize}
+
+%======================================================================
+\section{Measurements per spectrum step}
+%======================================================================
+Success alone cannot explain an effect. Every model is evaluated on:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Success}, under both $X$ variants. $\ge$3 low-level seeds $\times$ 3 high-level seeds for key steps, reported with 95\% CIs.
+\item \textbf{Manifold residual} $r(g)=\min_x\|g-\phi(x)\|$, by grid search over the maze. Tests the D2 mechanism directly.
+\item \textbf{Closed-loop subgoal reachability}: the worker reaches the decoded subgoal within $K$ steps (exists). Plus the
+restored-state test on the \emph{chosen} subgoals, not only on dataset futures.
+\item \textbf{Subgoal progress}: true $V(s_{t+K},z^*)-V(s_t,z^*)$ after executing a chosen subgoal, and the geodesic distance gained.
+\item \textbf{Prediction with the actor's own commands}: $f_H(h,\mu_A(h,z^*))$ vs.\ the realized $s_{t+K}$ in closed loop. Report it for
+$f_H^{\rm Dir}$ with $\mu_M$ as well. This is the prediction error that matters for control.
+\item \textbf{Pure model error}: $f_L$ open-loop on recorded actions over $K$ and $mK$ steps, and $f_H$ with posterior commands (existing).
+These separate model error from controller error.
+\item \textbf{Failure taxonomy}: stuck (low displacement), wall contact, oscillation, and near-goal stall, with $V$ traces.
+\item \textbf{Cost}: parameters, ms per decision, and training time.
+\end{enumerate}
+
+%======================================================================
+\section{Required code changes (no new GPU runs until the spec is approved)}
+%======================================================================
+\begin{enumerate}[leftmargin=*]
+\item Replace the hard-coded \code{Director}/\code{HWM} pair with one \code{HighLevel} module assembled from
+config axes: \code{output\_space}$\in\{$\code{latent}, \code{state}, \code{command}$\}$, \code{f\_H}$\in\{$\code{none},
+\code{implicit}, \code{explicit}$\}$, \code{command\_type}, \code{actor\_loss}$\in\{$\code{nll}, \code{se}$\}$, and \code{width}. $M_0$--$M_4$ are presets.
+Train $N$ presets side by side on identical batches, as now.
+\item Add \code{method=hiql}: a state-relative $\phi([s;g])$, a fixed low-goal offset, fixed std, optional joint training,
+and per-step execution. Add a regression test against the official run.
+\item Fix the measurement issues in Section~\ref{sec:results}: exact HWM subgoal positions, closed-loop prediction with chosen
+commands, the manifold residual, and deterministic prediction metrics.
+\item Write the effective config, including defaults filled at load time, into every evaluation output.
+\end{enumerate}
+
+%======================================================================
+\section{Open questions for Prof.\ Wu}
+%======================================================================
+\begin{enumerate}[leftmargin=*]
+\item Is the order D5$\to$D2$\to$D3$\to$D4 acceptable, given that D2 (on-manifold subgoals) is our leading mechanistic hypothesis?
+\item Primary execution protocol: hold-$K$ (her Eq.~9--10) or per-step (HIQL)? The answer interacts with the goal representation (H1).
+\item Should the HWM endpoint keep the outcome-space objective, or should HWM be defined by the original command-imitation or MPC objective,
+with the outcome objective treated as one spectrum step?
+\item Is a separate low-level seed per run required for the main table (cost: one Stage-1 run per seed per maze)?
+\end{enumerate}
+
+\end{document}
