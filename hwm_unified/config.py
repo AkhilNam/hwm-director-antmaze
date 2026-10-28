@@ -1,8 +1,9 @@
-"""Experiment configuration shared by Director and HWM.
+"""Experiment configuration.
 
-Everything except the high-level choice (Director manager vs HWM actor +
-explicit f_H) is shared, so the two methods differ only in the variable the
-unified framework (Section 9) asks us to isolate.
+Every component is a config axis (docs/manuscript/unified_spec.tex, Section 10). The shared low level is set
+by the fields below; the high levels trained side by side are listed in `high_levels` and defined in
+model.HIGH_PRESETS. Defaults reproduce the original Director/HWM runs. `PRESETS` holds whole-algorithm
+settings, such as the internal HIQL.
 """
 from dataclasses import dataclass, asdict, field
 
@@ -34,6 +35,30 @@ class Config:
     # which matches the task goal g* exactly. 'full' uses the whole state.
     goal_input: str = 'xy'
     goal_dim: int = 10
+    # Goal representation (audit axis H1). 'absolute': z = phi(G(g)), independent of the current state.
+    # 'relative': z = phi([s; E(g)]) on the full goal state, as in HIQL. It is defined relative to the state where it
+    # was computed, so it needs per-step re-planning (spec Section 10.1). 'relative' requires goal_input='full'.
+    goal_rep: str = 'absolute'
+    # Full-state task goal at evaluation: the dataset 'mean' pose, or the ant's 'standing' reset pose at zero
+    # velocity (OGBench/HIQL). Only used when goal_input='full'.
+    goal_pose: str = 'mean'
+    # Standardize observations (H5). False makes E the identity, as in HIQL.
+    normalize_obs: bool = True
+    # Target value network's goal encoder (H8): 'online' uses sg(phi), as OGBench HIQL does (one shared goal_rep);
+    # 'copy' keeps a Polyak copy of phi (an ablation, not HIQL).
+    target_phi: str = 'online'
+    # Policy std for the worker and every high actor (H4): 'learned' state-independent log-std, or 'const' (std 1, HIQL).
+    policy_std: str = 'learned'
+    # Worker goal offset (H3): 'uniform' over 1..K, or 'fixed' at K (HIQL).
+    low_goal_offset: str = 'uniform'
+    # High-level samples (H9): 'full' keeps only states with a full K-step window; 'clip' also uses states near the
+    # episode end with target min(t+K, end), as in HIQL. 'clip' cannot be used with action-sequence commands.
+    high_samples: str = 'full'
+    # High-level target (H12): 'fixed' uses s_{t+K}; 'goal_clip' uses s_{min(t+K, goal)}, so the target is the goal itself
+    # when it is less than K steps ahead (OGBench HGCDataset). 'goal_clip' cannot be used with action-sequence commands.
+    high_target: str = 'fixed'
+    # Network details (part of H1 in spec Section 12.2): 'torch' (the original runs) or 'ogbench' (layer order and init).
+    mlp_style: str = 'torch'
 
     # Goal-conditioned value (HIQL-style action-free IQL on relabeled goals).
     discount: float = 0.99
@@ -56,6 +81,8 @@ class Config:
     # HWM macro-action u and explicit f_H(s_t, u) -> s_{t+K}. 'actions': u = q(a_{t:t+K}), a compressed
     # action sequence. 'displacement': u = q(s_t, s_{t+K}), a latent displacement (Section 6 lists both).
     command_type: str = 'actions'
+    # High levels trained side by side on identical batches and weights (names in model.HIGH_PRESETS).
+    high_levels: str = 'director,hwm'
     # High-level actor for BOTH methods: 'gaussian' (one mode) or 'mixture' (mixture of Gaussians, which keeps
     # the multiple directions in diverse data apart instead of averaging them).
     high_actor: str = 'gaussian'
@@ -105,3 +132,18 @@ class Config:
 
     def to_dict(self):
         return asdict(self)
+
+    @property
+    def high_names(self):
+        return [n for n in self.high_levels.split(',') if n]
+
+
+# Whole-algorithm presets: `train.py --preset hiql` applies these before explicit command-line flags.
+PRESETS = {
+    # Official HIQL (OGBench a977253, impls/agents/hiql.py), re-implemented on the shared modules (spec Section 8).
+    'hiql': dict(goal_input='full', goal_rep='relative', goal_pose='standing', normalize_obs=False,
+                 policy_std='const', low_goal_offset='fixed', high_samples='clip', high_target='goal_clip',
+                 mlp_style='ogbench',
+                 val_fraction=0.0, discount=0.99, stage='all', steps=1_000_000, high_levels='hiql',
+                 replan_every=1, handoff=0, handoff_radius=0.0),
+}

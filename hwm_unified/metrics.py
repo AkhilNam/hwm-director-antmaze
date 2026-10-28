@@ -116,11 +116,12 @@ def cell_coverage(data, maze):
 def parameter_counts(agent):
     n = lambda m: sum(p.numel() for p in m.parameters())
     low = agent.low
-    return {
-        'shared_total': n(low) - n(low.target_value) - n(low.xy_probe),
+    out = {
+        'shared_total': n(low) - n(low.target_value) - n(low.xy_probe)
+                        - (n(low.target_phi) if low.target_phi is not None else 0),
         'shared': {'phi': n(low.phi), 'value': n(low.value), 'worker': n(low.worker), 'f_L': n(low.low_dynamics)},
-        'director_high': n(agent.director),
-        'hwm_high': n(agent.hwm),
-        'hwm_high_parts': {'actor': n(agent.hwm.actor), 'command_encoder': n(agent.hwm.command_encoder),
-                           'f_H': n(agent.hwm.high_dynamics)},
     }
+    for name, hl in agent.highs():
+        out[f'{name}_high'] = n(hl)
+        out[f'{name}_high_parts'] = {k: n(m) for k, m in hl.named_children()}
+    return out

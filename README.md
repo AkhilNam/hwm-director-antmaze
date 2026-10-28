@@ -19,6 +19,25 @@ M_hier = (π_H, f_H, π_L, f_L), trained offline on the same top-view-state AntM
 
 Code: `hwm_unified/model.py` (the M_hier classes), `losses.py`, `data.py`, `evaluate.py`, `train.py`.
 
+## Modular components (branch `modular-refactor`)
+
+Every component is now a config axis. The full specification and audit are in `docs/manuscript/unified_spec.pdf`.
+
+- **High levels**: one `HighLevel` class built from `output` (latent / state / command), `loss` (nll / se / command_nll),
+  `command_type`, and `actor_goal`. Named presets in `model.HIGH_PRESETS` (`director`=M0, `m1`, `m2`, `m2w`, `m3`, `hwm`=M4,
+  `hiql`). Any subset trains side by side on identical batches: `--high-levels director,m1,m2,m2w,m3,hwm`.
+- **Low level**: `goal_rep` (absolute / relative), `goal_input`, `normalize_obs`, `policy_std`, `low_goal_offset`,
+  `high_samples`, `high_target`, `target_phi`, `mlp_style`.
+- **Internal HIQL**: `--preset hiql` matches OGBench `impls/agents/hiql.py` at a977253 (same parameter counts, losses,
+  sampling, and per-step execution). Explicit flags override the preset.
+- The default config reproduces the previous code bit for bit, and old checkpoints still load.
+
+```
+python -m hwm_unified.train --run-dir runs/spectrum_s0 --stage high --low-checkpoint runs/low/step_0300000.pt \
+    --high-levels director,m1,m2,m2w,m3,hwm --hwm-actor-target outcome
+python -m hwm_unified.train --run-dir runs/hiql_internal_s0 --preset hiql --dataset-id d4rl:antmaze-medium-diverse-v2
+```
+
 ## Training recipe
 
 Offline, policy-only at test time (no MPC for either method, Section 9.3), following HIQL

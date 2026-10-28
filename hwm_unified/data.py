@@ -74,6 +74,8 @@ def load_episodes(dataset_id, obs='state'):
 
 
 def split_episodes(episodes, val_fraction, seed):
+    if val_fraction <= 0:
+        return list(episodes), []
     order = np.random.default_rng(seed).permutation(len(episodes))
     n_val = max(1, int(round(val_fraction * len(episodes))))
     val = [episodes[i] for i in sorted(order[:n_val])]
@@ -100,7 +102,10 @@ class OfflineData:
         raw = np.concatenate(states)
         self.cfg, self.device = cfg, device
         if normalizer is None:
-            normalizer = (raw.mean(0), raw.std(0).clip(min=1e-2))
+            if getattr(cfg, 'normalize_obs', True):
+                normalizer = (raw.mean(0), raw.std(0).clip(min=1e-2))
+            else:
+                normalizer = (np.zeros(raw.shape[1], np.float32), np.ones(raw.shape[1], np.float32))
         self.mean, self.std = (torch.as_tensor(x, device=device) for x in normalizer)
         self.raw = torch.as_tensor(raw, device=device)
         self.action = torch.as_tensor(np.concatenate(actions), device=device)
@@ -109,9 +114,10 @@ class OfflineData:
         idx = torch.arange(n, device=device)
         # Value and low level: any state with a successor.
         self.trans_idx = idx[idx < self.end]
-        # High level: states with a full K-step action window, so Director and
-        # HWM see exactly the same high-level samples.
-        self.high_idx = idx[idx + cfg.K <= self.end]
+        # High level: states with a full K-step action window, so every high level sees exactly the same samples.
+        # high_samples='clip' (HIQL) also keeps states closer than K to the episode end; their target is the end.
+        self.clip_high = getattr(cfg, 'high_samples', 'full') == 'clip'
+        self.high_idx = self.trans_idx if self.clip_high else idx[idx + cfg.K <= self.end]
         self.n = n
 
     @property
@@ -146,7 +152,11 @@ class OfflineData:
         success = (i == g).float()
         # Low-level subgoal: uniform offset 1..K so the worker is trained for
         # every distance it sees while a subgoal is held fixed for K steps.
-        j = self._randint(cfg.K, (b,), gen) + 1
+        # low_goal_offset='fixed' (HIQL) always uses offset K.
+        if getattr(cfg, 'low_goal_offset', 'uniform') == 'fixed':
+            j = torch.full((b,), cfg.K, device=self.device)
+        else:
+            j = self._randint(cfg.K, (b,), gen) + 1
         low_goal = torch.minimum(i + j, self.end[i])
 
         h = self.high_idx[self._randint(len(self.high_idx), (b,), gen)]
@@ -156,14 +166,17 @@ class OfflineData:
             hg = torch.round((h + 1) * (1 - u) + self.end[h] * u).long()
         else:
             hg = self._value_goals(h, gen)
-        window = h[:, None] + torch.arange(cfg.K, device=self.device)
+        h_next = torch.minimum(h + cfg.K, self.end[h])
+        if getattr(cfg, 'high_target', 'fixed') == 'goal_clip':
+            h_next = torch.minimum(h_next, hg)
+        window = torch.minimum(h[:, None] + torch.arange(cfg.K, device=self.device), self.end[h][:, None])
         return {
             's': self.norm(self.raw[i]), 'a': self.action[i], 's_next': self.norm(self.raw[i + 1]),
             'goal': self.goal_input(self.raw[g]), 'reward': success - 1.0, 'mask': 1.0 - success,
             'low_goal': self.goal_input(self.raw[low_goal]),
-            'h': self.norm(self.raw[h]), 'h_next': self.norm(self.raw[h + cfg.K]),
+            'h': self.norm(self.raw[h]), 'h_next': self.norm(self.raw[h_next]),
             'h_goal': self.goal_input(self.raw[hg]),
-            'h_subgoal': self.goal_input(self.raw[h + cfg.K]),
+            'h_subgoal': self.goal_input(self.raw[h_next]),
             'h_actions': self.action[window].reshape(b, -1),
         }
 

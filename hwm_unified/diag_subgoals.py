@@ -38,7 +38,7 @@ def main(argv=None):
     h = data.norm(data.raw[i])
     xy0, true_dxy = data.raw[i, :2], data.raw[i + cfg.K, :2] - data.raw[i, :2]
     z_star = low.task_goal(data.raw[data.end[i], :2])
-    to_xy = lambda z: low.xy_probe(z) * low.std[:2] + low.mean[:2]
+    to_xy = lambda z: low.probe_xy(h, z)
 
     window = i[:, None] + torch.arange(cfg.K, device=device)
     u_true, _ = agent.hwm.encode_command(data.action[window].reshape(len(i), -1), h, data.norm(data.raw[i + cfg.K]))

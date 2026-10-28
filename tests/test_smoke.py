@@ -33,17 +33,18 @@ def test_shapes_and_relabeling():
 
 
 def test_stop_gradients_isolate_high_levels():
-    """Director/HWM losses must not change shared phi, V, worker or f_L."""
-    cfg = small_cfg()
+    """High-level losses must not change shared phi, V, worker or f_L, for every preset."""
+    from hwm_unified.losses import high_loss, high_targets
+    from hwm_unified.model import HIGH_PRESETS
+    cfg = small_cfg(high_levels=','.join(HIGH_PRESETS))
     data, agent = make(cfg)
     b = data.sample(torch.Generator().manual_seed(1))
-    from hwm_unified.losses import director_loss, high_weights, hwm_loss
-    z_star, _, w = high_weights(agent.low, b, cfg)
-    loss = director_loss(agent.director, b, cfg, z_star, w)[0] + hwm_loss(agent.hwm, b, cfg, z_star, w)[0]
+    t = high_targets(agent.low, b, cfg)
+    loss = sum(high_loss(hl, b, cfg, t)[0] for _, hl in agent.highs())
     loss.backward()
     assert all(p.grad is None for p in agent.low.parameters())
-    assert any(p.grad is not None for p in agent.director.parameters())
-    assert any(p.grad is not None for p in agent.hwm.parameters())
+    for name, hl in agent.highs():
+        assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in hl.actor.parameters()), name
 
 
 def test_director_f_h_is_closed_loop_rollout():
@@ -69,7 +70,7 @@ def test_training_step_and_live_rollout():
         loss, metrics = total_loss(agent, data.sample(), cfg)
         opt.zero_grad(); loss.backward(); opt.step()
         assert torch.isfinite(loss)
-    assert set(prediction_error(agent, data, cfg, horizon=3, n=8)) == {'director', 'hwm'}
+    assert {'director', 'hwm', 'implicit', 'f_L_open_loop'} <= set(prediction_error(agent, data, cfg, horizon=3, n=8))
     for name in ('director', 'hwm'):
         res = evaluate_policy(agent, name, SPEC, cfg, 'cpu', episodes=1)
         assert res['episodes'] == 1 and res['min_goal_distance'] > 0
@@ -159,7 +160,7 @@ def test_displacement_command_mode():
     loss, metrics = total_loss(agent, data.sample(torch.Generator().manual_seed(0)), cfg)
     assert torch.isfinite(loss) and 'hwm/f_H_mse' in metrics
     assert agent.hwm.command_encoder[0].in_features == 2 * 29
-    assert set(prediction_error(agent, data, cfg, horizon=2, n=8)) == {'director', 'hwm'}
+    assert {'director', 'hwm'} <= set(prediction_error(agent, data, cfg, horizon=2, n=8))
 
 
 def test_mixture_high_actor_keeps_modes_apart():
@@ -184,11 +185,150 @@ def test_hwm_outcome_actor_trains_only_actor():
     cfg = small_cfg(hwm_actor_target='outcome')
     data, agent = make(cfg)
     b = data.sample(torch.Generator().manual_seed(2))
-    from hwm_unified.losses import high_weights, hwm_loss
-    z_star, _, w = high_weights(agent.low, b, cfg)
+    from hwm_unified.losses import high_loss, high_targets
+    t = high_targets(agent.low, b, cfg)
     agent.zero_grad()
-    # Actor term only: isolate by zeroing the model loss contribution through a fresh f_H gradient check.
-    loss, m = hwm_loss(agent.hwm, b, cfg, z_star, w)
+    loss, m = high_loss(agent.hwm, b, cfg, t)
     loss.backward()
     assert all(p.grad is None for p in agent.low.parameters())
     assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in agent.hwm.actor.parameters())
+
+
+def test_spectrum_presets_train_and_roll_out():
+    """M0..M4 (+ capacity-matched M2) train side by side and report the new closed-loop metrics."""
+    from hwm_unified.model import n_params
+    cfg = small_cfg(high_levels='director,m1,m2,m2w,m3,hwm', hwm_actor_target='outcome')
+    data, agent = make(cfg)
+    opt = torch.optim.Adam([p for p in agent.parameters() if p.requires_grad], lr=1e-3)
+    for _ in range(3):
+        loss, metrics = total_loss(agent, data.sample(), cfg)
+        opt.zero_grad(); loss.backward(); opt.step()
+        assert torch.isfinite(loss)
+    assert {'m1/actor_loss', 'm2/actor_loss', 'm3/f_H_mse', 'hwm/f_H_mse'} <= set(metrics)
+    assert agent.m3.command_type == 'displacement' and agent.hwm.command_type == 'actions'
+    # The capacity-matched M2 has (nearly) as many high-level parameters as HWM; plain M2 has far fewer.
+    assert abs(n_params(agent.m2w) - n_params(agent.hwm)) / n_params(agent.hwm) < 0.05
+    assert n_params(agent.m2) < 0.5 * n_params(agent.hwm)
+    h, z = torch.randn(4, 29), agent.low.phi(torch.randn(4, 2))
+    for name, hl in agent.highs():
+        u = hl.command(h, z)
+        g = hl.subgoal(h, u)
+        assert g.shape == (4, cfg.goal_dim) and torch.allclose(g.norm(dim=-1), torch.full((4,), cfg.goal_dim ** 0.5), atol=1e-4)
+        assert (hl.subgoal_xy(h, u) is None) == (hl.output == 'latent'), name
+        assert hl.predicted_state(h, u).shape == (4, 29)
+    for name in ('m1', 'm2'):
+        res = evaluate_policy(agent, name, SPEC, cfg, 'cpu', episodes=1)
+        assert res['own_pred_err_m'] is not None and res['manifold_residual'] is not None
+    # phi of a position inside the maze lies on the grid manifold (residual ~ 0); the residual measures distance to it.
+    from hwm_unified.evaluate import goal_grid, make_env
+    env = make_env(SPEC)
+    grid = goal_grid(agent, env.unwrapped.maze, res=0.25)
+    env.close()
+    on = agent.low.phi(torch.tensor([[0.0, 0.0], [4.0, 4.0]]))
+    assert torch.cdist(on, grid).min(-1).values.max() < 0.2
+
+
+def test_state_output_subgoal_is_phi_of_predicted_state():
+    cfg = small_cfg(high_levels='m2')
+    _, agent = make(cfg)
+    h, z = torch.randn(4, 29), agent.low.phi(torch.randn(4, 2))
+    u = agent.m2.command(h, z)
+    assert torch.allclose(u, h + agent.m2.actor(h, z))
+    assert torch.allclose(agent.m2.subgoal(h, u), agent.low.phi(agent.low.decode(u)[:, :2]))
+    assert torch.allclose(agent.m2.subgoal_xy(h, u), agent.low.decode(u)[:, :2])
+
+
+def test_old_checkpoint_keys_upgrade():
+    from hwm_unified.model import upgrade_state_dict
+    cfg = small_cfg()
+    _, agent = make(cfg)
+    old = {k.replace('director.actor.', 'director.manager.'): v for k, v in agent.state_dict().items()}
+    assert any(k.startswith('director.manager.') for k in old)
+    _, fresh = make(cfg)
+    fresh.load_state_dict(upgrade_state_dict(old))
+    for k, v in agent.state_dict().items():
+        assert torch.equal(v, fresh.state_dict()[k]), k
+
+
+def test_hiql_preset():
+    """Internal HIQL: relative phi([s; g]) on full goals, fixed low offset, const std, raw obs, online target phi."""
+    from hwm_unified.config import PRESETS
+    from hwm_unified.losses import high_loss, high_targets
+    p = {k: v for k, v in PRESETS['hiql'].items() if k not in ('steps', 'val_fraction')}
+    cfg = small_cfg(**p)
+    data, agent = make(cfg)
+    low = agent.low
+    assert low.relative and low.target_phi is None and low.phi.net[0].in_features == 58
+    # Parameter counts equal OGBench's (printed from the official network at a977253).
+    from hwm_unified.model import n_params
+    full = Config(**{**p, 'high_levels': 'hiql'})
+    big = Agent(full, np.zeros(29), np.ones(29))
+    assert (n_params(big.low.phi), n_params(big.hiql.actor), n_params(big.low.worker), n_params(big.low.value)) == \
+        (563722, 560650, 549896, 1098754)
+    # OGBench layer order: Linear -> GELU -> LayerNorm.
+    assert [type(m).__name__ for m in big.low.phi.net[:3]] == ['Linear', 'GELU', 'LayerNorm']
+    assert torch.equal(low.mean, torch.zeros(29)) and torch.equal(low.std, torch.ones(29))
+    assert not any(n.endswith('log_std') for n, _ in low.worker.named_parameters())
+    assert agent.high_names == ['hiql'] and agent.hiql.actor.mean[0].in_features == 29 + 29
+    b = data.sample(torch.Generator().manual_seed(0))
+    assert b['goal'].shape == (32, 29)
+    # Relative goals depend on the state they are seen from.
+    s2 = b['s'][torch.randperm(32)]
+    assert not torch.allclose(low.goal(b['s'], b['goal']), low.goal(s2, b['goal']))
+    t = high_targets(low, b, cfg)
+    high_loss(agent.hiql, b, cfg, t)[0].backward()
+    assert all(p.grad is None for p in low.parameters())
+    agent.zero_grad()
+    opt = torch.optim.Adam([p for p in agent.parameters() if p.requires_grad], lr=1e-3)
+    for _ in range(3):
+        loss, _ = total_loss(agent, data.sample(), cfg)
+        opt.zero_grad(); loss.backward(); opt.step()
+        assert torch.isfinite(loss)
+    res = evaluate_policy(agent, 'hiql', SPEC, cfg, 'cpu', episodes=1)
+    assert res['episodes'] == 1 and res['manifold_residual'] is None and res['handoff_frac'] == 0
+
+
+def test_hiql_sampling_options():
+    cfg = small_cfg(low_goal_offset='fixed', high_samples='clip', high_levels='director')
+    data, _ = make(cfg)
+    assert torch.equal(data.high_idx, data.trans_idx)
+    gen = torch.Generator().manual_seed(0)
+    for _ in range(5):
+        b = data.sample(gen)
+        assert torch.isfinite(b['h_next']).all()
+    # Fixed offset: label every state's x with its index; the worker's goal is then exactly min(i + K, end).
+    data.raw[:, 0] = torch.arange(data.n, dtype=torch.float32)
+    data.mean.zero_(); data.std.fill_(1.0)
+    b = data.sample(gen)
+    i = b['s'][:, 0].round().long()
+    assert torch.equal(b['low_goal'][:, 0].round().long(), torch.minimum(i + cfg.K, data.end[i]))
+    h = b['h'][:, 0].round().long()
+    assert torch.equal(b['h_next'][:, 0].round().long(), torch.minimum(h + cfg.K, data.end[h]))
+    assert (h + cfg.K > data.end[h]).any()   # clipped samples near the episode end are used
+    import pytest
+    with pytest.raises(AssertionError):
+        make(small_cfg(high_samples='clip', high_levels='hwm', command_type='actions'))
+
+
+def test_cli_preset_and_bool_flags(tmp_path):
+    from hwm_unified.train import main
+    main(['--run-dir', str(tmp_path / 'h'), '--synthetic', '--preset', 'hiql', '--K', '5', '--hidden', '32',
+          '--layers', '2', '--batch-size', '16', '--log-every', '5', '--eval-every', '1000', '--save-every', '10',
+          '--steps', '10', '--normalize-obs', 'true'])
+    import json
+    c = json.loads((tmp_path / 'h' / 'config.json').read_text())
+    assert c['goal_rep'] == 'relative' and c['high_levels'] == 'hiql' and c['normalize_obs'] is True
+    assert c['steps'] == 10   # explicit flags override the preset
+
+
+def test_goal_clipped_high_target():
+    """high_target='goal_clip': the K-step target never passes the sampled high-level goal (OGBench HGCDataset)."""
+    cfg = small_cfg(high_target='goal_clip', high_samples='clip', high_levels='director')
+    data, _ = make(cfg)
+    data.raw[:, 0] = torch.arange(data.n, dtype=torch.float32)
+    data.mean.zero_(); data.std.fill_(1.0)
+    b = data.sample(torch.Generator().manual_seed(0))
+    h, hg, hn = (b[k][:, 0].round().long() for k in ('h', 'h_goal', 'h_next'))
+    assert torch.equal(hn, torch.minimum(torch.minimum(h + cfg.K, data.end[h]), hg))
+    assert (hn == hg).any() and (hn < hg).any()
+    assert torch.equal(b['h_subgoal'][:, 0].round().long(), hn)

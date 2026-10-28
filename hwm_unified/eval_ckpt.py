@@ -15,7 +15,7 @@ def main(argv=None):
     parser.add_argument('checkpoint')
     parser.add_argument('--episodes', type=int, default=50)
     parser.add_argument('--replan-every', type=int, default=None)
-    parser.add_argument('--methods', default='director,hwm')
+    parser.add_argument('--methods', default=None, help='comma-separated high levels (default: all in the checkpoint)')
     parser.add_argument('--handoff', type=int, default=None)
     parser.add_argument('--handoff-radius', type=float, default=None)
     parser.add_argument('--device', default='auto')
@@ -37,7 +37,7 @@ def main(argv=None):
 
     summary = {'checkpoint': args.checkpoint, 'step': ckpt['step'], 'layout': layout,
                'replan_every': cfg.replan_every or cfg.K}
-    for name in args.methods.split(','):
+    for name in (args.methods.split(',') if args.methods else cfg.high_names):
         res = evaluate_policy(agent, name, specs[layout], cfg, device, episodes=args.episodes)
         summary[name] = {k: v for k, v in res.items() if k != 'rows'}
         summary[name + '_rows'] = res['rows']

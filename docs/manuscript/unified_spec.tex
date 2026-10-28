@@ -357,14 +357,21 @@ The run used OGBench \code{impls/agents/hiql.py} at commit \code{a977253} with i
 
 \paragraph{State-relative goal representation.} $\phi^{\rm HIQL}:\R^{58}\to\sqrt{10}\,\mathbb{S}^9$ is applied to
 $[o;o_g]$, the \emph{current} observation concatenated with the \emph{full} 29-D goal observation (3$\times$512 MLP, LayerNorm,
-length normalization). \verify{that the goal representation's input is $[o;o_g]$ (\code{GCEncoder(concat\_encoder=...)}), and that the target value network keeps its own copy of the representation.}
+length normalization). Checked against the source and by building the official network: there is \emph{one}
+\code{goal\_rep} parameter set, shared by the value, the target value, and the low actor. So the target value uses the
+\emph{online} $\phi^{\rm HIQL}$ without gradients, exactly like ours (no separate target copy). Its MLPs apply
+Linear $\to$ GELU $\to$ LayerNorm with Xavier-uniform weights and zero biases, and the actors' mean heads are initialized
+with scale $10^{-2}$. The actors have no LayerNorm.
 \begin{equation}
 V^{\rm HIQL}(o,g)=V_\xi\big([o;\phi^{\rm HIQL}([o;o_g])]\big).
 \end{equation}
 \paragraph{Losses.} Value goal sampling, the reward, $\kappa$, ensemble, $\tau$, and $\Lc_V$ are as in Section~\ref{sec:V},
 with $\gamma=0.99$ and value hidden sizes 3$\times$512. The low-level goal is at a \emph{fixed} offset,
 $w=o_{\min(t+25,e(t))}$, and the low actor conditions on $\phi^{\rm HIQL}([o_t;w])$. The high actor $\pi_H(\cdot\mid[o_t;o_{g^*}])$
-regresses $\sg(\phi^{\rm HIQL}([o_t;o_{\min(t+K,e(t))}]))$ with the same $A_H$, $\beta=3$, and clip 100. Both actors use
+regresses $\sg(\phi^{\rm HIQL}([o_t;o_{\tilde t}]))$, $\tilde t=\min(t+K,\,j^*)$, with the same $A_H$ (evaluated at $o_{\tilde t}$),
+$\beta=3$, and clip 100. The target is \emph{clipped at the sampled goal} $j^*$: when the goal is less than $K$ steps ahead,
+the target is the goal itself (\code{HGCDataset}: \code{high\_traj\_target\_idxs = min(idxs + subgoal\_steps, high\_traj\_goal\_idxs)}).
+Ours always uses $s_{t+K}$. Both actors use
 \code{const\_std=True}, a fixed unit std, so their log-likelihood is a plain weighted squared error.
 The representation is trained by the value loss only (\code{low\_actor\_rep\_grad=False}). All components are trained
 \emph{jointly} for $10^6$ steps (batch 1024, lr $3\!\times\!10^{-4}$).
@@ -413,10 +420,13 @@ H4 & Policy std & learned, state-independent & same & fixed 1 \\
 H5 & Observation normalization & standardized & same & raw \\
 H6 & Training schedule & Stage 1 300k, frozen, then Stage 2 300k (1M on Large) & same & joint 1M \\
 H7 & Discount & 0.99 / 0.995 / 0.995 (U/M/L) & same & 0.99 \\
-H8 & Target net's $\phi$ & online $\phi$, stop-grad & same & separate target copy \verify{} \\
+H8 & Target net's $\phi$ & online $\phi$, stop-grad & same & same (verified; not a difference) \\
 H9 & High samples near episode end & excluded ($t+K\le e$) & same & included, clipped \\
 H10 & Data & 95\% of episodes & same & 100\% \\
 H11 & $f_L$ & trained, measurement only & unused & none \\
+H12 & High-level target & $s_{t+K}$ & same & $s_{\min(t+K,\,j^*)}$, clipped at the goal \\
+H13 & MLP details & Linear$\to$LN$\to$GELU, PyTorch init & same & Linear$\to$GELU$\to$LN, Xavier init, mean head $\times10^{-2}$ \\
+H14 & Batch indices & separate $i$ (value, worker) and $t$ (high level) & same & one index set for every loss \\
 \multicolumn{5}{@{}l}{\emph{Execution protocol}}\\
 X1 & Re-planning & hold 25 (or every step) & same & every step \\
 X2 & Handoff & $V$ + 2\,m radius & same & none \\
@@ -517,7 +527,7 @@ and move toward ours:
 \toprule
 Model & Change & Notes \\\midrule
 $H_0$ & HIQL-internal & must reproduce the official code \\
-$H_1$ & H5 + H4 + H8 + H9 + H10: implementation details & expected small; grouped as one ``implementation details'' step, split up only if it moves success \\
+$H_1$ & H4 + H5 + H9 + H10 + H12 + H13: implementation details & expected small; grouped as one ``implementation details'' step, split up only if it moves success \\
 $H_2$ & H7: $\gamma=0.995$ (Medium/Large) & \\
 $H_3$ & H6: staged and frozen training, 300k/300k & tests whether joint training of the representation helps \\
 $H_4$ & H1 + H2: absolute $\phi(x,y)$ goal space & keeps per-step execution (coupling, Section~\ref{sec:coupling}) \\
@@ -555,7 +565,30 @@ These separate model error from controller error.
 \end{enumerate}
 
 %======================================================================
-\section{Required code changes (no new GPU runs until the spec is approved)}
+\section{Implementation status (branch \code{modular-refactor})}
+%======================================================================
+No GPU runs have been made with this code yet. The default configuration reproduces the previous code \emph{bit for bit}
+(30-step training losses and subgoals on fixed data, with and without the planning term, for both HWM actor objectives).
+Checkpoints saved by the previous code load unchanged and give identical metrics (tested on a synthetic run; the reported checkpoints are on S3/Modal).
+\begin{enumerate}[leftmargin=*]
+\item \textbf{One \code{HighLevel} class} (\code{model.py}) built from the axes \code{output}$\in\{$\code{latent},
+\code{state}, \code{command}$\}$, \code{loss}$\in\{$\code{nll}, \code{se}, \code{command\_nll}$\}$, \code{command\_type}, and
+\code{actor\_goal}$\in\{$\code{latent}, \code{raw}$\}$. Named presets: \code{director} ($M_0$), \code{m1}, \code{m2},
+\code{m2w} ($M_2$ with HWM's parameter count, within 5\%), \code{m3}, \code{hwm} ($M_4$), and \code{hiql}. Any subset trains side
+by side on identical batches and weights (\code{--high-levels}).
+\item \textbf{Internal HIQL} (\code{--preset hiql}): low-level axes \code{goal\_rep=relative}, \code{goal\_input=full},
+\code{goal\_pose=standing}, \code{normalize\_obs=false}, \code{policy\_std=const}, \code{low\_goal\_offset=fixed},
+\code{high\_samples=clip}, \code{high\_target=goal\_clip}, \code{mlp\_style=ogbench}; joint training for $10^6$ steps,
+per-step execution, and no handoff. Its parameter counts equal the official network's (563{,}722 / 560{,}650 / 549{,}896 /
+1{,}098{,}754 for $\phi$, high actor, low actor, value). The only remaining differences are H14 and the episode's final state being
+eligible as a goal. Each $H_k$ in Section~12.2 is one or two flags.
+\item \textbf{Measurement fixes:} exact subgoal positions for state and command outputs (the probe is used only for latent outputs);
+each high level's own-prediction error for the commands it chooses (hold-$K$); the manifold residual
+$\min_x\|g-\phi(x)\|$; $f_L$ open-loop error on recorded actions; and the effective config in every \code{full\_eval} output.
+\item \textbf{Not yet done:} determinism of the prediction metric (the 1.71 vs.\ 1.62\,m discrepancy), a recurrent encoder for the
+memory axis, and an $N$-method version of the table script.
+\end{enumerate}
+
 %======================================================================
 \begin{enumerate}[leftmargin=*]
 \item Replace the hard-coded \code{Director}/\code{HWM} pair with one \code{HighLevel} module assembled from
