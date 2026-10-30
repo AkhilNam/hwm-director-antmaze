@@ -5,7 +5,7 @@ source "$(dirname "$0")/config.sh"
 IP=$(instance_ip)
 until ssh -i "$KEY_FILE" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 "ubuntu@$IP" true 2>/dev/null; do sleep 5; done
 rsync -az --delete -e "ssh -i $KEY_FILE" --exclude .venv --exclude runs --exclude .git --exclude '__pycache__' \
-  --exclude scripts/aws/.instance "$REPO_DIR/" "ubuntu@$IP:unified/"
+  --exclude "scripts/aws/.instance*" "$REPO_DIR/" "ubuntu@$IP:unified/"
 ssh_cmd 'set -e; cd unified
   command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
   export PATH=$HOME/.local/bin:$PATH

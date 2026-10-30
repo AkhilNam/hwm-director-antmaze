@@ -13,11 +13,12 @@ ssh_cmd 'set -e; cd unified; export PATH=$HOME/.local/bin:$PATH
     wget -q https://github.com/deepmind/mujoco/releases/download/2.1.0/mujoco210-linux-x86_64.tar.gz -O /tmp/m.tgz
     tar -xzf /tmp/m.tgz -C $HOME/.mujoco
   fi
-  # /usr/lib/nvidia is deliberately left out of LD_LIBRARY_PATH so mujoco-py builds its CPU (OSMesa) extension;
+  # MUJOCO_PY_FORCE_CPU makes mujoco-py build its CPU (OSMesa) extension even though an NVIDIA driver is present;
   # nothing here renders, and the GPU is only used by torch.
   cat > d4rl.env <<ENV
 export LD_LIBRARY_PATH=\$HOME/.mujoco/mujoco210/bin:\${LD_LIBRARY_PATH:-}
 export MUJOCO_GL=osmesa
+export MUJOCO_PY_FORCE_CPU=1
 export D4RL_DATASET_DIR=\$HOME/d4rl_data
 export D4RL_SUPPRESS_IMPORT_ERROR=1
 export PYTHONUNBUFFERED=1

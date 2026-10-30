@@ -6,7 +6,9 @@
 : "${NAME:=hwm-unified}"
 : "${KEY_NAME:=hwm-unified}"
 : "${KEY_FILE:=$HOME/.ssh/hwm-unified.pem}"
-STATE_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/.instance"
+# One state file per instance NAME (the default name keeps the original .instance file).
+_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ "$NAME" = hwm-unified ]; then STATE_FILE="$_DIR/.instance"; else STATE_FILE="$_DIR/.instance-$NAME"; fi
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 export AWS_REGION AWS_DEFAULT_REGION="$AWS_REGION"
 
