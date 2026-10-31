@@ -384,7 +384,9 @@ is 2 seeds $\times$ 50 episodes at $10^6$ steps. The paper reports 86.8\% and 88
 %======================================================================
 \section{Execution protocol $X$ and evaluation}\label{sec:X}
 %======================================================================
-\code{evaluate.run\_episode}. The same seeds (10000+$i$) are used for every method, with the fixed D4RL start-to-goal layout.
+\code{evaluate.run\_episode}. Episode $i$ uses seed $10000+i$ for every method, with the fixed D4RL start-to-goal layout.
+\textbf{Before commit \code{abe07ea} this did not give identical episodes} (Section~\ref{sec:results}, item~5): the ant's start
+noise and the \code{-v2} per-reset goal jitter were unseeded, so every reported D4RL success rate carries extra evaluation noise.
 \begin{itemize}[leftmargin=*]
 \item \textbf{Re-planning period} $P$: $P=K$ (``hold 25'', primary) or $P=1$ (``re-pick every step'', which is HIQL's protocol).
 \item \textbf{Near-goal handoff} (\code{handoff=1}): the worker receives $z^*$ instead of $g_\tau$ whenever
@@ -485,9 +487,20 @@ on the other mazes. HIQL has no handoff. With 300 episodes per cell the binomial
 the seed-level spread is larger (e.g.\ $\pm 4$--6).
 
 \paragraph{4. Defensible current claims.} (a) In this configuration, HWM's explicit $f_H$, given the true future actions, predicts
-200-step positions with about half the error of the shared worker run inside $f_L$. (b) Under hold-25 on Medium/Large, our
-Director outperforms our HWM. Under per-step re-planning they are tied. (c) Official HIQL beats both by 6--23 points on
-Medium/Large. None of these attributes the effect to a component.
+200-step positions with about half the error of the shared worker run inside $f_L$. (b) Official HIQL beats both of our methods on
+Medium/Large. (c) The Director-vs-HWM success differences in the table are \emph{not} established (item 5). None of these
+attributes an effect to a component.
+
+\paragraph{5. The evaluations were not paired, and were noisier than reported.} Two seeding gaps made every D4RL evaluation
+irreproducible. (i) \code{env.seed} stops at D4RL's \code{NormalizedBoxEnv} proxy, so the ant's start noise was never seeded.
+(ii) \code{antmaze-v2} re-samples a goal jitter of up to $\approx0.5$\,m at \emph{every} reset from numpy's global RNG, which no
+seed touched. Methods therefore never saw the same episodes, and repeated evaluations of one checkpoint varied. On
+\code{d4rl\_medium\_out\_high\_s0} (hold-25, 100 episodes), Director scored 74, 67, 69 and 75\%, and HWM 72, 81, 68 and 73\%.
+After seeding both (commit \code{abe07ea}), evaluation is deterministic: the old and new code, and two runs of the new code,
+give identical trajectories in all 200 episodes, with paired goals. On that checkpoint the paired result is Director
+\textbf{74\%}, HWM \textbf{74\%}, against 74\% vs.\ 66\% in the table's 3-seed mean. The goal and start distributions are unchanged,
+so the old numbers are unbiased but noisy, and the official-HIQL numbers (run through the same driver) carry the same noise.
+All main-table numbers should be re-evaluated with seeded, paired episodes before any Director-vs-HWM claim is made.
 
 %======================================================================
 \section{Spectra of intermediate models}\label{sec:spectrum}
@@ -567,9 +580,11 @@ These separate model error from controller error.
 %======================================================================
 \section{Implementation status (branch \code{modular-refactor})}
 %======================================================================
-No GPU runs have been made with this code yet. The default configuration reproduces the previous code \emph{bit for bit}
-(30-step training losses and subgoals on fixed data, with and without the planning term, for both HWM actor objectives).
-Checkpoints saved by the previous code load unchanged and give identical metrics (tested on a synthetic run; the reported checkpoints are on S3/Modal).
+The default configuration reproduces the previous code \emph{bit for bit}. On fixed data this holds for 30-step training
+losses and subgoals, with and without the planning term, for both HWM actor objectives. On real data, the reported checkpoint
+\code{d4rl\_medium\_out\_high\_s0} evaluated by the old and new code (seeded, same GPU) gives identical trajectories in all
+100 Director and 100 HWM episodes. Phase-1 benchmarks on an AWS \code{g6.xlarge} (L4), one job at a time: internal HIQL
+72 steps/s (about 3.9\,h per $10^6$ steps); all six spectrum high levels together 54 steps/s; Director+HWM alone 112 steps/s.
 \begin{enumerate}[leftmargin=*]
 \item \textbf{One \code{HighLevel} class} (\code{model.py}) built from the axes \code{output}$\in\{$\code{latent},
 \code{state}, \code{command}$\}$, \code{loss}$\in\{$\code{nll}, \code{se}, \code{command\_nll}$\}$, \code{command\_type}, and
