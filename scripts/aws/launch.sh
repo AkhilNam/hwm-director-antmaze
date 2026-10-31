@@ -27,10 +27,13 @@ AMI=$(aws ssm get-parameter --name "$AMI_PARAM" --query Parameter.Value --output
 # Attach the S3 role from s3_setup.sh when it exists.
 PROFILE_ARG=""
 aws iam get-instance-profile --instance-profile-name "$ROLE_NAME" >/dev/null 2>&1 && PROFILE_ARG="--iam-instance-profile Name=$ROLE_NAME"
+# SUBNET picks an availability zone (when the default one has no capacity for INSTANCE_TYPE).
+SUBNET_ARG=""
+[ -n "${SUBNET:-}" ] && SUBNET_ARG="--subnet-id $SUBNET"
 USER_DATA=$(printf '#!/bin/bash\nshutdown -h +%d\n' "$((MAX_HOURS * 60))")
 
 ID=$(aws ec2 run-instances --image-id "$AMI" --instance-type "$INSTANCE_TYPE" --key-name "$KEY_NAME" \
-      --security-group-ids "$SG" --user-data "$USER_DATA" $PROFILE_ARG \
+      --security-group-ids "$SG" --user-data "$USER_DATA" $PROFILE_ARG $SUBNET_ARG \
       --instance-initiated-shutdown-behavior stop \
       --block-device-mappings "DeviceName=/dev/sda1,Ebs={VolumeSize=$VOLUME_GB,VolumeType=gp3}" \
       --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=$NAME}]" \
