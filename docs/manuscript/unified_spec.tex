@@ -495,7 +495,8 @@ attributes an effect to a component.
 irreproducible. (i) \code{env.seed} stops at D4RL's \code{NormalizedBoxEnv} proxy, so the ant's start noise was never seeded.
 (ii) \code{antmaze-v2} re-samples a goal jitter of up to $\approx0.5$\,m at \emph{every} reset from numpy's global RNG, which no
 seed touched. Methods therefore never saw the same episodes, and repeated evaluations of one checkpoint varied. On
-\code{d4rl\_medium\_out\_high\_s0} (hold-25, 100 episodes), Director scored 74, 67, 69 and 75\%, and HWM 72, 81, 68 and 73\%.
+\code{d4rl\_medium\_out\_high\_s0} (hold-25, 100 episodes), five evaluations gave Director 74, 74, 67, 69, 75\% and
+HWM 72, 81, 77, 68, 73\% (the stored \code{final\_r25.json} and four new runs).
 After seeding both (commit \code{abe07ea}), evaluation is deterministic: the old and new code, and two runs of the new code,
 give identical trajectories in all 200 episodes, with paired goals. On that checkpoint the paired result is Director
 \textbf{74\%}, HWM \textbf{74\%}, against 74\% vs.\ 66\% in the table's 3-seed mean. The goal and start distributions are unchanged,
