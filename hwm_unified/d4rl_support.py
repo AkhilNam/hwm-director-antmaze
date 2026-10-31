@@ -93,6 +93,16 @@ class D4RLMazeEnv:
     def reset(self, seed=None):
         if seed is not None:
             self.env.seed(seed)
+            # env.seed stops at D4RL's NormalizedBoxEnv proxy, so the ant's start noise (reset_model's np_random) was
+            # never seeded. Seed the innermost environment too.
+            inner = self.env.unwrapped
+            while hasattr(inner, '_wrapped_env'):
+                inner = inner._wrapped_env
+            inner.seed(seed)
+            # antmaze-v2 re-samples the target goal at every reset (up to ~0.5 m of jitter) from numpy's *global* RNG
+            # (maze_env.goal_sampler(np.random)), which env.seed does not touch. Seeding it makes every method see the
+            # same goal in episode i and makes evaluations reproducible, without changing the goal distribution.
+            np.random.seed(seed)
         return self._obs(self.env.reset()), {}
 
     def step(self, action):
