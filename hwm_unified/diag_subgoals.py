@@ -34,7 +34,7 @@ def main(argv=None):
     data = OfflineData(val_eps, cfg, device, normalizer=(low.mean.cpu().numpy(), low.std.cpu().numpy()))
 
     gen = torch.Generator(device=device).manual_seed(0)
-    i = data.high_idx[torch.randint(len(data.high_idx), (args.n,), device=device, generator=gen)]
+    i = data.full_idx[torch.randint(len(data.full_idx), (args.n,), device=device, generator=gen)]
     h = data.norm(data.raw[i])
     xy0, true_dxy = data.raw[i, :2], data.raw[i + cfg.K, :2] - data.raw[i, :2]
     z_star = low.task_goal(data.raw[data.end[i], :2])

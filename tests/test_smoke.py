@@ -332,3 +332,15 @@ def test_goal_clipped_high_target():
     assert torch.equal(hn, torch.minimum(torch.minimum(h + cfg.K, data.end[h]), hg))
     assert (hn == hg).any() and (hn < hg).any()
     assert torch.equal(b['h_subgoal'][:, 0].round().long(), hn)
+
+
+def test_diagnostics_with_clipped_high_samples():
+    """K-step diagnostics must stay in range when high-level samples include states near episode ends (HIQL)."""
+    from hwm_unified.metrics import SubgoalSupport
+    cfg = small_cfg(high_samples='clip', high_target='goal_clip', high_levels='director')
+    data, agent = make(cfg)
+    assert len(data.high_idx) > len(data.full_idx) and torch.all(data.full_idx + cfg.K <= data.end[data.full_idx])
+    res = worker_reach(agent, data, SPEC, cfg, 'cpu', n=3, radius=0.01)
+    assert res['cases'] == 3
+    SubgoalSupport(data, cfg.K)
+    assert 'director' in prediction_error(agent, data, cfg, horizon=2, n=8)

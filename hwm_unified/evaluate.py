@@ -190,7 +190,7 @@ def prediction_stats(agent, data, cfg, horizon=8, n=512, seed=0):
     'f_L_open_loop': f_L alone, replaying the recorded actions for mK steps (pure one-step-model error).
     """
     K, low = cfg.K, agent.low
-    starts = data.high_idx[data.high_idx + horizon * K <= data.end[data.high_idx]]
+    starts = data.full_idx[data.full_idx + horizon * K <= data.end[data.full_idx]]
     if len(starts) == 0:
         return {}
     gen = torch.Generator(device=data.device).manual_seed(seed)
@@ -260,8 +260,8 @@ def worker_reach(agent, data, spec, cfg, device, n=100, seed=0, radius=0.5):
     """
     low = agent.low
     # Only non-trivial cases: the target must be more than `radius` away to begin with.
-    moved = (data.raw[data.high_idx + cfg.K, :2] - data.raw[data.high_idx, :2]).norm(dim=-1) > radius
-    starts = data.high_idx[moved]
+    moved = (data.raw[data.full_idx + cfg.K, :2] - data.raw[data.full_idx, :2]).norm(dim=-1) > radius
+    starts = data.full_idx[moved]
     if len(starts) == 0:
         return {'cases': 0}
     gen = torch.Generator(device=data.device).manual_seed(seed)

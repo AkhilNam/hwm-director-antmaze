@@ -79,7 +79,7 @@ class SubgoalSupport:
     """
 
     def __init__(self, data, K, radius=1.0, tol=0.5, max_pairs=300_000, seed=0):
-        idx = data.high_idx
+        idx = data.full_idx
         if len(idx) > max_pairs:
             g = torch.Generator(device=idx.device).manual_seed(seed)
             idx = idx[torch.randperm(len(idx), generator=g, device=idx.device)[:max_pairs]]

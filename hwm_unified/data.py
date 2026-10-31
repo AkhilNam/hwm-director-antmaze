@@ -117,7 +117,9 @@ class OfflineData:
         # High level: states with a full K-step action window, so every high level sees exactly the same samples.
         # high_samples='clip' (HIQL) also keeps states closer than K to the episode end; their target is the end.
         self.clip_high = getattr(cfg, 'high_samples', 'full') == 'clip'
-        self.high_idx = self.trans_idx if self.clip_high else idx[idx + cfg.K <= self.end]
+        # States with a full K-step future. Diagnostics that look K steps ahead always use these.
+        self.full_idx = idx[idx + cfg.K <= self.end]
+        self.high_idx = self.trans_idx if self.clip_high else self.full_idx
         self.n = n
 
     @property
