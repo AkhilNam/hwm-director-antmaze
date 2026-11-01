@@ -1,0 +1,15 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "EC2", "Effect": "Allow", "Action": "ec2:*", "Resource": "*"},
+    {"Sid": "Bucket", "Effect": "Allow", "Action": "s3:*",
+     "Resource": ["arn:aws:s3:::hwm-unified-038323432951", "arn:aws:s3:::hwm-unified-038323432951/*"]},
+    {"Sid": "InstanceRole", "Effect": "Allow", "Action": ["iam:GetInstanceProfile", "iam:PassRole"],
+     "Resource": ["arn:aws:iam::038323432951:instance-profile/hwm-unified-instance",
+                  "arn:aws:iam::038323432951:role/hwm-unified-instance"]},
+    {"Sid": "AMIParams", "Effect": "Allow", "Action": "ssm:GetParameter", "Resource": "arn:aws:ssm:*::parameter/aws/service/*"},
+    {"Sid": "ReadOnly", "Effect": "Allow",
+     "Action": ["servicequotas:Get*", "servicequotas:List*", "sts:GetCallerIdentity", "ce:GetCostAndUsage"],
+     "Resource": "*"}
+  ]
+}

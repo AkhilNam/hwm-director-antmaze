@@ -1,4 +1,6 @@
 # Defaults for the AWS helpers. Override any of these in the environment.
+# Use the scoped IAM user's profile (scripts/aws/iam_runner_policy.json) when it is configured; otherwise the default login.
+if [ -z "${AWS_PROFILE:-}" ] && aws configure list-profiles 2>/dev/null | grep -qx hwm; then export AWS_PROFILE=hwm; fi
 : "${AWS_REGION:=us-east-1}"
 : "${INSTANCE_TYPE:=g4dn.xlarge}"   # 1x T4, 4 vCPU, 16 GiB; about $0.53/hr on demand.
 : "${MAX_HOURS:=8}"                 # The instance powers itself off after this many hours.
