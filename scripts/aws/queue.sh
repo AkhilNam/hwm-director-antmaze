@@ -6,6 +6,8 @@
 #   setsid nohup bash queue.sh queues/a.txt 3 shutdown > runs/_queue/queue.out 2>&1 &
 set -u
 cd ~/unified && source d4rl.env
+# Refuse a missing or empty queue: it would otherwise fall straight through to the shutdown below.
+if [ ! -s "$1" ] || ! grep -v '^#' "$1" | grep -q .; then echo "queue file $1 missing or empty; not running" >&2; exit 1; fi
 export PATH=$HOME/.local/bin:$PATH OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 mkdir -p runs/_queue
 export B=$(cat .bucket)
