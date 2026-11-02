@@ -36,6 +36,8 @@ def main(argv=None):
     p.add_argument('checkpoint')
     p.add_argument('--episodes', type=int, default=100)
     p.add_argument('--replan-every', type=int, default=None)
+    p.add_argument('--handoff', type=int, default=None, help='override the near-goal handoff (0 off, 1 on, 2 flat)')
+    p.add_argument('--handoff-radius', type=float, default=None)
     p.add_argument('--ood-per-cell', type=int, default=3)
     p.add_argument('--methods', default=None, help='comma-separated high levels (default: all in the checkpoint)')
     p.add_argument('--out', required=True)
@@ -45,6 +47,10 @@ def main(argv=None):
     agent.eval()
     if a.replan_every is not None:
         cfg.replan_every = a.replan_every
+    if a.handoff is not None:
+        cfg.handoff = a.handoff
+    if a.handoff_radius is not None:
+        cfg.handoff_radius = a.handoff_radius
     run = Path(a.checkpoint).parent
     specs = json.loads((run / 'env_specs.json').read_text())
     layout = json.loads((run / 'maze_check.json').read_text()).get('evaluated', 'train')
