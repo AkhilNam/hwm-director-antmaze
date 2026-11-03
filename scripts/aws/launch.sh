@@ -30,11 +30,18 @@ aws iam get-instance-profile --instance-profile-name "$ROLE_NAME" >/dev/null 2>&
 # SUBNET picks an availability zone (when the default one has no capacity for INSTANCE_TYPE).
 SUBNET_ARG=""
 [ -n "${SUBNET:-}" ] && SUBNET_ARG="--subnet-id $SUBNET"
+# SPOT=1 launches a one-time Spot instance (about half price; can be reclaimed). Spot instances terminate instead of
+# stopping when they shut down, so results must already be in S3 (queue.sh syncs after every job).
+MARKET_ARG=""; SHUTDOWN_BEHAVIOR=stop
+if [ "${SPOT:-0}" = 1 ]; then
+  MARKET_ARG="--instance-market-options MarketType=spot,SpotOptions={SpotInstanceType=one-time,InstanceInterruptionBehavior=terminate}"
+  SHUTDOWN_BEHAVIOR=terminate
+fi
 USER_DATA=$(printf '#!/bin/bash\nshutdown -h +%d\n' "$((MAX_HOURS * 60))")
 
 ID=$(aws ec2 run-instances --image-id "$AMI" --instance-type "$INSTANCE_TYPE" --key-name "$KEY_NAME" \
       --security-group-ids "$SG" --user-data "$USER_DATA" $PROFILE_ARG $SUBNET_ARG \
-      --instance-initiated-shutdown-behavior stop \
+      --instance-initiated-shutdown-behavior $SHUTDOWN_BEHAVIOR $MARKET_ARG \
       --block-device-mappings "DeviceName=/dev/sda1,Ebs={VolumeSize=$VOLUME_GB,VolumeType=gp3}" \
       --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=$NAME}]" \
       --query 'Instances[0].InstanceId' --output text)
