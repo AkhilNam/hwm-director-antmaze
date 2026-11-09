@@ -31,8 +31,7 @@
 
 \begin{plain}
 \textbf{How to read this document.} Part~I (Sections 1--8) is written for anyone, with no background needed. Part~II
-(the Appendix) gives every equation and maps it to the code, for readers who want the exact details. Numbers marked
-\emph{preliminary} come from experiments that are still running.
+(the Appendix) gives every equation and maps it to the code, for readers who want the exact details. All results use 3--9 independent runs, each tested on the same 100 episodes.
 \end{plain}
 
 \tableofcontents
@@ -63,13 +62,17 @@ methods. After fixing that, the earlier claim that ``Director beats HWM on the M
 On the Large maze Director still wins (77\% vs.\ 67\%).
 \item \textbf{Director's ``world model'' was never actually used} to make decisions. It was only measured. So ``HWM predicts
 better but does not navigate better'' was not a fair comparison of two world models.
-\item \textbf{Going step by step from Director to HWM, no single change matters much} on the small and medium mazes: all six
-versions score within about 5 points of each other. The Large maze may be different (preliminary).
-\item \textbf{HIQL is clearly best} (88\% on Medium, versus 70--80\% for every Director/HWM version). Our own copy of HIQL matches
+\item \textbf{Going step by step from Director to HWM, no single change matters} on the small and medium mazes: all six
+versions are within about 3 points of Director. On the Large maze one step does matter. When the planner outputs a
+\emph{predicted map position} instead of a goal code, it picks shorter, safer waypoints, and success drops by about 6 points
+when each waypoint is held for 25 steps.
+\item \textbf{HIQL is clearly best on Medium} (88\%, versus 74--78\% for every Director/HWM version). On Large it is ahead by
+a smaller margin (85\% vs.\ 71--80\%). Our own copy of HIQL matches
 the published paper.
-\item \textbf{The biggest single cause we have found} for HIQL's advantage is \emph{how a goal location is described} to the
-networks. Switching HIQL from ``where the goal is \emph{relative to me}'' to ``where the goal is \emph{on the map}'' drops success
-from 82\% to 58\% (preliminary).
+\item \textbf{Why HIQL is better depends on the maze.} On Medium, the biggest single cause is \emph{how a goal location is
+described}: switching HIQL from ``where the goal is \emph{relative to me}'' to ``where the goal is \emph{on the map}'' drops success
+from 82\% to 58\%. On Large, that same switch does not hurt at all. There, training the walker and the planner in separate stages
+is what costs about 10 points. So no single design choice explains HIQL's advantage everywhere.
 \end{enumerate}
 
 %======================================================================
@@ -244,65 +247,75 @@ Every model is trained with 3 different seeds and tested on the same 100 episode
 with the waypoint re-picked every step.
 
 %======================================================================
-\section{Results so far}
+\section{Results}
 %======================================================================
 
-\subsection*{Experiment A (Director $\to$ HWM)}
+\subsection*{Experiment A (Director $\to$ HWM): final}
 \begin{center}\small
 \begin{tabular}{@{}llcccccc@{}}\toprule
 Maze & Waypoint & $M_0$ (Director) & $M_1$ & $M_2$ & $M_2$-big & $M_3$ & $M_4$ (HWM)\\\midrule
-UMaze  & held 25 & 83±4 & 79±4 & 79±3 & 76±3 & 80±5 & 79±4\\
-UMaze  & every step & 86±3 & 84±3 & 88±2 & 86±4 & 87±2 & 89±3\\
-Medium & held 25 & 77±3 & 78±5 & 76±4 & 78±4 & 76±3 & 80±3\\
-Medium & every step & 76±6 & 76±1 & 78±3 & 78±3 & 77±6 & 78±3\\
-Large$^*$ & held 25 & \textbf{83±1} & 78±5 & 73±2 & 74±1 & 75±2 & 77±2\\
-Large$^*$ & every step & 76±4 & 78±3 & 73±5 & 68±3 & 75±3 & 78±2\\\bottomrule
+UMaze  & held 25 & 81 & 78 & 80 & 77 & 79 & 79\\
+UMaze  & every step & 86 & 84 & 87 & 86 & 87 & 88\\
+Medium & held 25 & 77 & 77 & 75 & 76 & 75 & 78\\
+Medium & every step & 74 & 75 & 76 & 75 & 75 & 77\\
+Large & held 25 & \textbf{80} & 79 & 75 & 75 & 71 & 73\\
+Large & every step & 76 & 78 & 78 & 73 & 76 & 76\\\bottomrule
 \end{tabular}
 \end{center}
-\small Success rate in \%. UMaze and Medium: 6 runs each (2 walker seeds $\times$ 3 planner seeds). $^*$Large: 3 runs so far
-(\emph{preliminary}). The final table will have 9 runs per cell.\normalsize
+\small Success rate in \%, averaged over 9 runs per cell (3 walker seeds $\times$ 3 planner seeds, 100 identical test episodes each).
+The typical uncertainty of each number is about ±1--2 points.\normalsize
 
 \begin{takeaway}
-\textbf{What this says so far.} On UMaze and Medium, no single change from Director to HWM moves success by more than the
-run-to-run spread. In particular:
+\textbf{What this says.} We compared each version with Director \emph{within the same run} (same walker, same test episodes), which
+removes most of the noise.
 \begin{itemize}
-\item \emph{Forcing waypoints onto the map} ($M_1\to M_2$) does not help. We had guessed that Director's waypoints might be
-``unreal'' places that confuse the walker. We measured this directly, and it is not true: Director's waypoints are almost
-exactly on the map anyway (distance to the nearest real place: 0.04 for Director vs.\ 0.03 for HWM, in goal-code units).
-\item \emph{Adding a separately trained prediction model} ($M_2\to M_3$) does not help either. HWM-style models also do not
-predict the outcome of \emph{their own} chosen waypoints much better than Director does: about 0.8\,m error after 25 steps for
-all six models on Medium.
-\item On the Large maze with held waypoints, Director (83\%) is ahead of every other version (73--78\%). If this holds with
-more seeds, the drop happens in the first two steps: the loss change ($M_0\to M_1$, 83$\to$78) and the change of planner output
-($M_1\to M_2$, 78$\to$73).
+\item \textbf{UMaze and Medium: nothing matters.} Every version is within about 3 points of Director, which is inside the noise.
+\item \textbf{Large, waypoint held for 25 steps: one step matters.} At $M_1\to M_2$ the planner switches from naming a goal code to
+predicting a \emph{map position}. That costs about 5 points (paired difference $-5.7\pm1.4$). Later steps do not recover it
+(HWM: $-7.3\pm2.1$). The loss change ($M_0\to M_1$) and the bigger network ($M_2$-big) make no difference.
+\item \textbf{Why:} the position-predicting planners choose \emph{shorter, safer} waypoints. Compared with Director on Large, the
+average waypoint is 2.0\,m away instead of 2.4\,m, it is actually reached more often (34\% vs.\ 26\%), and the planner predicts its
+own outcome better (0.8\,m error vs.\ 1.2\,m). But when each waypoint is held for 25 steps, shorter hops mean slower progress through
+a long maze. When the waypoint is re-picked every step, hop length no longer matters, and the difference disappears.
+\item \textbf{A guess that turned out wrong:} we expected Director's waypoints to be ``unreal'' places that confuse the walker. They
+are not: they lie almost exactly on the map (distance 0.03--0.04 in goal-code units, about the same as HWM's).
+\item \textbf{Prediction is not the bottleneck.} Better prediction of one's own outcome came with \emph{lower} success on Large.
 \end{itemize}
 \end{takeaway}
 
-\subsection*{Experiment B (HIQL $\to$ Director), Medium maze, waypoint re-picked every step}
+\subsection*{Experiment B (HIQL $\to$ Director): final for $H_0$--$H_4$}
 \begin{center}\small
 \begin{tabular}{@{}lccccc@{}}\toprule
-& $H_0$ HIQL & $H_1$ details & $H_2$ plan further & $H_3$ train in stages & $H_4$ map-position goals\\\midrule
-Success & \textbf{88±2} & 74±12 & 70±11 & 82±4 & \textbf{58±7}\\\bottomrule
+Maze & $H_0$ HIQL & $H_1$ details & $H_2$ plan further & $H_3$ train in stages & $H_4$ map-position goals\\\midrule
+Medium & \textbf{88±1} & 73±7 & 66±8 & 82±3 & \textbf{58±5}\\
+Large  & \textbf{85±3} & 85±2 & 85±1 & \textbf{75±5} & 84±2\\\bottomrule
 \end{tabular}
 \end{center}
-\small Success in \% (\emph{preliminary}: 2--3 seeds per step; Large maze still running).\normalsize
+\small Success in \%, mean ± standard error over 3 seeds, waypoint re-picked every step, no near-goal help. $H_5$--$H_7$ (our Director
+with and without the near-goal help) are being evaluated now.\normalsize
 
 \begin{takeaway}
-\textbf{What this says so far.} The clearest single effect is $H_3\to H_4$: \textbf{describing goals by map position instead of
-relative to the ant costs about 24 points}. This is the leading explanation for why HIQL beats our Director. The $H_1$ and $H_2$
-numbers vary a lot between seeds (±11--12), so we will wait for the third seed before reading anything into them. Surprisingly,
-training in stages ($H_3$) did \emph{not} hurt.
+\textbf{What this says.} The two mazes disagree:
+\begin{itemize}
+\item \textbf{Medium:} describing goals by map position instead of relative to the ant ($H_3\to H_4$) costs about 24 points, the
+largest effect in either experiment. The ``implementation details'' step ($H_1$) also seems to cost about 15 points, but with large
+seed-to-seed spread.
+\item \textbf{Large:} the same goal-description change costs nothing (75$\to$84 is, if anything, an improvement). Instead, training in
+separate stages ($H_2\to H_3$) costs about 10 points, a change that \emph{helped} on Medium.
+\item So the components interact with the maze. ``HIQL beats Director'' does not come from one design choice. This is exactly the kind
+of conclusion that comparing whole methods could never reveal.
+\end{itemize}
 \end{takeaway}
 
 %======================================================================
 \section{What comes next}
 %======================================================================
 \begin{enumerate}
-\item \textbf{Finish the runs} (about 1--2 days): the remaining Large-maze runs for both experiments, and the last steps
-$H_5$--$H_7$ (which need only extra tests, no new training).
-\item \textbf{Understand the big effect.} Why does a map-position goal code hurt so much? Our leading guesses: a relative code makes
-``the waypoint is 2\,m ahead of me'' look the same everywhere in the maze, which is easier to learn; and it is re-computed every step,
-so it never goes stale.
+\item \textbf{Finish Experiment B} with $H_5$--$H_7$ (evaluations running now; no new training).
+\item \textbf{Understand the maze-dependent effects.} Why do map-position goals hurt on Medium but not on Large, and why does staged
+training hurt on Large but help on Medium? A first check is to add more seeds for the noisy steps ($H_1$, $H_2$ on Medium).
+\item \textbf{Test the ``shorter waypoints'' explanation} directly: make the position-predicting planner aim further ahead and see whether
+the Large-maze gap closes.
 \item \textbf{Check order effects.} Re-run Experiment A in reverse order to see whether the effects depend on the order of changes.
 \item \textbf{Memory (Prof.\ Wu's RSSM example).} Give the agent a short memory of recent steps and test whether it helps,
 while keeping network size equal.
@@ -310,7 +323,8 @@ while keeping network size equal.
 
 \subsection*{Questions for Prof.\ Wu}
 \begin{enumerate}
-\item Is the order of changes in Experiment A reasonable? Our leading hypothesis (waypoints off the map) has now been ruled out.
+\item Experiment A shows one effect (planner output type, Large maze, held waypoints), explained by shorter waypoints. Is that worth
+pursuing, or should we focus on the larger, maze-dependent effects of Experiment B?
 \item Which test protocol should be the main one: holding the waypoint for 25 steps (as in your framework) or re-picking it every step
 (as in HIQL)? The answer interacts with the goal description, since relative goals require re-picking.
 \item Should ``HWM'' be defined with our improved planner training (which made it work offline), or with the original method's
