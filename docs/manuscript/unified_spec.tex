@@ -69,10 +69,10 @@ when each waypoint is held for 25 steps.
 \item \textbf{HIQL is clearly best on Medium} (88\%, versus 74--78\% for every Director/HWM version). On Large it is ahead by
 a smaller margin (85\% vs.\ 71--80\%). Our own copy of HIQL matches
 the published paper.
-\item \textbf{Why HIQL is better depends on the maze.} On Medium, the biggest single cause is \emph{how a goal location is
-described}: switching HIQL from ``where the goal is \emph{relative to me}'' to ``where the goal is \emph{on the map}'' drops success
-from 82\% to 58\%. On Large, that same switch does not hurt at all. There, training the walker and the planner in separate stages
-is what costs about 10 points. So no single design choice explains HIQL's advantage everywhere.
+\item \textbf{Why HIQL is better depends on the maze.} On Medium, our Director relies on a ``near-goal help'' rule: without it,
+success falls from 77\% to 45\%, while HIQL reaches 88\% with no such help. Several steps contribute: how goals are described
+(``relative to me'' vs.\ ``on the map'', 24 points), how the walker is trained (13 points), and probably how the planner's target is
+chosen near the goal. On Large these changes matter much less. So no single design choice explains HIQL's advantage everywhere.
 \end{enumerate}
 
 %======================================================================
@@ -288,27 +288,33 @@ are not: they lie almost exactly on the map (distance 0.03--0.04 in goal-code un
 \end{itemize}
 \end{takeaway}
 
-\subsection*{Experiment B (HIQL $\to$ Director): final for $H_0$--$H_4$}
+\subsection*{Experiment B (HIQL $\to$ Director): final}
 \begin{center}\small
-\begin{tabular}{@{}lccccc@{}}\toprule
-Maze & $H_0$ HIQL & $H_1$ details & $H_2$ plan further & $H_3$ train in stages & $H_4$ map-position goals\\\midrule
-Medium & \textbf{88±1} & 73±7 & 66±8 & 82±3 & \textbf{58±5}\\
-Large  & \textbf{85±3} & 85±2 & 85±1 & \textbf{75±5} & 84±2\\\bottomrule
+\begin{tabular}{@{}lcccccccc@{}}\toprule
+Maze & $H_0$ & $H_1$ & $H_2$ & $H_3$ & $H_4$ & $H_5$ & $H_6$ & $H_7$\\
+ & HIQL & details & plan further & stages & map goals & walker goals & hold 25 & near-goal help\\\midrule
+Medium & \textbf{88±1} & 73±7 & 66±8 & 82±3 & 58±5 & \textbf{45±2} & 45±2 & 77±1\\
+Large  & \textbf{85±3} & 85±2 & 85±1 & 75±5 & 84±2 & 76±1 & 81±1 & 80±2\\\bottomrule
 \end{tabular}
 \end{center}
-\small Success in \%, mean ± standard error over 3 seeds, waypoint re-picked every step, no near-goal help. $H_5$--$H_7$ (our Director
-with and without the near-goal help) are being evaluated now.\normalsize
+\small Success in \%, mean ± standard error ($H_0$--$H_4$: 3 seeds; $H_5$--$H_7$: 9 runs). $H_0$--$H_5$ re-pick the waypoint every step;
+$H_6$ and $H_7$ hold it for 25 steps. Only $H_7$ (our Director) has near-goal help. One caveat: on Large, $H_4$'s planner trained for
+300k steps and $H_5$--$H_7$'s for 1M, so the Large $H_4\to H_5$ step mixes two changes.\normalsize
 
 \begin{takeaway}
-\textbf{What this says.} The two mazes disagree:
+\textbf{What this says.}
 \begin{itemize}
-\item \textbf{Medium:} describing goals by map position instead of relative to the ant ($H_3\to H_4$) costs about 24 points, the
-largest effect in either experiment. The ``implementation details'' step ($H_1$) also seems to cost about 15 points, but with large
-seed-to-seed spread.
-\item \textbf{Large:} the same goal-description change costs nothing (75$\to$84 is, if anything, an improvement). Instead, training in
-separate stages ($H_2\to H_3$) costs about 10 points, a change that \emph{helped} on Medium.
-\item So the components interact with the maze. ``HIQL beats Director'' does not come from one design choice. This is exactly the kind
-of conclusion that comparing whole methods could never reveal.
+\item \textbf{On Medium, our Director depends heavily on its near-goal help.} Without it, Director succeeds only 45\% of the time; the
+help adds 32 points ($H_6\to H_7$). HIQL reaches 88\% with no help at all. So much of HIQL's advantage on Medium is about the
+\emph{final approach}: our planners tend to stall just short of the goal, and the help hides this.
+\item \textbf{Our leading explanation:} HIQL trains its planner on a target that stops \emph{at the goal} when the goal is less than 25
+steps away, so near the goal it learns to point at the goal itself. Ours always points 25 steps ahead in the recordings, which near the goal
+means pointing at wherever the recorded ant wandered next. This target change is part of the ``details'' step $H_1$, which costs about
+15 points on Medium.
+\item \textbf{On Medium, the goal description and the walker's training also matter}: map-position goals cost 24 points ($H_3\to H_4$),
+and training the walker on all distances costs another 13 ($H_4\to H_5$).
+\item \textbf{On Large the picture is different}: no step changes success by more than about 10 points, and near-goal help makes no
+difference. The mazes disagree, so no single design choice explains HIQL's advantage everywhere.
 \end{itemize}
 \end{takeaway}
 
@@ -316,7 +322,8 @@ of conclusion that comparing whole methods could never reveal.
 \section{What comes next}
 %======================================================================
 \begin{enumerate}
-\item \textbf{Finish Experiment B} with $H_5$--$H_7$ (evaluations running now; no new training).
+\item \textbf{Test the near-goal explanation directly}: give our Director HIQL's goal-clipped planner target (one switch,
+\code{high\_target=goal\_clip}) and check whether it no longer needs the near-goal help on Medium.
 \item \textbf{Understand the maze-dependent effects.} Why do map-position goals hurt on Medium but not on Large, and why does staged
 training hurt on Large but help on Medium? A first check is to add more seeds for the noisy steps ($H_1$, $H_2$ on Medium).
 \item \textbf{Test the ``shorter waypoints'' explanation} directly: make the position-predicting planner aim further ahead and see whether
