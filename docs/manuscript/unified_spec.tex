@@ -82,7 +82,7 @@ is what costs about 10 points. So no single design choice explains HIQL's advant
 \textbf{The robot.} A simulated ant with 4 legs and 8 joint motors. At each moment it knows its position on the map $(x,y)$
 and how its joints are bent and moving: 29 numbers in total. Each step it chooses 8 motor commands.
 
-\textbf{The mazes.} Three sizes from a standard benchmark (D4RL AntMaze): \emph{UMaze} (small, U-shaped),
+\textbf{The mazes.} Three sizes from a standard benchmark (D4RL AntMaze \cite{d4rl}): \emph{UMaze} (small, U-shaped),
 \emph{Medium} and \emph{Large}. An episode succeeds if the ant gets within half a metre of the goal before time runs out (700
 steps on UMaze, 1000 on the others).
 
@@ -136,10 +136,15 @@ made progress toward the final goal more strongly.
 \end{enumerate}
 
 \begin{plain}
-\textbf{How our versions differ from the original papers.} The original Director learns online (by trial and error) inside
-an imagined world, with a recurrent world model. Ours is an \emph{offline} version that keeps Director's planner/walker structure
-but uses HIQL's training recipe. The original HWM plans by searching over commands at test time. Ours uses a learned planner
-instead, so that it uses the same compute as Director. Our HIQL is a faithful re-implementation of the official code.
+\textbf{How our versions differ from the original papers.}
+\emph{Director} \cite{director} learns online, by trial and error, inside an imagined world built by a recurrent world model (an RSSM). Its
+planner picks a new goal every 8 steps from a small menu of discrete codes ($8\times8$ choices), and the walker is rewarded for
+matching that goal (a ``max-cosine'' similarity). The paper even includes ant mazes, seen through the ant's own camera. Ours is an
+\emph{offline} version that keeps Director's planner/walker structure but uses HIQL's training recipe.
+\emph{HWM} \cite{hwm} learns a latent world model at two time scales and, at test time, \emph{searches} over commands at both levels
+(model-predictive control). On the Diverse Maze task this raised success from 44\% to 83\%. Ours replaces the search with a learned
+planner, so it uses the same test-time compute as Director.
+\emph{HIQL} \cite{hiql} is re-implemented faithfully from the official code \cite{ogbench}.
 \end{plain}
 
 %======================================================================
@@ -391,7 +396,7 @@ Trained once per maze and seed, then frozen. Every high level loads the same Sta
 \textbf{Goal encoder.} $\phi(x)=\sqrt{10}\,\psi(x)/\|\psi(x)\|$, with $\psi:\R^2\to\R^{10}$ a 3$\times$512 MLP with LayerNorm and GELU.
 $\phi$ sees only the goal position, not the current state, and is trained only through the value loss.
 
-\textbf{Value (action-free IQL, as in HIQL).} Two heads $V_k(s,z)$ (3$\times$512, LayerNorm); $V=\frac12(V_1+V_2)$; target network
+\textbf{Value (action-free IQL \cite{iql}, as in HIQL).} Two heads $V_k(s,z)$ (3$\times$512, LayerNorm); $V=\frac12(V_1+V_2)$; target network
 $\bar V_k$ by Polyak averaging ($\tau=0.005$), using the online $\sg(\phi)$. Goal relabeling for transition $i$:
 \[
 j=\begin{cases} i & \text{w.p. } 0.2\\ \min(i+\Delta,e(i)),\ \Delta\sim\mathrm{Geom}(1-\gamma) & \text{w.p. } 0.5\\ \mathrm{Unif}\{0..N-1\} & \text{w.p. } 0.3\end{cases}
@@ -514,6 +519,19 @@ every step (X1). The fixed walker distance (H3) also matches re-picking, while t
 Branch \code{modular-refactor}. The default configuration reproduces the pre-refactor code bit for bit, both on fixed data (training
 losses and subgoals) and on 200 real seeded test episodes. On one AWS \code{g6.xlarge}, run alone: internal HIQL 72 steps/s, all six spectrum
 planners together 54 steps/s.
-\verify{details of the original Director paper (goal-code structure, $K$, worker reward) and which HWM paper the comparison should cite.}
+Original-method details cited in Part~I were checked against the papers: Director \cite{director} (Sections 2.2--2.4: $K=8$,
+$8\times8$ categorical goal codes, max-cosine worker reward, task plus exploration rewards for the manager, RSSM, imagined rollouts,
+egocentric Ant Mazes S--XL) and HWM \cite{hwm} (whose official code, \code{github.com/kevinghst/HWM\_PLDM}, contains the
+\code{diverse\_maze/icml/large\_diverse\_25maps\_l2} configuration and MPPI planners used by our earlier faithful reproduction).
+
+\begin{thebibliography}{9}\small
+\bibitem{director} D.~Hafner, K.-H.~Lee, I.~Fischer, P.~Abbeel. \emph{Deep Hierarchical Planning from Pixels.} arXiv:2206.04114, 2022.
+\bibitem{hwm} W.~Zhang, B.~Terver, A.~Zholus, S.~Chitnis, H.~Sutaria, M.~Assran, A.~Bar, R.~Balestriero, A.~Bardes, Y.~LeCun, N.~Ballas.
+\emph{Hierarchical Planning with Latent World Models.} arXiv:2604.03208, 2026.
+\bibitem{hiql} S.~Park, D.~Ghosh, B.~Eysenbach, S.~Levine. \emph{HIQL: Offline Goal-Conditioned RL with Latent States as Actions.} arXiv:2307.11949, 2023.
+\bibitem{iql} I.~Kostrikov, A.~Nair, S.~Levine. \emph{Offline Reinforcement Learning with Implicit Q-Learning.} arXiv:2110.06169, 2021.
+\bibitem{d4rl} J.~Fu, A.~Kumar, O.~Nachum, G.~Tucker, S.~Levine. \emph{D4RL: Datasets for Deep Data-Driven Reinforcement Learning.} arXiv:2004.07219, 2020.
+\bibitem{ogbench} S.~Park, K.~Frans, B.~Eysenbach, S.~Levine. \emph{OGBench: Benchmarking Offline Goal-Conditioned RL.} arXiv:2410.20092, 2024.
+\end{thebibliography}
 
 \end{document}
